@@ -1,0 +1,85 @@
+[workspace]
+resolver = "2"
+members = [
+    "apps/server",
+    "crates/ridge-cache",
+    "crates/ridge-core",
+    "crates/ridge-stl",
+    "crates/ridge-stl-wasm",
+    "crates/ridge-tools",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+ridge-cache = { path = "crates/ridge-cache" }
+ridge-core = { path = "crates/ridge-core" }
+ridge-stl = { path = "crates/ridge-stl" }
+
+axum = { version = "0.8.9", features = ["macros"] }
+base64 = "0.22"
+bytes = "=1.12.2"
+chrono = "=0.4.45"
+dotenvy = "=0.15.7"
+getrandom = "0.4"
+image = { version = "=0.25.10", default-features = false, features = ["png"] }
+jsonwebtoken = { version = "10", default-features = false, features = ["use_pem", "rust_crypto"] }
+moka = { version = "=0.12.16", features = ["future"] }
+osmpbf = "=0.3.8"
+postcard = { version = "=1.2.0", features = ["alloc"] }
+redb = "=5.0.0"
+reqwest = { version = "=0.13.5", features = ["json", "form"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+sha2 = "=0.11.3"
+sqlx = { version = "=0.9.1", default-features = false, features = [
+    "runtime-tokio",
+    "tls-rustls",
+    "postgres",
+    "derive",
+    "chrono",
+    "json",
+    "uuid",
+] }
+thiserror = "2"
+tiff = "0.9"
+tokio = { version = "=1.54.1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tower-http = { version = "=0.7.1", features = ["trace"] }
+tracing = "=0.1.44"
+tracing-subscriber = { version = "=0.3.23", features = ["env-filter"] }
+uuid = { version = "=1.29.3", features = ["serde"] }
+wasm-bindgen = "0.2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+
+[profile.dev.package.ridge-core]
+opt-level = 3
+
+[profile.dev.package.ridge-stl]
+opt-level = 3
+
+[profile.dev.package.postcard]
+opt-level = 3
+
+[profile.dev.package.image]
+opt-level = 3
+
+[profile.dev.package.png]
+opt-level = 3
+
+[profile.dev.package.tiff]
+opt-level = 3
+
+[profile.dev.package.flate2]
+opt-level = 3
+
+[profile.dev.package.redb]
+debug-assertions = false

@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS routes;
+DROP TABLE IF EXISTS basemap_providers;
+DROP EXTENSION IF EXISTS postgis;

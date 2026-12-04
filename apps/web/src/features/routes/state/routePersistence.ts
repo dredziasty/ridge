@@ -1,0 +1,175 @@
+import { mapState } from "@/features/map/state/map.svelte";
+import type { DemSourceUsed } from "@/features/studio/model/studioTypes";
+import {
+  createSavedRoute as saveRoute,
+  getSavedRoute,
+  refreshSavedRouteElevation,
+  updateSavedRouteGeometry,
+} from "../api/routesApi";
+import type { RouteCollectionState } from "./routeCollection.svelte";
+import type { RouteEditorState } from "./routeEditor.svelte";
+import type { RouteProfileState } from "./routeProfile.svelte";
+
+export interface RoutePersistenceDeps {
+  editor: RouteEditorState;
+  profile: RouteProfileState;
+  collection: RouteCollectionState;
+  setError: (msg: string) => void;
+}
+
+export async function persistNewRoute(
+  deps: RoutePersistenceDeps,
+  name: string,
+): Promise<void> {
+  const { editor, profile, collection, setError } = deps;
+  if (editor.routeCoords.length < 2 || editor.isRouting || editor.isSaving) {
+    return;
+  }
+  const routeCoords = editor.routeCoords;
+  const waypoints = editor.waypoints;
+  editor.isSaving = true;
+  try {
+    const saved = await saveRoute({
+      name: name.trim() || "Trasa bez nazwy",
+      waypoints,
+      route_coords: routeCoords,
+      distance_km: editor.distanceKm,
+      elevation_profile: profile.elevationProfile,
+      source: editor.isGpxTrack ? "gpx" : "routed",
+    });
+    if (editor.routeCoords === routeCoords && editor.waypoints === waypoints) {
+      editor.activeRouteId = saved.id;
+      editor.clearEditSession();
+    }
+    await collection.refreshSavedRoutes(setError);
+  } catch (error) {
+    console.error("Błąd zapisu trasy:", error);
+    setError(
+      error instanceof Error ? error.message : "Nie udało się zapisać trasy",
+    );
+  } finally {
+    editor.isSaving = false;
+  }
+}
+
+export async function persistEditedRoute(
+  deps: RoutePersistenceDeps,
+): Promise<boolean> {
+  const { editor, profile, collection, setError } = deps;
+  const id = editor.editingRouteId;
+  if (
+    !id ||
+    editor.routeCoords.length < 2 ||
+    editor.isRouting ||
+    editor.isSaving
+  ) {
+    return false;
+  }
+  editor.isSaving = true;
+  try {
+    const updated = await updateSavedRouteGeometry(id, {
+      waypoints: editor.waypoints,
+      route_coords: editor.routeCoords,
+      distance_km: editor.distanceKm,
+      elevation_profile: profile.elevationProfile,
+      source: editor.isGpxTrack ? "gpx" : "routed",
+    });
+    editor.waypoints = updated.waypoints;
+    editor.routeCoords = updated.route_coords;
+    editor.distanceKm = updated.distance_km;
+    profile.setElevationFromProfile(
+      updated.elevation_profile ?? null,
+      updated.ascent_m ?? null,
+    );
+    editor.activeStudioConfig =
+      updated.studio_config ?? editor.activeStudioConfig;
+    editor.clearEditSession();
+    mapState.isDrawing = false;
+    await collection.refreshSavedRoutes(setError);
+    return true;
+  } catch (error) {
+    console.error("Błąd aktualizacji trasy:", error);
+    setError(
+      error instanceof Error
+        ? error.message
+        : "Nie udało się zapisać zmian trasy",
+    );
+    return false;
+  } finally {
+    editor.isSaving = false;
+  }
+}
+
+export async function loadRouteIntoEditor(
+  deps: RoutePersistenceDeps,
+  id: string,
+): Promise<void> {
+  const { editor, profile, setError } = deps;
+  try {
+    const route = await getSavedRoute(id);
+    editor.cancelRouting();
+    editor.clearEditSession();
+    editor.isGpxTrack = route.source === "gpx";
+    editor.waypoints = route.waypoints;
+    editor.routeCoords = route.route_coords;
+    editor.distanceKm = route.distance_km;
+    profile.setElevationFromProfile(
+      route.elevation_profile ?? null,
+      route.ascent_m ?? null,
+    );
+    editor.activeRouteId = route.id;
+    editor.activeRouteAccessRole = route.access_role ?? "owner";
+    editor.activeRouteOwnerName =
+      route.owner_display_name || route.owner_username || "";
+    editor.activeStudioConfig = route.studio_config ?? null;
+    mapState.triggerFitRoute();
+  } catch (error) {
+    console.error("Błąd wczytywania trasy:", error);
+    setError(
+      error instanceof Error ? error.message : "Nie udało się wczytać trasy",
+    );
+  }
+}
+
+export async function refreshRouteElevation(
+  deps: RoutePersistenceDeps,
+): Promise<DemSourceUsed | null> {
+  const { editor, profile, collection, setError } = deps;
+  const id = editor.activeRouteId;
+  if (
+    !id ||
+    !editor.canEditActiveRoute ||
+    editor.isRefreshingElevation ||
+    editor.isRouting ||
+    editor.isSaving
+  ) {
+    return null;
+  }
+  editor.isRefreshingElevation = true;
+  try {
+    const { route, demSource } = await refreshSavedRouteElevation(id);
+    if (editor.activeRouteId === id) {
+      profile.setElevationFromProfile(
+        route.elevation_profile ?? null,
+        route.ascent_m ?? null,
+      );
+    }
+    collection.savedRoutes = collection.savedRoutes.map((item) =>
+      item.id === id ? { ...item, ascent_m: route.ascent_m } : item,
+    );
+    collection.allRouteGeometries = collection.allRouteGeometries.map((item) =>
+      item.id === id ? { ...item, ascent_m: route.ascent_m } : item,
+    );
+    return demSource;
+  } catch (err) {
+    console.error("Błąd odświeżania profilu wysokościowego:", err);
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Nie udało się odświeżyć profilu wysokościowego",
+    );
+    return null;
+  } finally {
+    editor.isRefreshingElevation = false;
+  }
+}

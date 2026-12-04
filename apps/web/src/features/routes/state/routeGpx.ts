@@ -1,0 +1,48 @@
+import { triggerDownload } from "@/shared/api/download";
+import type { ElevationSample } from "@/shared/geo/elevation";
+import {
+  parseGpx,
+  sanitizeGpxFilename,
+  serializeGpx,
+  type ParsedGpx,
+} from "@/shared/geo/gpx";
+
+export async function parseGpxFile(file: File): Promise<ParsedGpx> {
+  return parseGpx(await file.text(), file.name);
+}
+
+export function downloadRouteAsGpx(
+  name: string,
+  coords: [number, number][],
+  elevationProfile: ElevationSample[] | null,
+): void {
+  const xml = serializeGpx(name, coords, elevationProfile);
+  const blob = new Blob([xml], { type: "application/gpx+xml;charset=utf-8" });
+  triggerDownload(blob, sanitizeGpxFilename(name));
+}
+
+export function reverseElevationProfile(
+  profile: ElevationSample[] | null,
+): ElevationSample[] | null {
+  if (!profile || profile.length < 2) return profile;
+  const total = profile[profile.length - 1].distance_m;
+  return [...profile].reverse().map((s) => ({
+    distance_m: Math.max(0, total - s.distance_m),
+    elevation_m: s.elevation_m,
+  }));
+}
+
+export function buildOutAndBackProfile(
+  profile: ElevationSample[] | null,
+): ElevationSample[] | null {
+  if (!profile || profile.length < 2) return profile;
+  const total = profile[profile.length - 1].distance_m;
+  const backProfile = profile
+    .slice(0, -1)
+    .reverse()
+    .map((s) => ({
+      distance_m: total + (total - s.distance_m),
+      elevation_m: s.elevation_m,
+    }));
+  return [...profile, ...backProfile];
+}

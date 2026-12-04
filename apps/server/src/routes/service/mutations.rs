@@ -1,0 +1,185 @@
+use super::{
+    crud::get_route,
+    mapper::{
+        build_route_geojson, normalize_tags, require_access, require_edit_access,
+        resolve_elevation_profile, row_to_saved_route, row_to_summary,
+    },
+    thumbnail::build_route_thumbnail_path,
+};
+use crate::{
+    dem::{DemService, DemSourceUsed, elevation},
+    routes::{
+        dto::{RouteSummary, SavedRoute, UpdateRouteGeometryPayload, UpdateRoutePayload},
+        error::RouteError,
+        repo::{self, UpdateGeometryParams},
+    },
+};
+use sqlx::PgPool;
+use uuid::Uuid;
+
+pub async fn update_route_geometry(
+    db: &PgPool,
+    dem: &DemService,
+    id: Uuid,
+    user_id: Uuid,
+    payload: UpdateRouteGeometryPayload,
+) -> Result<SavedRoute, RouteError> {
+    if payload.route_coords.len() < 2 {
+        return Err(RouteError::InvalidInput(
+            "Route needs at least 2 coordinates".into(),
+        ));
+    }
+    if !payload.distance_km.is_finite() || payload.distance_km < 0.0 {
+        return Err(RouteError::InvalidInput("Invalid distance".into()));
+    }
+
+    require_edit_access(db, id, user_id).await?;
+
+    let existing = repo::find_by_id_for_user(db, id, user_id)
+        .await?
+        .ok_or(RouteError::NotFound("route_not_found"))?;
+
+    let existing_source = existing
+        .geojson
+        .0
+        .pointer("/properties/source")
+        .and_then(|v| v.as_str())
+        .map(str::to_string);
+
+    let (elevation_profile, ascent_m, descent_m) =
+        resolve_elevation_profile(dem, &payload.route_coords, payload.elevation_profile).await?;
+
+    let effective_source = payload.source.as_deref().or(existing_source.as_deref());
+    let geojson = build_route_geojson(&payload.route_coords, &payload.waypoints, effective_source);
+    let thumbnail_path = build_route_thumbnail_path(&payload.route_coords);
+
+    let updated = repo::update_geometry(
+        db,
+        UpdateGeometryParams {
+            id,
+            user_id,
+            distance_m: f64::from(payload.distance_km) * 1000.0,
+            ascent_m,
+            descent_m,
+            elevation_profile: elevation_profile.as_deref(),
+            geojson,
+            thumbnail_path: thumbnail_path.as_deref(),
+        },
+    )
+    .await?
+    .ok_or(RouteError::NotFound("route_not_found"))?;
+
+    Ok(row_to_saved_route(updated))
+}
+
+pub async fn refresh_route_elevation(
+    db: &PgPool,
+    dem: &DemService,
+    id: Uuid,
+    user_id: Uuid,
+) -> Result<(SavedRoute, DemSourceUsed), RouteError> {
+    require_edit_access(db, id, user_id).await?;
+
+    let existing = get_route(db, id, user_id).await?;
+    if existing.route_coords.len() < 2 {
+        return Err(RouteError::InvalidInput(
+            "Route needs at least 2 coordinates".into(),
+        ));
+    }
+
+    let result = elevation::profile_for(dem, &existing.route_coords)
+        .await
+        .ok_or(RouteError::NotFound("elevation_unavailable"))?;
+
+    let ascent_m = Some(elevation::ascent_m(&result.profile)).filter(|v| v.is_finite());
+    let descent_m = elevation::descent_m(&result.profile);
+    let descent_m = if descent_m.is_finite() {
+        descent_m
+    } else {
+        0.0
+    };
+
+    let updated = repo::update_elevation(
+        db,
+        id,
+        user_id,
+        ascent_m,
+        descent_m,
+        Some(&result.profile),
+    )
+    .await?
+    .ok_or(RouteError::NotFound("route_not_found"))?;
+
+    tracing::info!(
+        route_id = %id,
+        dem_source = result.source.as_label(),
+        ?ascent_m,
+        points = result.profile.len(),
+        "Refreshed route elevation profile"
+    );
+
+    Ok((row_to_saved_route(updated), result.source))
+}
+
+pub async fn delete_route(db: &PgPool, id: Uuid, user_id: Uuid) -> Result<(), RouteError> {
+    let access = require_access(db, id, user_id).await?;
+    if !access.can_delete() {
+        return Err(RouteError::Forbidden("route_delete_owner_required"));
+    }
+    if !repo::delete_owned(db, id, user_id).await? {
+        return Err(RouteError::NotFound("route_not_found"));
+    }
+    Ok(())
+}
+
+pub async fn update_route_meta(
+    db: &PgPool,
+    id: Uuid,
+    user_id: Uuid,
+    payload: UpdateRoutePayload,
+) -> Result<RouteSummary, RouteError> {
+    require_edit_access(db, id, user_id).await?;
+
+    let name = match payload.name {
+        Some(raw) => {
+            let trimmed = raw.trim().to_string();
+            if trimmed.is_empty() {
+                return Err(RouteError::InvalidInput("Route name cannot be empty".into()));
+            }
+            Some(trimmed)
+        }
+        None => None,
+    };
+
+    let tags = payload.tags.as_deref().map(normalize_tags);
+
+    let row = repo::update_meta(
+        db,
+        id,
+        user_id,
+        name.as_deref(),
+        tags.as_deref(),
+        payload.planned_for_print,
+    )
+    .await?
+    .ok_or(RouteError::NotFound("route_not_found"))?;
+
+    Ok(row_to_summary(row))
+}
+
+pub async fn claim_orphan_routes(
+    db: &PgPool,
+    user_id: Uuid,
+    username: &str,
+) -> Result<u64, sqlx::Error> {
+    let claimed = repo::claim_orphan_routes(db, user_id).await?;
+    if claimed > 0 {
+        tracing::info!(
+            admin_id = %user_id,
+            username = %username,
+            routes_claimed = claimed,
+            "Claimed pre-auth routes for admin account"
+        );
+    }
+    Ok(claimed)
+}

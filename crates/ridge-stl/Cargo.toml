@@ -1,0 +1,15 @@
+[package]
+name = "ridge-stl"
+version.workspace = true
+edition.workspace = true
+
+[features]
+default = []
+threemf = ["dep:zip"]
+
+[dependencies]
+serde.workspace = true
+zip = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json.workspace = true

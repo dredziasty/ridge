@@ -1,0 +1,17 @@
+[package]
+name = "ridge-core"
+version.workspace = true
+edition.workspace = true
+
+[features]
+default = ["http-client"]
+http-client = ["dep:bytes", "dep:reqwest", "dep:tokio"]
+
+[dependencies]
+bytes = { workspace = true, optional = true }
+postcard.workspace = true
+reqwest = { workspace = true, optional = true }
+serde.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, optional = true }
+tracing.workspace = true

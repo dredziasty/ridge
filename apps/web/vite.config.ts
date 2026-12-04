@@ -1,0 +1,45 @@
+import { fileURLToPath, URL } from "node:url";
+import { defineConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+
+export default defineConfig({
+  plugins: [tailwindcss(), svelte()],
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
+  optimizeDeps: {
+    exclude: ["maplibre-gl"],
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "three",
+              test: /[\\/]node_modules[\\/]three[\\/]/,
+            },
+            {
+              name: "maplibre",
+              test: /[\\/]node_modules[\\/](maplibre-gl|pmtiles)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
+  server: {
+    host: "localhost",
+    strictPort: true,
+    proxy: {
+      "/api/": {
+        target: "http://127.0.0.1:3001",
+        changeOrigin: true,
+        rewrite: (path) => path.slice("/api".length),
+      },
+    },
+  },
+});

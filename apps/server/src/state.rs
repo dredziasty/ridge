@@ -1,0 +1,15 @@
+use crate::{auth::AuthState, dem::DemService};
+use axum::extract::FromRef;
+use ridge_cache::TieredTileCache;
+use ridge_core::RidgeCore;
+use sqlx::PgPool;
+use std::sync::Arc;
+
+#[derive(Clone, FromRef)]
+pub struct AppState {
+    pub core: Arc<RidgeCore>,
+    pub db: PgPool,
+    pub tile_cache: Arc<TieredTileCache>,
+    pub dem: Arc<DemService>,
+    pub auth_state: AuthState,
+}

@@ -1,0 +1,66 @@
+<script lang="ts">
+  import { Mountain, PanelLeftClose, Settings } from "@lucide/svelte";
+  import { navigateTo, preloadRoute } from "@/shared/navigation";
+  import { Button, SegmentedControl } from "@/shared/ui";
+  import UserMenu from "@/features/auth/components/UserMenu.svelte";
+  import { authState } from "@/features/auth/state/auth.svelte";
+
+  export type WorkspaceTab = "routes" | "plan";
+
+  let {
+    activeTab = $bindable<WorkspaceTab>("routes"),
+    onCollapse,
+  }: {
+    activeTab: WorkspaceTab;
+    onCollapse: () => void;
+  } = $props();
+
+  const tabOptions = [
+    { value: "routes", label: "Trasy" },
+    { value: "plan", label: "Planuj" },
+  ] as const;
+</script>
+
+<header
+  class="flex items-center justify-between gap-2 border-b border-line-subtle px-3.5 py-2.5"
+>
+  <div class="flex items-center gap-2">
+    <div
+      class="flex h-7 w-7 items-center justify-center rounded-sm bg-accent-soft text-accent"
+    >
+      <Mountain size={16} />
+    </div>
+    <span class="text-sm font-semibold tracking-tight text-ink">Ridge</span>
+  </div>
+
+  <div class="flex items-center gap-1">
+    {#if authState.isAdmin}
+      <Button
+        size="icon"
+        variant="ghost"
+        onclick={() => navigateTo("/admin")}
+        onpointerenter={() => void preloadRoute("/admin")}
+        title="Panel Admina"
+        aria-label="Panel Admina"
+        class="h-8 w-8"
+      >
+        <Settings size={15} />
+      </Button>
+    {/if}
+    <UserMenu />
+    <Button
+      size="icon"
+      variant="ghost"
+      onclick={onCollapse}
+      title="Zwiń panel"
+      aria-label="Zwiń panel"
+      class="h-8 w-8"
+    >
+      <PanelLeftClose size={15} />
+    </Button>
+  </div>
+</header>
+
+<div class="border-b border-line-subtle px-3.5 py-2.5">
+  <SegmentedControl bind:value={activeTab} options={tabOptions} size="sm" />
+</div>

@@ -1,0 +1,92 @@
+use super::model::{PeerUser, Role, UserProfile};
+use serde::{Deserialize, Serialize};
+
+pub use super::model::UserMapSettings as UserMapSettingsDto;
+
+#[derive(Deserialize)]
+pub struct LoginQuery {
+    pub next: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct CallbackQuery {
+    pub code: Option<String>,
+    pub state: Option<String>,
+    pub error: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct BackchannelLogoutForm {
+    pub logout_token: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum UserRoleDto {
+    Admin,
+    User,
+}
+
+impl From<Role> for UserRoleDto {
+    fn from(role: Role) -> Self {
+        match role {
+            Role::Admin => Self::Admin,
+            Role::User => Self::User,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct UserProfileDto {
+    pub id: String,
+    pub username: String,
+    pub display_name: String,
+    pub role: UserRoleDto,
+    pub map_settings: UserMapSettingsDto,
+}
+
+impl From<UserProfile> for UserProfileDto {
+    fn from(p: UserProfile) -> Self {
+        Self {
+            id: p.user.id.to_string(),
+            username: p.user.username,
+            display_name: p.user.display_name,
+            role: UserRoleDto::from(p.user.role),
+            map_settings: p.map_settings,
+        }
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub struct AuthStatusDto {
+    pub authenticated: bool,
+    pub user: Option<UserProfileDto>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct LogoutResponseDto {
+    pub ok: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end_session_url: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct PeerUserDto {
+    pub id: String,
+    pub username: String,
+    pub display_name: String,
+}
+
+impl From<PeerUser> for PeerUserDto {
+    fn from(p: PeerUser) -> Self {
+        Self {
+            id: p.id.to_string(),
+            username: p.username,
+            display_name: p.display_name,
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "dto_tests.rs"]
+mod tests;
