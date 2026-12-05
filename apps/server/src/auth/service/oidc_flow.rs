@@ -1,14 +1,13 @@
-use super::{
+use super::super::{
     config::AuthConfig,
     crypto::{generate_random_token, pkce_challenge, sha256_bytes},
     error::AuthError,
-    model::{CurrentUser, OnAdminLoginHook, PeerUser, Role, UserMapSettings, UserProfile},
+    model::{OnAdminLoginHook, Role},
     oidc::OidcClient,
     repo,
 };
 use chrono::{Duration, Utc};
 use sqlx::PgPool;
-use uuid::Uuid;
 
 pub const OIDC_TX_TTL_SECS: i64 = 600;
 
@@ -39,64 +38,34 @@ pub struct CompletedLogin {
 
 pub enum CallbackOutcome {
     Completed(CompletedLogin),
-    RedirectError(&'static str),
+    RedirectError {
+        code: &'static str,
+        clear_session: bool,
+    },
 }
 
-pub async fn auth_status(
-    db: &PgPool,
-    config: &AuthConfig,
-    raw_token: Option<&str>,
-) -> Result<Option<UserProfile>, AuthError> {
-    let Some(token) = raw_token else {
-        return Ok(None);
-    };
-
-    let token_hash = sha256_bytes(token);
-    let Some(session) = repo::find_valid_session(db, &token_hash).await? else {
-        return Ok(None);
-    };
-
-    let max_expires = session.created_at + Duration::seconds(config.session_max_age_secs());
-    if Utc::now() >= max_expires {
-        let _ = repo::delete_session_by_id(db, session.session_id).await;
-        return Ok(None);
+pub fn validate_login_issuer(config: &AuthConfig, iss: Option<&str>) -> Result<(), AuthError> {
+    if let Some(provided) = iss
+        && !config.matches_issuer(provided)
+    {
+        tracing::warn!(
+            provided_iss = provided,
+            "Rejected OIDC login initiation with mismatched issuer"
+        );
+        return Err(AuthError::InvalidIssuer);
     }
-
-    let map_settings = load_map_settings(db, session.user_id).await?;
-    Ok(Some(UserProfile {
-        user: CurrentUser {
-            id: session.user_id,
-            username: session.username,
-            display_name: session.display_name,
-            role: Role::from_db(&session.role),
-        },
-        map_settings,
-    }))
-}
-
-pub async fn get_user_profile(
-    db: &PgPool,
-    user: &CurrentUser,
-) -> Result<UserProfile, AuthError> {
-    let map_settings = load_map_settings(db, user.id).await?;
-    Ok(UserProfile {
-        user: user.clone(),
-        map_settings,
-    })
-}
-
-async fn load_map_settings(db: &PgPool, user_id: Uuid) -> Result<UserMapSettings, AuthError> {
-    let raw = repo::find_user_map_settings(db, user_id).await?;
-    Ok(raw
-        .map(UserMapSettings::from_json_value)
-        .unwrap_or_default())
+    Ok(())
 }
 
 pub async fn start_login(
     db: &PgPool,
+    config: &AuthConfig,
     oidc: &OidcClient,
     return_to: &str,
+    iss: Option<&str>,
 ) -> Result<StartLoginOutcome, AuthError> {
+    validate_login_issuer(config, iss)?;
+
     let (state_token, state_hash) = generate_random_token()?;
     let (tx_token, tx_hash) = generate_random_token()?;
     let (nonce, _) = generate_random_token()?;
@@ -132,6 +101,12 @@ pub async fn start_login(
     }))
 }
 
+async fn revoke_old_session(db: &PgPool, old_session_cookie: Option<&str>) {
+    if let Some(old_raw) = old_session_cookie {
+        let _ = repo::delete_session_by_hash(db, &sha256_bytes(old_raw)).await;
+    }
+}
+
 pub async fn complete_callback(
     db: &PgPool,
     config: &AuthConfig,
@@ -141,12 +116,31 @@ pub async fn complete_callback(
 ) -> Result<CallbackOutcome, AuthError> {
     if let Some(oidc_err) = params.oidc_error {
         tracing::warn!(oidc_error = oidc_err, "OIDC provider returned error");
+        let verified_tx = match (
+            params.state.filter(|s| !s.is_empty()),
+            params.tx_cookie.filter(|s| !s.is_empty()),
+        ) {
+            (Some(raw_state), Some(raw_tx)) => {
+                let state_hash = sha256_bytes(raw_state);
+                let tx_hash = sha256_bytes(raw_tx);
+                repo::consume_auth_request(db, &state_hash, &tx_hash)
+                    .await?
+                    .is_some()
+            }
+            _ => false,
+        };
+        if verified_tx {
+            revoke_old_session(db, params.old_session_cookie).await;
+        }
         let mapped = if oidc_err == "access_denied" {
             "access_denied"
         } else {
             "oidc_failed"
         };
-        return Ok(CallbackOutcome::RedirectError(mapped));
+        return Ok(CallbackOutcome::RedirectError {
+            code: mapped,
+            clear_session: verified_tx,
+        });
     }
 
     let (Some(code), Some(raw_state), Some(raw_tx)) = (
@@ -155,7 +149,10 @@ pub async fn complete_callback(
         params.tx_cookie.filter(|s| !s.is_empty()),
     ) else {
         tracing::warn!("OIDC callback missing code, state, or transaction cookie");
-        return Ok(CallbackOutcome::RedirectError("oidc_failed"));
+        return Ok(CallbackOutcome::RedirectError {
+            code: "oidc_failed",
+            clear_session: false,
+        });
     };
 
     let state_hash = sha256_bytes(raw_state);
@@ -163,7 +160,10 @@ pub async fn complete_callback(
 
     let Some(auth_req) = repo::consume_auth_request(db, &state_hash, &tx_hash).await? else {
         tracing::warn!("OIDC callback state/tx invalid or expired");
-        return Ok(CallbackOutcome::RedirectError("oidc_failed"));
+        return Ok(CallbackOutcome::RedirectError {
+            code: "oidc_failed",
+            clear_session: false,
+        });
     };
 
     let identity = match oidc
@@ -173,7 +173,11 @@ pub async fn complete_callback(
         Ok(ident) => ident,
         Err(err) => {
             tracing::warn!(error = %err, "OIDC token exchange/verification failed");
-            return Ok(CallbackOutcome::RedirectError("oidc_failed"));
+            revoke_old_session(db, params.old_session_cookie).await;
+            return Ok(CallbackOutcome::RedirectError {
+                code: "oidc_failed",
+                clear_session: true,
+            });
         }
     };
 
@@ -183,7 +187,11 @@ pub async fn complete_callback(
             groups = ?identity.groups,
             "OIDC user denied by RIDGE_OIDC_ALLOWED_GROUPS"
         );
-        return Ok(CallbackOutcome::RedirectError("access_denied"));
+        revoke_old_session(db, params.old_session_cookie).await;
+        return Ok(CallbackOutcome::RedirectError {
+            code: "access_denied",
+            clear_session: true,
+        });
     }
 
     let role = if config.is_admin(&identity.groups) {
@@ -208,7 +216,11 @@ pub async fn complete_callback(
             username = %user.username,
             "Deactivated user attempted OIDC login"
         );
-        return Ok(CallbackOutcome::RedirectError("account_disabled"));
+        revoke_old_session(db, params.old_session_cookie).await;
+        return Ok(CallbackOutcome::RedirectError {
+            code: "account_disabled",
+            clear_session: true,
+        });
     }
 
     if user.role == "admin"
@@ -217,9 +229,7 @@ pub async fn complete_callback(
         hook(user.id, user.username.clone()).await;
     }
 
-    if let Some(old_raw) = params.old_session_cookie {
-        let _ = repo::delete_session_by_hash(db, &sha256_bytes(old_raw)).await;
-    }
+    revoke_old_session(db, params.old_session_cookie).await;
 
     let (session_token, session_hash) = generate_random_token()?;
     let ttl_secs = config.session_ttl_secs();
@@ -268,73 +278,4 @@ pub async fn backchannel_logout(
         "Processed OIDC back-channel logout"
     );
     Ok(deleted)
-}
-
-pub async fn validate_session(
-    db: &PgPool,
-    config: &AuthConfig,
-    raw_token: &str,
-) -> Result<CurrentUser, AuthError> {
-    let token_hash = sha256_bytes(raw_token);
-    let session = repo::find_valid_session(db, &token_hash)
-        .await?
-        .ok_or(AuthError::Unauthorized("Invalid or expired session"))?;
-
-    let now = Utc::now();
-    let max_expires = session.created_at + Duration::seconds(config.session_max_age_secs());
-    if now >= max_expires {
-        let _ = repo::delete_session_by_id(db, session.session_id).await;
-        return Err(AuthError::Unauthorized("Session exceeded maximum lifetime"));
-    }
-
-    if now - session.last_seen_at > Duration::hours(1) {
-        let sliding = now + Duration::seconds(config.session_ttl_secs());
-        let new_expires = sliding.min(max_expires);
-        let db = db.clone();
-        let session_id = session.session_id;
-        tokio::spawn(async move {
-            let _ = repo::touch_session(&db, session_id, new_expires).await;
-        });
-    }
-
-    Ok(CurrentUser {
-        id: session.user_id,
-        username: session.username,
-        display_name: session.display_name,
-        role: Role::from_db(&session.role),
-    })
-}
-
-pub async fn update_map_settings(
-    db: &PgPool,
-    user_id: Uuid,
-    settings: UserMapSettings,
-) -> Result<(), AuthError> {
-    let sanitized = settings.sanitized();
-    let value = serde_json::to_value(&sanitized)
-        .map_err(|err| AuthError::Internal(format!("Failed to serialize map settings: {err}")))?;
-    repo::update_user_map_settings(db, user_id, &value).await?;
-    Ok(())
-}
-
-pub async fn list_peer_users(db: &PgPool, user_id: Uuid) -> Result<Vec<PeerUser>, AuthError> {
-    let rows = repo::list_active_peers(db, user_id).await?;
-    Ok(rows
-        .into_iter()
-        .map(|row| PeerUser {
-            id: row.id,
-            username: row.username,
-            display_name: row.display_name,
-        })
-        .collect())
-}
-
-pub async fn revoke_all_user_sessions(db: &PgPool, user_id: Uuid) -> Result<u64, AuthError> {
-    Ok(repo::delete_all_user_sessions(db, user_id).await?)
-}
-
-pub use repo::CleanupCounts;
-
-pub async fn cleanup_expired(db: &PgPool) -> Result<CleanupCounts, AuthError> {
-    Ok(repo::cleanup_expired(db).await?)
 }

@@ -32,7 +32,12 @@ where
 {
     Router::new()
         .route("/auth/status", get(handler::auth_status))
-        .route("/auth/login", get(handler::login))
+        .route(
+            "/auth/login",
+            get(handler::login)
+                .post(handler::login_post)
+                .layer(DefaultBodyLimit::max(4 * 1024)),
+        )
         .route("/auth/callback", get(handler::callback))
         .route("/auth/logout", post(handler::logout))
         .route(

@@ -3,9 +3,10 @@ use serde::{Deserialize, Serialize};
 
 pub use super::model::UserMapSettings as UserMapSettingsDto;
 
-#[derive(Deserialize)]
-pub struct LoginQuery {
+#[derive(Debug, Default, Deserialize)]
+pub struct LoginParams {
     pub next: Option<String>,
+    pub iss: Option<String>,
 }
 
 #[derive(Deserialize)]

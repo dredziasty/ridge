@@ -35,3 +35,20 @@ fn sanitizes_exaggeration_and_basemap() {
     assert_eq!(nan_case.basemap.as_deref().map(str::len), Some(64));
     assert_eq!(nan_case.exaggeration, 1.3);
 }
+
+#[test]
+fn login_params_deserializes_iss_next_and_ignores_extra_oidc_fields() {
+    let full: LoginParams = serde_json::from_value(serde_json::json!({
+        "iss": "https://id.example.com",
+        "next": "/studio/abc",
+        "login_hint": "alice",
+        "target_link_uri": "https://ridge.example.com/"
+    }))
+    .unwrap();
+    assert_eq!(full.iss.as_deref(), Some("https://id.example.com"));
+    assert_eq!(full.next.as_deref(), Some("/studio/abc"));
+
+    let empty: LoginParams = serde_json::from_value(serde_json::json!({})).unwrap();
+    assert_eq!(empty.iss, None);
+    assert_eq!(empty.next, None);
+}
