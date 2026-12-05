@@ -10,6 +10,8 @@ export interface ParsedGpx {
   coords: [number, number][];
   distanceKm: number;
   elevationProfile: ElevationSample[] | null;
+  timestamps: (number | null)[] | null;
+  tripDate: string | null;
 }
 
 export function parseGpx(xmlText: string, fallbackName = "Import GPX"): ParsedGpx {
@@ -32,6 +34,9 @@ export function parseGpx(xmlText: string, fallbackName = "Import GPX"): ParsedGp
 
   const coords: [number, number][] = [];
   const profile: ElevationSample[] = [];
+  const timestamps: (number | null)[] = [];
+  let hasAnyTimestamp = false;
+  let firstTimestampSec: number | null = null;
   let distanceM = 0;
 
   for (const point of points) {
@@ -53,17 +58,35 @@ export function parseGpx(xmlText: string, fallbackName = "Import GPX"): ParsedGp
     if (Number.isFinite(elevationM)) {
       profile.push({ distance_m: distanceM, elevation_m: elevationM });
     }
+
+    const timeText = point.querySelector("time")?.textContent?.trim();
+    const parsedMs = timeText ? Date.parse(timeText) : Number.NaN;
+    if (Number.isFinite(parsedMs)) {
+      const sec = Math.floor(parsedMs / 1000);
+      timestamps.push(sec);
+      hasAnyTimestamp = true;
+      if (firstTimestampSec === null) firstTimestampSec = sec;
+    } else {
+      timestamps.push(null);
+    }
   }
 
   if (coords.length < 2) {
     throw new Error("Za mało poprawnych współrzędnych w pliku GPX");
   }
 
+  const tripDate =
+    firstTimestampSec !== null
+      ? new Date(firstTimestampSec * 1000).toISOString().slice(0, 10)
+      : null;
+
   return {
     name,
     coords,
     distanceKm: distanceM / 1000,
     elevationProfile: profile.length === coords.length ? profile : null,
+    timestamps: hasAnyTimestamp ? timestamps : null,
+    tripDate,
   };
 }
 
@@ -102,11 +125,15 @@ export function serializeGpx(
   name: string,
   coords: [number, number][],
   elevationProfile: ElevationSample[] | null,
+  trackTimestamps?: (number | null)[] | null,
 ): string {
   const safeName = escapeXml(name.trim() || "Trasa Ridge");
   const isoTime = new Date().toISOString();
 
   const hasElev = Boolean(elevationProfile && elevationProfile.length >= 2);
+  const hasTimestamps = Boolean(
+    trackTimestamps && trackTimestamps.length === coords.length,
+  );
   const cumDistances = hasElev ? buildCumulativeDistancesM(coords) : [];
   const totalCoordsM = cumDistances.at(-1) ?? 0;
   const totalProfileM = elevationProfile?.at(-1)?.distance_m ?? 0;
@@ -125,11 +152,19 @@ export function serializeGpx(
 
   for (let i = 0; i < coords.length; i++) {
     const [lon, lat] = coords[i];
+    const children: string[] = [];
     if (hasElev && elevationProfile && totalCoordsM > 0 && totalProfileM > 0) {
       const mappedDist = (cumDistances[i] / totalCoordsM) * totalProfileM;
       const ele = sampleElevationAtDistance(elevationProfile, mappedDist);
+      children.push(`<ele>${ele.toFixed(1)}</ele>`);
+    }
+    const ts = hasTimestamps ? trackTimestamps?.[i] : null;
+    if (typeof ts === "number" && Number.isFinite(ts)) {
+      children.push(`<time>${new Date(ts * 1000).toISOString()}</time>`);
+    }
+    if (children.length > 0) {
       lines.push(
-        `      <trkpt lat="${lat.toFixed(6)}" lon="${lon.toFixed(6)}"><ele>${ele.toFixed(1)}</ele></trkpt>`,
+        `      <trkpt lat="${lat.toFixed(6)}" lon="${lon.toFixed(6)}">${children.join("")}</trkpt>`,
       );
     } else {
       lines.push(

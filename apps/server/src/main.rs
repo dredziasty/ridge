@@ -3,11 +3,15 @@ mod auth;
 mod dem;
 mod error;
 mod health;
+mod jobs;
+mod photos;
 mod places;
 mod presets;
+mod realtime;
 mod routes;
 mod routing;
 mod state;
+mod storage;
 mod tiles;
 
 use auth::{AuthConfig, AuthState, OidcClient, OnAdminLoginHook};
@@ -19,12 +23,16 @@ use axum::{
     response::Response,
 };
 use dem::{DemConfig, DemService};
+use jobs::{JobConfig, JobQueue, JobRunner};
+use photos::{PhotoConfig, PhotoProcessJobHandler, PhotoProcessor};
+use realtime::RealtimeHub;
 use ridge_cache::{CacheConfig, TieredTileCache};
 use ridge_core::RidgeCore;
 use routes::ExportConcurrencyLimiter;
 use sqlx::postgres::PgPoolOptions;
 use state::AppState;
 use std::sync::Arc;
+use storage::{LocalPhotoStorage, PhotoStorage};
 use tower_http::trace::{DefaultOnRequest, DefaultOnResponse, TraceLayer};
 use tracing::{Level, info};
 use tracing_subscriber::EnvFilter;
@@ -66,6 +74,31 @@ async fn main() {
 
     let oidc = Arc::new(OidcClient::new(auth_config.clone()));
     let export_limiter = Arc::new(ExportConcurrencyLimiter::from_env());
+    let photo_config = Arc::new(PhotoConfig::from_env());
+    info!(
+        dir = %photo_config.storage_dir.display(),
+        max_upload_mb = photo_config.max_upload_bytes / (1024 * 1024),
+        max_dim = photo_config.max_dim,
+        thumb_dim = photo_config.thumb_dim,
+        store_original = photo_config.store_original,
+        "Photo storage configured"
+    );
+    let photo_storage: Arc<dyn PhotoStorage> =
+        Arc::new(LocalPhotoStorage::new(photo_config.storage_dir.clone()));
+    let photo_processor = Arc::new(PhotoProcessor::new((*photo_config).clone()));
+    let job_queue = Arc::new(JobQueue::new(db.clone()));
+    let realtime = Arc::new(RealtimeHub::new());
+    let job_config = JobConfig::from_env();
+    let (job_shutdown_tx, job_shutdown_rx) = tokio::sync::watch::channel(false);
+    let job_tasks = JobRunner::new(Arc::clone(&job_queue), job_config)
+        .register(Arc::new(PhotoProcessJobHandler::new(
+            db.clone(),
+            Arc::clone(&photo_storage),
+            photo_processor,
+            Arc::clone(&realtime),
+        )))
+        .start(job_shutdown_rx)
+        .await;
     let dem_config = DemConfig::from_env();
     info!(
         default_source = ?dem_config.default_source,
@@ -106,6 +139,9 @@ async fn main() {
         tile_cache,
         dem,
         auth_state: auth_state.clone(),
+        photo_storage,
+        job_queue,
+        realtime,
     };
 
     let admin_routes = Router::new()
@@ -115,8 +151,10 @@ async fn main() {
 
     let authenticated_routes = Router::new()
         .merge(auth::authenticated_router())
+        .merge(realtime::router())
         .merge(routing::router())
         .merge(routes::router(Arc::clone(&export_limiter)))
+        .merge(photos::router(photo_config))
         .merge(places::router())
         .merge(presets::router(export_limiter))
         .merge(tiles::user_router())
@@ -161,6 +199,12 @@ async fn main() {
         .with_graceful_shutdown(shutdown_signal())
         .await
         .unwrap();
+
+    info!("Stopping background job workers...");
+    let _ = job_shutdown_tx.send(true);
+    for handle in job_tasks {
+        let _ = handle.await;
+    }
 
     info!("Flushing pending tile cache writes before shutdown...");
     cache_for_shutdown.flush().await;

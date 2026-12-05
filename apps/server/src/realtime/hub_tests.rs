@@ -1,0 +1,33 @@
+use super::{EventAudience, RealtimeHub};
+use serde::Serialize;
+use uuid::Uuid;
+
+#[derive(Serialize)]
+struct DummyEvent {
+    #[serde(rename = "type")]
+    kind: &'static str,
+    value: u32,
+}
+
+#[tokio::test]
+async fn hub_delivers_serialized_frame_and_filters_audience() {
+    let hub = RealtimeHub::new();
+    let mut rx = hub.subscribe();
+    let user_a = Uuid::now_v7();
+    let user_b = Uuid::now_v7();
+    let user_c = Uuid::now_v7();
+
+    hub.publish(
+        EventAudience::Users(vec![user_a, user_b]),
+        &DummyEvent {
+            kind: "demo",
+            value: 42,
+        },
+    );
+
+    let frame = rx.recv().await.expect("should receive frame");
+    assert!(frame.audience.includes(user_a));
+    assert!(frame.audience.includes(user_b));
+    assert!(!frame.audience.includes(user_c));
+    assert_eq!(frame.json.as_ref(), r#"{"type":"demo","value":42}"#);
+}

@@ -3,17 +3,24 @@
   import { LoaderCircle } from "@lucide/svelte";
   import { Router } from "sv-router";
   import "./router";
+  import {
+    connectRealtime,
+    disconnectRealtime,
+  } from "@/shared/api/realtimeClient";
   import AuthPage from "@/features/auth/components/AuthPage.svelte";
   import { adminState } from "@/features/admin/state/admin.svelte";
   import { authState } from "@/features/auth/state/auth.svelte";
   import { mapState } from "@/features/map/state/map.svelte";
+  import { photoState } from "@/features/photos/state/photos.svelte";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import { presetState } from "@/features/studio/state/presets.svelte";
   import { studioExportState } from "@/features/studio/state/studioExport.svelte";
 
   onMount(() => {
     const unsubscribe = authState.onSessionCleared(() => {
+      disconnectRealtime();
       mapState.reset();
+      photoState.resetForLogout();
       routeState.resetForLogout();
       presetState.reset();
       studioExportState.reset();
@@ -26,6 +33,7 @@
   $effect(() => {
     const user = authState.user;
     if (authState.status === "authenticated" && user) {
+      connectRealtime();
       if (mapState.hydratedForUserId !== user.id) {
         mapState.hydrateFromUserSettings(user.id, user.map_settings);
         if (user.map_settings?.layers?.show_all_routes) {

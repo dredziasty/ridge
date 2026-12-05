@@ -22,4 +22,5 @@ export interface MapLayersState {
   trailsHiking: boolean;
   hillshade: boolean;
   route: boolean;
+  photos: boolean;
 }

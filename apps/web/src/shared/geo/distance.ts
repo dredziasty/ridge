@@ -111,3 +111,38 @@ export function findNearestDistanceOnRoute(
 
   return (bestCumM / totalCoordsM) * totalProfileM;
 }
+
+export function findWaypointInsertIndex(
+  coords: [number, number][],
+  waypoints: [number, number][],
+  targetCoord: [number, number],
+): number {
+  if (coords.length < 2) return waypoints.length - 1;
+  const nearestCoordIdx = (pt: [number, number], startFrom = 0): number => {
+    let bestIdx = startFrom;
+    let bestDist = Number.POSITIVE_INFINITY;
+    for (let i = startFrom; i < coords.length; i++) {
+      const d = haversineDistanceM(coords[i], pt);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  };
+
+  const wpIndices: number[] = [];
+  let cursor = 0;
+  for (const wp of waypoints) {
+    const idx = nearestCoordIdx(wp, cursor);
+    wpIndices.push(idx);
+    cursor = idx;
+  }
+
+  const clickIdx = nearestCoordIdx(targetCoord, 0);
+  let insertIdx = 1;
+  for (let i = 0; i < wpIndices.length - 1; i++) {
+    if (clickIdx >= wpIndices[i]) insertIdx = i + 1;
+  }
+  return insertIdx;
+}

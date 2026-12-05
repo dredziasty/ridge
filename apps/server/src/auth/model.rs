@@ -51,6 +51,8 @@ pub struct MapLayersSettings {
     pub hillshade: bool,
     #[serde(default = "default_true")]
     pub route: bool,
+    #[serde(default = "default_true")]
+    pub photos: bool,
     #[serde(default)]
     pub show_all_routes: bool,
 }
@@ -62,6 +64,7 @@ impl Default for MapLayersSettings {
             trails_hiking: false,
             hillshade: true,
             route: true,
+            photos: true,
             show_all_routes: false,
         }
     }

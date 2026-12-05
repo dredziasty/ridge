@@ -82,6 +82,14 @@ export function syncLayerVisibility(
   ]) {
     setLayerVisibility(m, routeLayer, layers.route);
   }
+  const photosVis = layers.route && layers.photos;
+  for (const photoLayer of [
+    "route-photos-clusters",
+    "route-photos-halo",
+    "route-photos-pins",
+  ]) {
+    setLayerVisibility(m, photoLayer, photosVis);
+  }
 }
 
 export function syncRouteColorPaint(m: maplibregl.Map, color: string): void {

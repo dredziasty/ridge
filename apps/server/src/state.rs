@@ -1,4 +1,6 @@
-use crate::{auth::AuthState, dem::DemService};
+use crate::{
+    auth::AuthState, dem::DemService, jobs::JobQueue, realtime::RealtimeHub, storage::PhotoStorage,
+};
 use axum::extract::FromRef;
 use ridge_cache::TieredTileCache;
 use ridge_core::RidgeCore;
@@ -12,4 +14,7 @@ pub struct AppState {
     pub tile_cache: Arc<TieredTileCache>,
     pub dem: Arc<DemService>,
     pub auth_state: AuthState,
+    pub photo_storage: Arc<dyn PhotoStorage>,
+    pub job_queue: Arc<JobQueue>,
+    pub realtime: Arc<RealtimeHub>,
 }

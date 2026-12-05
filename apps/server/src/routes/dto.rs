@@ -60,6 +60,8 @@ pub struct RouteSummary {
     pub print_count: i64,
     #[serde(default)]
     pub thumbnail_path: Option<String>,
+    #[serde(default)]
+    pub trip_date: Option<String>,
     #[serde(default = "default_access_role")]
     pub access_role: String,
     #[serde(default)]
@@ -87,6 +89,8 @@ pub struct SavedRoute {
     #[serde(default)]
     pub source: Option<String>,
     #[serde(default)]
+    pub track_timestamps: Option<Vec<Option<i64>>>,
+    #[serde(default)]
     pub tags: Vec<String>,
     #[serde(default)]
     pub planned_for_print: bool,
@@ -94,6 +98,8 @@ pub struct SavedRoute {
     pub print_count: i64,
     #[serde(default)]
     pub thumbnail_path: Option<String>,
+    #[serde(default)]
+    pub trip_date: Option<String>,
     #[serde(default = "default_access_role")]
     pub access_role: String,
     #[serde(default)]
@@ -115,9 +121,13 @@ pub struct CreateRoutePayload {
     #[serde(default)]
     pub source: Option<String>,
     #[serde(default)]
+    pub track_timestamps: Option<Vec<Option<i64>>>,
+    #[serde(default)]
     pub tags: Vec<String>,
     #[serde(default)]
     pub planned_for_print: bool,
+    #[serde(default)]
+    pub trip_date: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -129,6 +139,8 @@ pub struct UpdateRouteGeometryPayload {
     pub elevation_profile: Option<Vec<ElevationSampleDto>>,
     #[serde(default)]
     pub source: Option<String>,
+    #[serde(default)]
+    pub track_timestamps: Option<Vec<Option<i64>>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -182,6 +194,19 @@ pub struct UpdateRoutePayload {
     pub name: Option<String>,
     pub tags: Option<Vec<String>>,
     pub planned_for_print: Option<bool>,
+    #[serde(default, deserialize_with = "deserialize_tri_state_string")]
+    pub trip_date: Option<Option<String>>,
+}
+
+fn deserialize_tri_state_string<'de, D>(deserializer: D) -> Result<Option<Option<String>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let raw = Option::<String>::deserialize(deserializer)?;
+    let cleaned = raw
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    Ok(Some(cleaned))
 }
 
 #[derive(Debug, Clone, Serialize)]

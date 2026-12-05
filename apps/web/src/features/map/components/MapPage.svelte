@@ -1,8 +1,13 @@
 <script lang="ts">
-  import { Mountain, PanelLeftOpen, Upload, X } from "@lucide/svelte";
+  import { untrack } from "svelte";
+  import { MapPin, Mountain, PanelLeftOpen, Upload, X } from "@lucide/svelte";
   import { navigateTo } from "@/shared/navigation";
+  import PhotoActivityTray from "@/features/photos/components/PhotoActivityTray.svelte";
+  import PhotoLightboxModal from "@/features/photos/components/PhotoLightboxModal.svelte";
+  import { photoState } from "@/features/photos/state/photos.svelte";
   import ElevationProfileBar from "@/features/routes/components/ElevationProfileBar.svelte";
   import MapWorkspacePanel from "@/features/routes/components/MapWorkspacePanel.svelte";
+  import type { WorkspaceTab } from "@/features/routes/components/workspace/WorkspaceHeader.svelte";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import { mapState } from "../state/map.svelte";
   import DrawDock from "./DrawDock.svelte";
@@ -10,10 +15,17 @@
   import MapView from "./MapView.svelte";
   import PlaceSearchBar from "./PlaceSearchBar.svelte";
 
-  let activeTab = $state<"routes" | "plan">("routes");
+  let activeTab = $state<WorkspaceTab>("routes");
   let routeName = $state("");
   let panelCollapsed = $state(false);
   let dragDepth = $state(0);
+
+  $effect(() => {
+    const id = routeState.activeRouteId;
+    untrack(() => {
+      void photoState.loadForRoute(id);
+    });
+  });
 
   function openStudio() {
     const id = routeState.activeRouteId;
@@ -40,6 +52,14 @@
       target?.tagName === "SELECT";
 
     if (e.key === "Escape" && !isTyping && !document.querySelector("dialog[open]")) {
+      if (photoState.selectedPhotoId !== null) {
+        photoState.closeLightbox();
+        return;
+      }
+      if (photoState.pinningPhotoId !== null) {
+        photoState.cancelPinning();
+        return;
+      }
       if (mapState.isDrawing) {
         mapState.isDrawing = false;
         return;
@@ -87,11 +107,26 @@
   async function handleDrop(e: DragEvent) {
     e.preventDefault();
     dragDepth = 0;
-    const file = Array.from(e.dataTransfer?.files ?? []).find((f) =>
-      f.name.toLowerCase().endsWith(".gpx"),
+    const files = Array.from(e.dataTransfer?.files ?? []);
+    const gpxFile = files.find((f) => f.name.toLowerCase().endsWith(".gpx"));
+    if (gpxFile) {
+      await handleImportFile(gpxFile);
+      return;
+    }
+    const imageFiles = files.filter((f) =>
+      /\.(jpe?g|png|webp)$/i.test(f.name) ||
+      f.type === "image/jpeg" ||
+      f.type === "image/png" ||
+      f.type === "image/webp",
     );
-    if (file) {
-      await handleImportFile(file);
+    if (
+      imageFiles.length > 0 &&
+      routeState.activeRouteId &&
+      routeState.canEditActiveRoute
+    ) {
+      photoState.enqueueUploads(routeState.activeRouteId, imageFiles);
+      activeTab = "routes";
+      panelCollapsed = false;
     }
   }
 </script>
@@ -134,9 +169,37 @@
       {/if}
       <PlaceSearchBar class={panelCollapsed ? "" : "hidden md:block"} />
     </div>
-    <MapControls />
+    <MapControls>
+      {#snippet toolbarExtra()}
+        <PhotoActivityTray />
+      {/snippet}
+    </MapControls>
     <ElevationProfileBar {panelCollapsed} />
     <DrawDock />
+    <PhotoLightboxModal />
+
+    {#if photoState.pinningPhoto}
+      <div
+        class="pointer-events-auto absolute top-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-md border border-accent/60 bg-surface/95 px-3.5 py-2 text-xs text-ink shadow-panel backdrop-blur-md"
+      >
+        <MapPin size={14} class="shrink-0 text-accent" />
+        <span>
+          Kliknij na mapie, aby przypiąć zdjęcie
+          <strong class="font-medium">
+            {photoState.pinningPhoto.original_filename || ""}
+          </strong>
+          · Esc anuluje
+        </span>
+        <button
+          type="button"
+          onclick={() => photoState.cancelPinning()}
+          aria-label="Anuluj przypinanie zdjęcia"
+          class="ml-1 flex h-5 w-5 items-center justify-center rounded-sm text-ink-muted hover:bg-elevated hover:text-ink cursor-pointer"
+        >
+          <X size={13} />
+        </button>
+      </div>
+    {/if}
   {:else}
     <div
       class="flex h-full w-full items-center justify-center text-sm text-ink-muted"
@@ -169,7 +232,9 @@
       <div class="flex flex-col items-center gap-2 text-ink">
         <Upload size={28} class="text-accent" />
         <span class="text-sm font-semibold">
-          Upuść plik GPX, aby zaimportować trasę
+          {routeState.activeRouteId && routeState.canEditActiveRoute
+            ? "Upuść plik GPX lub zdjęcia z wycieczki"
+            : "Upuść plik GPX, aby zaimportować trasę"}
         </span>
       </div>
     </div>

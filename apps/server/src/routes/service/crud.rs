@@ -1,7 +1,8 @@
 use super::{
     mapper::{
-        build_route_geojson, normalize_tags, resolve_elevation_profile, row_to_saved_route,
-        row_to_summary,
+        build_route_geojson, derive_trip_date, extract_track_timestamps, normalize_tags,
+        parse_trip_date, require_access, resolve_elevation_profile, row_to_saved_route,
+        row_to_summary, validate_track_timestamps,
     },
     thumbnail::{build_route_thumbnail_path, simplify_polyline_rdp},
 };
@@ -13,6 +14,7 @@ use crate::{
             CopyRoutePayload, CreateRoutePayload, RouteGeometrySummary, RouteSummary, SavedRoute,
         },
         error::RouteError,
+        model::{RouteAccess, RouteTrackMatchData},
         repo::{self, InsertRouteParams},
     },
 };
@@ -89,6 +91,50 @@ pub async fn get_route(db: &PgPool, id: Uuid, user_id: Uuid) -> Result<SavedRout
     Ok(row_to_saved_route(row))
 }
 
+pub async fn check_access(
+    db: &PgPool,
+    route_id: Uuid,
+    user_id: Uuid,
+) -> Result<RouteAccess, RouteError> {
+    require_access(db, route_id, user_id).await
+}
+
+pub async fn list_accessible_route_ids(
+    db: &PgPool,
+    user_id: Uuid,
+) -> Result<Vec<Uuid>, RouteError> {
+    Ok(repo::find_accessible_route_ids(db, user_id).await?)
+}
+
+pub async fn list_route_member_ids(db: &PgPool, route_id: Uuid) -> Result<Vec<Uuid>, RouteError> {
+    Ok(repo::find_route_member_ids(db, route_id).await?)
+}
+
+pub async fn get_track_for_matching(
+    db: &PgPool,
+    route_id: Uuid,
+    user_id: Uuid,
+) -> Result<RouteTrackMatchData, RouteError> {
+    let row = repo::find_by_id_for_user(db, route_id, user_id)
+        .await?
+        .ok_or(RouteError::NotFound("route_not_found"))?;
+
+    let coords: Vec<[f32; 2]> = row
+        .geojson
+        .0
+        .pointer("/geometry/coordinates")
+        .and_then(|value| serde_json::from_value(value.clone()).ok())
+        .unwrap_or_default();
+    let timestamps = extract_track_timestamps(&row.geojson.0, coords.len());
+    let access = RouteAccess::from_db(&row.access_role);
+
+    Ok(RouteTrackMatchData {
+        coords,
+        timestamps,
+        access,
+    })
+}
+
 pub async fn create_route(
     db: &PgPool,
     dem: &DemService,
@@ -111,6 +157,18 @@ pub async fn create_route(
     };
 
     let tags = normalize_tags(&payload.tags);
+    let track_timestamps =
+        validate_track_timestamps(payload.track_timestamps, payload.route_coords.len())?;
+    let trip_date = match payload
+        .trip_date
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        Some(raw) => Some(parse_trip_date(raw)?),
+        None => derive_trip_date(track_timestamps.as_deref()),
+    };
+
     let (elevation_profile, ascent_m, descent_m) =
         resolve_elevation_profile(dem, &payload.route_coords, payload.elevation_profile).await?;
 
@@ -118,6 +176,7 @@ pub async fn create_route(
         &payload.route_coords,
         &payload.waypoints,
         payload.source.as_deref(),
+        track_timestamps.as_deref(),
     );
     let thumbnail_path = build_route_thumbnail_path(&payload.route_coords);
 
@@ -135,6 +194,7 @@ pub async fn create_route(
             tags: &tags,
             planned_for_print: payload.planned_for_print,
             thumbnail_path: thumbnail_path.as_deref(),
+            trip_date,
         },
     )
     .await?;
@@ -155,6 +215,7 @@ pub async fn create_route(
         planned_for_print: payload.planned_for_print,
         print_count: 0,
         thumbnail_path,
+        trip_date: trip_date.map(|d| d.format("%Y-%m-%d").to_string()),
         access_role: "owner".into(),
         owner_username: user.username.clone(),
         owner_display_name,
@@ -203,6 +264,7 @@ pub async fn copy_route(
             tags: &source.tags,
             planned_for_print: false,
             thumbnail_path: source.thumbnail_path.as_deref(),
+            trip_date: source.trip_date,
         },
     )
     .await?;
@@ -223,6 +285,7 @@ pub async fn copy_route(
         planned_for_print: false,
         print_count: 0,
         thumbnail_path: source.thumbnail_path,
+        trip_date: source.trip_date.map(|d| d.format("%Y-%m-%d").to_string()),
         access_role: "owner".into(),
         owner_username: user.username.clone(),
         owner_display_name,

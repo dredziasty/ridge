@@ -1,0 +1,121 @@
+import type * as maplibregl from "maplibre-gl";
+import type { RoutePhoto } from "@/features/photos/model/photoTypes";
+
+const EMPTY_FC = { type: "FeatureCollection" as const, features: [] };
+
+export function setupPhotoLayers(m: maplibregl.Map, visible: boolean): void {
+  const vis = visible ? "visible" : "none";
+
+  if (!m.getSource("route-photos")) {
+    m.addSource("route-photos", {
+      type: "geojson",
+      data: EMPTY_FC,
+      cluster: true,
+      clusterMaxZoom: 14,
+      clusterRadius: 36,
+    });
+  }
+
+  if (!m.getLayer("route-photos-clusters")) {
+    m.addLayer({
+      id: "route-photos-clusters",
+      type: "circle",
+      source: "route-photos",
+      filter: ["has", "point_count"],
+      layout: { visibility: vis },
+      paint: {
+        "circle-color": "#0ea5e9",
+        "circle-radius": [
+          "step",
+          ["get", "point_count"],
+          11,
+          5,
+          14,
+          15,
+          17,
+        ],
+        "circle-stroke-width": 2.5,
+        "circle-stroke-color": "#ffffff",
+        "circle-opacity": 0.92,
+      },
+    });
+  }
+
+  if (!m.getLayer("route-photos-halo")) {
+    m.addLayer({
+      id: "route-photos-halo",
+      type: "circle",
+      source: "route-photos",
+      filter: [
+        "all",
+        ["!", ["has", "point_count"]],
+        ["==", ["get", "highlighted"], true],
+      ],
+      layout: { visibility: vis },
+      paint: {
+        "circle-radius": 15,
+        "circle-color": "#38bdf8",
+        "circle-opacity": 0.32,
+      },
+    });
+  }
+
+  if (!m.getLayer("route-photos-pins")) {
+    m.addLayer({
+      id: "route-photos-pins",
+      type: "circle",
+      source: "route-photos",
+      filter: ["!", ["has", "point_count"]],
+      layout: { visibility: vis },
+      paint: {
+        "circle-radius": [
+          "case",
+          ["==", ["get", "highlighted"], true],
+          8.5,
+          6.5,
+        ],
+        "circle-color": [
+          "case",
+          ["==", ["get", "highlighted"], true],
+          "#f97316",
+          "#0ea5e9",
+        ],
+        "circle-stroke-width": 2.5,
+        "circle-stroke-color": "#ffffff",
+      },
+    });
+  }
+}
+
+export function syncRoutePhotosGeoJson(
+  m: maplibregl.Map,
+  photos: RoutePhoto[],
+  hoveredPhotoId: string | null,
+  selectedPhotoId: string | null,
+): void {
+  const src = m.getSource("route-photos") as
+    | maplibregl.GeoJSONSource
+    | undefined;
+  if (!src) return;
+
+  src.setData({
+    type: "FeatureCollection",
+    features: photos
+      .filter((p) => p.lon !== null && p.lat !== null)
+      .map((p) => ({
+        type: "Feature" as const,
+        properties: {
+          id: p.id,
+          status: p.status,
+          thumb_url: p.thumb_url ?? "",
+          taken_at: p.taken_at ?? "",
+          filename: p.original_filename,
+          highlighted: p.id === hoveredPhotoId || p.id === selectedPhotoId,
+        },
+        geometry: {
+          type: "Point" as const,
+          coordinates: [p.lon as number, p.lat as number],
+        },
+      })),
+  });
+}

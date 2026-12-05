@@ -1,5 +1,7 @@
 <script lang="ts">
   import {
+    ArrowDownWideNarrow,
+    ArrowUpNarrowWide,
     LoaderCircle,
     Map as MapIcon,
     Maximize2,
@@ -15,6 +17,7 @@
     routeState,
     type PrintStatusFilter,
     type RouteOwnershipFilter,
+    type RouteSortBy,
   } from "../../state/routes.svelte";
   import RouteListCard from "./RouteListCard.svelte";
 
@@ -59,6 +62,23 @@
     { value: "unprinted", label: "Nowe" },
   ];
 
+  const sortOptions: readonly {
+    value: RouteSortBy;
+    label: string;
+    title: string;
+  }[] = [
+    {
+      value: "created",
+      label: "Dodano",
+      title: "Sortuj po dacie utworzenia trasy",
+    },
+    {
+      value: "trip_date",
+      label: "Wycieczka",
+      title: "Sortuj po dacie wycieczki (trasy bez daty na końcu)",
+    },
+  ];
+
   let filteredRoutes = $derived(routeState.filteredSavedRoutes);
   let hasActiveFilters = $derived(
     routeState.searchQuery.trim().length > 0 ||
@@ -72,6 +92,16 @@
     routeState.selectedTagFilter = null;
     routeState.printStatusFilter = "all";
     routeState.ownershipFilter = "all";
+  }
+
+  function formatRoutesCount(n: number): string {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (n === 1) return "1 trasa";
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+      return `${n} trasy`;
+    }
+    return `${n} tras`;
   }
 </script>
 
@@ -199,6 +229,61 @@
       placeholder="Szukaj trasy lub tagu..."
       class="h-8 w-full rounded-sm border border-line bg-elevated/70 pr-2.5 pl-8 text-xs text-ink placeholder:text-ink-muted outline-none focus:border-accent"
     />
+  </div>
+{/if}
+
+{#if routeState.savedRoutes.length > 1}
+  <div class="flex items-center justify-between gap-2 pt-0.5">
+    <span class="font-mono text-[10px] text-ink-muted tabular-nums">
+      {#if hasActiveFilters}
+        {filteredRoutes.length} / {routeState.savedRoutes.length}
+      {:else}
+        {formatRoutesCount(routeState.savedRoutes.length)}
+      {/if}
+    </span>
+
+    <div class="flex items-center gap-1">
+      <div
+        role="group"
+        aria-label="Sortowanie tras"
+        class="inline-flex rounded-sm border border-line-subtle bg-elevated/45 p-0.5"
+      >
+        {#each sortOptions as opt (opt.value)}
+          <button
+            type="button"
+            onclick={() => routeState.setSortBy(opt.value)}
+            title={opt.title}
+            aria-pressed={routeState.sortBy === opt.value}
+            class={[
+              "rounded-[4px] px-2 py-0.5 text-[10px] font-medium transition-colors cursor-pointer",
+              routeState.sortBy === opt.value
+                ? "bg-accent-soft text-accent"
+                : "text-ink-muted hover:text-ink",
+            ]}
+          >
+            {opt.label}
+          </button>
+        {/each}
+      </div>
+
+      <button
+        type="button"
+        onclick={() => routeState.toggleSortDir()}
+        title={routeState.sortDir === "desc"
+          ? "Malejąco (najnowsze pierwsze) — kliknij, aby odwrócić"
+          : "Rosnąco (najstarsze pierwsze) — kliknij, aby odwrócić"}
+        aria-label={routeState.sortDir === "desc"
+          ? "Zmień kierunek sortowania na rosnący"
+          : "Zmień kierunek sortowania na malejący"}
+        class="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-line-subtle bg-elevated/45 text-ink-muted transition-colors hover:border-line hover:text-ink cursor-pointer"
+      >
+        {#if routeState.sortDir === "desc"}
+          <ArrowDownWideNarrow size={13} />
+        {:else}
+          <ArrowUpNarrowWide size={13} />
+        {/if}
+      </button>
+    </div>
   </div>
 {/if}
 
