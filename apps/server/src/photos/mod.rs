@@ -12,6 +12,7 @@ pub mod worker;
 
 pub use config::PhotoConfig;
 pub use processor::PhotoProcessor;
+pub use service::get_photo_storage_summary;
 pub use worker::PhotoProcessJobHandler;
 
 use crate::state::AppState;

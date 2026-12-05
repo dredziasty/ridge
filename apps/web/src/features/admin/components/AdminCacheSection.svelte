@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Database, RefreshCw, Trash2 } from "@lucide/svelte";
-  import { Button, Modal, StatTile } from "@/shared/ui";
+  import { Badge, Button, Modal, StatTile } from "@/shared/ui";
   import { formatBytes } from "../lib/formatters";
   import { adminState } from "../state/admin.svelte";
 
@@ -26,18 +26,15 @@
 <section
   class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5"
 >
-  <div class="flex items-center gap-2">
-    <Database size={17} class="text-accent" />
-    <h2 class="m-0 text-base font-semibold text-ink">
-      Globalny cache kafelków
-    </h2>
+  <div class="flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <Database size={17} class="text-accent" />
+      <h2 class="m-0 text-base font-semibold text-ink">
+        Globalny cache kafelków
+      </h2>
+    </div>
+    <Badge tone="neutral">data/tile_cache.redb</Badge>
   </div>
-
-  <p class="m-0 text-xs leading-relaxed text-ink-muted">
-    Współdzielony cache RAM + dysk (<code class="font-mono text-ink-secondary">
-      data/tile_cache.redb
-    </code>).
-  </p>
 
   {#if error}
     <p

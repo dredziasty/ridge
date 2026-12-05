@@ -5,15 +5,25 @@ use uuid::Uuid;
 
 const DEFAULT_CHANNEL_CAPACITY: usize = 512;
 
+pub const EVENT_PHOTO_STORAGE_CHANGED: &str = "photo_storage_changed";
+
+#[derive(Serialize)]
+struct SimpleEvent {
+    #[serde(rename = "type")]
+    kind: &'static str,
+}
+
 #[derive(Debug, Clone)]
 pub enum EventAudience {
     Users(Vec<Uuid>),
+    Admins,
 }
 
 impl EventAudience {
-    pub fn includes(&self, user_id: Uuid) -> bool {
+    pub fn includes(&self, user_id: Uuid, is_admin: bool) -> bool {
         match self {
             Self::Users(ids) => ids.contains(&user_id),
+            Self::Admins => is_admin,
         }
     }
 }
@@ -59,6 +69,10 @@ impl RealtimeHub {
 
     pub fn subscribe(&self) -> broadcast::Receiver<TargetedFrame> {
         self.tx.subscribe()
+    }
+
+    pub fn notify_admins(&self, event_type: &'static str) {
+        self.publish(EventAudience::Admins, &SimpleEvent { kind: event_type });
     }
 }
 

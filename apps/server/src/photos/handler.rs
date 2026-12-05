@@ -5,9 +5,11 @@ use super::{
         UpdateRoutePhotoPayload,
     },
     error::PhotoError,
-    service::{self, UploadPhotoInput},
+    service::{self, UploadPhotoDeps, UploadPhotoInput},
 };
-use crate::{auth::AuthUser, error::ApiError, jobs::JobQueue, storage::PhotoStorage};
+use crate::{
+    auth::AuthUser, error::ApiError, jobs::JobQueue, realtime::RealtimeHub, storage::PhotoStorage,
+};
 use axum::{
     Extension, Json,
     extract::{Multipart, Path, State},
@@ -80,6 +82,7 @@ pub async fn upload_route_photo(
     State(db): State<PgPool>,
     State(photo_storage): State<Arc<dyn PhotoStorage>>,
     State(job_queue): State<Arc<JobQueue>>,
+    State(realtime): State<Arc<RealtimeHub>>,
     Extension(photo_config): Extension<Arc<PhotoConfig>>,
     user: AuthUser,
     Path(route_id): Path<Uuid>,
@@ -154,10 +157,13 @@ pub async fn upload_route_photo(
     };
 
     let dto = service::upload_photo(
-        &db,
-        photo_storage.as_ref(),
-        job_queue.as_ref(),
-        photo_config.as_ref(),
+        UploadPhotoDeps {
+            db: &db,
+            storage: photo_storage.as_ref(),
+            job_queue: job_queue.as_ref(),
+            realtime: realtime.as_ref(),
+            config: photo_config.as_ref(),
+        },
         route_id,
         &user,
         UploadPhotoInput {
@@ -188,6 +194,7 @@ pub async fn delete_route_photo(
     State(db): State<PgPool>,
     State(photo_storage): State<Arc<dyn PhotoStorage>>,
     State(job_queue): State<Arc<JobQueue>>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
     Path((route_id, photo_id)): Path<(Uuid, Uuid)>,
 ) -> Result<StatusCode, ApiError> {
@@ -195,6 +202,7 @@ pub async fn delete_route_photo(
         &db,
         photo_storage.as_ref(),
         job_queue.as_ref(),
+        realtime.as_ref(),
         route_id,
         photo_id,
         user.id,

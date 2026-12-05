@@ -52,3 +52,16 @@ pub struct RoutePhotoCountRow {
     pub route_id: Uuid,
     pub count: i64,
 }
+
+#[derive(FromRow)]
+pub struct PhotoStatsSummaryRow {
+    pub total_photos: i64,
+    pub routes_with_photos: i64,
+    pub ready_photos: i64,
+    pub pending_photos: i64,
+    pub processing_photos: i64,
+    pub failed_photos: i64,
+    pub originals_count: i64,
+    pub tracked_files: i64,
+    pub tracked_bytes: i64,
+}

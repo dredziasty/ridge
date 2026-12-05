@@ -112,9 +112,6 @@
               {#if isSelf}
                 <Badge tone="success">Ty</Badge>
               {/if}
-              {#if !user.is_active}
-                <Badge tone="danger">Zablokowany</Badge>
-              {/if}
             </div>
             <div
               class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[11px] text-ink-muted"

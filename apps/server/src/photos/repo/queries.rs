@@ -1,4 +1,4 @@
-use super::entity::{RoutePhotoBlobRow, RoutePhotoCountRow, RoutePhotoRow};
+use super::entity::{PhotoStatsSummaryRow, RoutePhotoBlobRow, RoutePhotoCountRow, RoutePhotoRow};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -99,5 +99,34 @@ pub async fn count_by_route_ids(
     )
     .bind(route_ids)
     .fetch_all(db)
+    .await
+}
+
+pub async fn fetch_stats_summary(db: &PgPool) -> Result<PhotoStatsSummaryRow, sqlx::Error> {
+    sqlx::query_as::<_, PhotoStatsSummaryRow>(
+        "SELECT
+             COUNT(*)::bigint AS total_photos,
+             COUNT(DISTINCT route_id)::bigint AS routes_with_photos,
+             COUNT(*) FILTER (WHERE status = 'ready')::bigint AS ready_photos,
+             COUNT(*) FILTER (WHERE status = 'pending')::bigint AS pending_photos,
+             COUNT(*) FILTER (WHERE status = 'processing')::bigint AS processing_photos,
+             COUNT(*) FILTER (WHERE status = 'failed')::bigint AS failed_photos,
+             COUNT(*) FILTER (WHERE original_key IS NOT NULL)::bigint AS originals_count,
+             (
+                 COUNT(*) FILTER (WHERE storage_key <> '')
+                 + COUNT(*) FILTER (WHERE thumb_key <> '')
+                 + COUNT(*) FILTER (WHERE original_key IS NOT NULL)
+             )::bigint AS tracked_files,
+             COALESCE(
+                 SUM(
+                     size_bytes
+                     + thumb_size_bytes
+                     + CASE WHEN original_key IS NOT NULL THEN original_size_bytes ELSE 0 END
+                 ),
+                 0
+             )::bigint AS tracked_bytes
+         FROM route_photos",
+    )
+    .fetch_one(db)
     .await
 }

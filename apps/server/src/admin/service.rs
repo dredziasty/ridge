@@ -1,9 +1,15 @@
 use super::{
-    dto::{AdminUserDto, DbStatsDto, DbTableStat},
+    dto::{
+        AdminUserDto, DbStatsDto, DbTableStat, PhotoStorageBucketDto, PhotoStorageStatsDto,
+    },
     error::AdminError,
     repo,
 };
-use crate::auth;
+use crate::{
+    auth,
+    photos::{self, PhotoConfig},
+    storage::PhotoStorage,
+};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -38,6 +44,40 @@ pub async fn get_db_stats(db: &PgPool) -> Result<DbStatsDto, AdminError> {
         indexes_bytes,
         total_rows_estimate,
         tables,
+    })
+}
+
+pub async fn get_photo_stats(
+    db: &PgPool,
+    storage: &dyn PhotoStorage,
+    config: &PhotoConfig,
+) -> Result<PhotoStorageStatsDto, AdminError> {
+    let (disk, summary) = tokio::try_join!(
+        async { storage.stats().await.map_err(AdminError::from) },
+        async { photos::get_photo_storage_summary(db).await.map_err(AdminError::from) },
+    )?;
+
+    Ok(PhotoStorageStatsDto {
+        storage_dir: disk.location,
+        dir_exists: disk.exists,
+        store_original: config.store_original,
+        total_bytes: disk.total_bytes,
+        total_files: disk.total_files,
+        route_dirs: disk.route_dirs,
+        originals: PhotoStorageBucketDto::from(disk.originals),
+        display: PhotoStorageBucketDto::from(disk.display),
+        thumbnails: PhotoStorageBucketDto::from(disk.thumbnails),
+        temp: PhotoStorageBucketDto::from(disk.temp),
+        other: PhotoStorageBucketDto::from(disk.other),
+        total_photos: summary.total_photos,
+        routes_with_photos: summary.routes_with_photos,
+        ready_photos: summary.ready_photos,
+        pending_photos: summary.pending_photos,
+        processing_photos: summary.processing_photos,
+        failed_photos: summary.failed_photos,
+        originals_in_db: summary.originals_count,
+        tracked_files: summary.tracked_files,
+        tracked_bytes: summary.tracked_bytes,
     })
 }
 

@@ -145,7 +145,7 @@ async fn main() {
     };
 
     let admin_routes = Router::new()
-        .merge(admin::router())
+        .merge(admin::router(Arc::clone(&photo_config)))
         .merge(tiles::admin_router())
         .layer(middleware::from_fn(auth::require_admin));
 
