@@ -3,7 +3,9 @@ import type { StudioConfig } from "@/features/studio/model/studioTypes";
 import type {
   CreateRoutePrintPayload,
   RouteSharePermission,
+  UpdateRouteMetaPatch,
 } from "../api/routesApi";
+import type { RouteSortBy, RouteSortDir } from "../model/routeSort";
 import {
   ROUTE_COLORS,
   SUGGESTED_ROUTE_TAGS,
@@ -28,6 +30,8 @@ export {
   type PrintStatusFilter,
   type RouteColor,
   type RouteOwnershipFilter,
+  type RouteSortBy,
+  type RouteSortDir,
 };
 
 class RouteState {
@@ -71,6 +75,10 @@ class RouteState {
 
   get waypoints() { return this.editor.waypoints; }
   get routeCoords() { return this.editor.routeCoords; }
+  get trackTimestamps() { return this.editor.trackTimestamps; }
+  get hasTrackTimestamps() {
+    return Boolean(this.editor.trackTimestamps?.some((t) => t !== null));
+  }
   get distanceKm() { return this.editor.distanceKm; }
   get cumulativeDistancesM() { return this.editor.cumulativeDistancesM; }
   get isRouting() { return this.editor.isRouting; }
@@ -104,6 +112,10 @@ class RouteState {
   set printStatusFilter(v: PrintStatusFilter) { this.collection.printStatusFilter = v; }
   get ownershipFilter() { return this.collection.ownershipFilter; }
   set ownershipFilter(v: RouteOwnershipFilter) { this.collection.ownershipFilter = v; }
+  get sortBy() { return this.collection.sortBy; }
+  get sortDir() { return this.collection.sortDir; }
+  setSortBy(v: RouteSortBy) { this.collection.setSortBy(v); }
+  toggleSortDir() { this.collection.toggleSortDir(); }
   get hasSharedRoutes() { return this.collection.hasSharedRoutes; }
   get availableTags() { return this.collection.availableTags; }
   get filteredSavedRoutes() { return this.collection.filteredSavedRoutes; }
@@ -125,6 +137,12 @@ class RouteState {
     const id = this.editor.activeRouteId;
     if (!id) return null;
     return this.collection.savedRoutes.find((r) => r.id === id)?.name ?? null;
+  }
+
+  get activeRouteSummary() {
+    const id = this.editor.activeRouteId;
+    if (!id) return null;
+    return this.collection.savedRoutes.find((r) => r.id === id) ?? null;
   }
 
   setHoverFromLngLat(lngLat: [number, number] | null) {
@@ -159,7 +177,12 @@ class RouteState {
   exportCurrentGpx(fallbackName?: string) {
     if (this.editor.routeCoords.length < 2) return;
     const name = fallbackName?.trim() || this.activeRouteName || "Trasa Ridge";
-    downloadRouteAsGpx(name, this.editor.routeCoords, this.profile.elevationProfile);
+    downloadRouteAsGpx(
+      name,
+      this.editor.routeCoords,
+      this.profile.elevationProfile,
+      this.editor.trackTimestamps,
+    );
   }
 
   async importGpxFile(file: File): Promise<string | null> {
@@ -169,6 +192,8 @@ class RouteState {
       this.editor.cancelRouting();
       this.editor.isGpxTrack = true;
       this.editor.routeCoords = parsed.coords;
+      this.editor.trackTimestamps = parsed.timestamps;
+      this.editor.pendingTripDate = parsed.tripDate;
       this.editor.waypoints = [
         parsed.coords[0],
         parsed.coords[parsed.coords.length - 1],
@@ -206,7 +231,7 @@ class RouteState {
     return this.collection.setShowAllRoutesOnMap(enabled, fitBounds, opts);
   }
   triggerFitAllRoutes() { this.collection.triggerFitAllRoutes(); }
-  updateRouteMeta(id: string, patch: { name?: string; tags?: string[]; planned_for_print?: boolean }) {
+  updateRouteMeta(id: string, patch: UpdateRouteMetaPatch) {
     return this.collection.updateRouteMeta(id, patch, this.setError);
   }
   async togglePlannedForPrint(id: string): Promise<boolean> {

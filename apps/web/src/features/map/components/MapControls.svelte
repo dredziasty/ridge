@@ -1,9 +1,12 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { Layers, Minus, Plus } from "@lucide/svelte";
   import type { BasemapProvider } from "@/shared/geo/mapTypes";
   import { Popover, SliderField, Switch } from "@/shared/ui";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import { mapState } from "../state/map.svelte";
+
+  let { toolbarExtra }: { toolbarExtra?: Snippet } = $props();
 
   let layersOpen = $state(false);
 
@@ -22,8 +25,9 @@
 <div
   class="pointer-events-none absolute top-3 right-3 z-20 flex flex-col items-end gap-2"
 >
-  <!-- Górny wiersz: 2D/3D + Warstwy -->
+  <!-- Górny wiersz: opcjonalny status w tle + 2D/3D + Warstwy -->
   <div class="flex items-center gap-2">
+    {@render toolbarExtra?.()}
     <div
       class="pointer-events-auto inline-flex h-10 items-center gap-0.5 rounded-md border border-line bg-glass p-1 shadow-panel backdrop-blur-md"
     >
@@ -140,6 +144,11 @@
               label="Aktywna trasa"
               checked={mapState.layers.route}
               onchange={(next) => mapState.setLayer("route", next)}
+            />
+            <Switch
+              label="Zdjęcia na trasie"
+              checked={mapState.layers.photos}
+              onchange={(next) => mapState.setLayer("photos", next)}
             />
             <Switch
               label="Wszystkie moje trasy"

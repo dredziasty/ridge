@@ -3,12 +3,14 @@ import { buildWaypointGeoJson } from "./syncGeoJson";
 
 export interface MapInteractionCallbacks {
   isDrawing: () => boolean;
+  isPinningPhoto: () => boolean;
   canEditWaypoints: () => boolean;
   getWaypoints: () => [number, number][];
   onMoveWaypoint: (index: number, coord: [number, number]) => void;
   onRemoveWaypoint: (index: number) => void;
   onInsertWaypoint: (coord: [number, number]) => void;
   onAddPoint: (coord: [number, number]) => void;
+  onCommitPhotoPin: (coord: [number, number]) => void;
   onHoverLngLat: (coord: [number, number]) => void;
   onClearHover: () => void;
   onSelectSavedRoute: (id: string) => void;
@@ -137,6 +139,10 @@ export function attachMapInteractions(
       suppressNextClick = false;
       return;
     }
+    if (cb.isPinningPhoto()) {
+      cb.onCommitPhotoPin([e.lngLat.lng, e.lngLat.lat]);
+      return;
+    }
     if (!cb.isDrawing()) return;
     cb.onAddPoint([e.lngLat.lng, e.lngLat.lat]);
   });
@@ -183,7 +189,7 @@ export function attachMapInteractions(
   });
 
   map.on("click", "all-routes-line", (e) => {
-    if (cb.isDrawing()) return;
+    if (cb.isDrawing() || cb.isPinningPhoto()) return;
     const id = e.features?.[0]?.properties?.id;
     if (typeof id !== "string" || !id) return;
     suppressNextClick = true;

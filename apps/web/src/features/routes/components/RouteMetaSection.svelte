@@ -19,6 +19,7 @@
   } = $props();
 
   let nameInput = $state("");
+  let tripDateInput = $state("");
   let tags = $state<string[]>([]);
   let tagDraft = $state("");
   let syncedRouteId: string | null = null;
@@ -27,6 +28,7 @@
     if (syncedRouteId === routeItem.id) return;
     syncedRouteId = routeItem.id;
     nameInput = routeItem.name;
+    tripDateInput = routeItem.trip_date ?? "";
     tags = [...(routeItem.tags ?? [])];
     tagDraft = "";
     plannedForPrint = Boolean(routeItem.planned_for_print);
@@ -75,6 +77,7 @@
         name: nameInput.trim(),
         tags,
         planned_for_print: plannedForPrint,
+        trip_date: tripDateInput.trim() || null,
       });
       if (updated) onRouteUpdated(updated);
     } finally {
@@ -105,6 +108,34 @@
       disabled={isSavingMeta || !canEdit}
       class="h-9 w-full rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink outline-none focus:border-accent disabled:opacity-60"
     />
+  </label>
+
+  <label class="flex flex-col gap-1">
+    <span
+      class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
+    >
+      Data wycieczki (opcjonalnie)
+    </span>
+    <div class="flex items-center gap-1.5">
+      <input
+        type="date"
+        bind:value={tripDateInput}
+        disabled={isSavingMeta || !canEdit}
+        class="h-8 flex-1 rounded-sm border border-line bg-elevated px-2.5 text-xs text-ink outline-none focus:border-accent disabled:opacity-60"
+      />
+      {#if canEdit && tripDateInput}
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={isSavingMeta}
+          onclick={() => (tripDateInput = "")}
+          title="Wyczyść datę wycieczki"
+        >
+          <X size={13} />
+        </Button>
+      {/if}
+    </div>
   </label>
 
   <div class="flex flex-col gap-1.5">

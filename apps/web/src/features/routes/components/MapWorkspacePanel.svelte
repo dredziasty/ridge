@@ -2,11 +2,13 @@
   import { onMount } from "svelte";
   import { Button, Modal } from "@/shared/ui";
   import { mapState } from "@/features/map/state/map.svelte";
+  import { photoState } from "@/features/photos/state/photos.svelte";
   import type { StudioConfig } from "@/features/studio/model/studioTypes";
   import type { RouteSummary } from "../api/routesApi";
   import { routeState } from "../state/routes.svelte";
   import RoutePrintsModal from "./RoutePrintsModal.svelte";
   import RouteShareModal from "./RouteShareModal.svelte";
+  import RouteDetailView from "./workspace/RouteDetailView.svelte";
   import RoutePlannerTab from "./workspace/RoutePlannerTab.svelte";
   import RoutesListTab from "./workspace/RoutesListTab.svelte";
   import WorkspaceFooter from "./workspace/WorkspaceFooter.svelte";
@@ -39,6 +41,7 @@
 
   onMount(() => {
     void routeState.refreshSavedRoutes();
+    void photoState.refreshCounts();
   });
 
   function startNewRoute() {
@@ -138,17 +141,30 @@
 
     <div class="flex flex-1 flex-col gap-3.5 overflow-y-auto px-3.5 py-3">
       {#if activeTab === "routes"}
-        <RoutesListTab
-          {copyingId}
-          onStartNewRoute={startNewRoute}
-          onRequestImport={() => fileInput?.click()}
-          onOpenRouteInStudio={(id) => void openRouteInStudio(id)}
-          onOpenDetails={(item) => (detailsRoute = item)}
-          onOpenShare={(item) => (shareRoute = item)}
-          onRequestDelete={(item) => (pendingDelete = item)}
-          onRequestLeave={(item) => (pendingLeave = item)}
-          onCopyRoute={(item) => void handleCopyRoute(item)}
-        />
+        {#if routeState.activeRouteId}
+          <RouteDetailView
+            copying={copyingId === routeState.activeRouteId}
+            onBack={() => routeState.clearRoute()}
+            onEditActive={startEditingActiveRoute}
+            onOpenDetails={(item) => (detailsRoute = item)}
+            onOpenShare={(item) => (shareRoute = item)}
+            onRequestDelete={(item) => (pendingDelete = item)}
+            onRequestLeave={(item) => (pendingLeave = item)}
+            onCopyRoute={(item) => void handleCopyRoute(item)}
+          />
+        {:else}
+          <RoutesListTab
+            {copyingId}
+            onStartNewRoute={startNewRoute}
+            onRequestImport={() => fileInput?.click()}
+            onOpenRouteInStudio={(id) => void openRouteInStudio(id)}
+            onOpenDetails={(item) => (detailsRoute = item)}
+            onOpenShare={(item) => (shareRoute = item)}
+            onRequestDelete={(item) => (pendingDelete = item)}
+            onRequestLeave={(item) => (pendingLeave = item)}
+            onCopyRoute={(item) => void handleCopyRoute(item)}
+          />
+        {/if}
       {:else}
         <RoutePlannerTab
           bind:routeName
@@ -160,6 +176,7 @@
 
     {#if routeState.activeRouteId}
       <WorkspaceFooter
+        compact={activeTab === "routes"}
         {onOpenStudio}
         onEditActive={startEditingActiveRoute}
         onShareActive={openShareForActiveRoute}

@@ -1,6 +1,8 @@
 <script lang="ts">
   import {
     Box,
+    Calendar,
+    Camera,
     Copy,
     Pencil,
     Printer,
@@ -12,6 +14,8 @@
   import { preloadRoute } from "@/shared/navigation";
   import { ActionMenu, type ActionMenuItem } from "@/shared/ui";
   import { mapState } from "@/features/map/state/map.svelte";
+  import { formatTripDate } from "@/features/photos/model/photoTypes";
+  import { photoState } from "@/features/photos/state/photos.svelte";
   import type { RouteSummary } from "../../api/routesApi";
   import { routeState } from "../../state/routes.svelte";
   import RouteThumbnail from "../RouteThumbnail.svelte";
@@ -37,6 +41,8 @@
     onRequestLeave: () => void;
     onCopyRoute: () => void;
   } = $props();
+
+  let photoCount = $derived(photoState.countsByRouteId[item.id] ?? 0);
 
   let menuItems = $derived.by<ActionMenuItem[]>(() => {
     const items: ActionMenuItem[] = [
@@ -149,11 +155,29 @@
     </div>
   </div>
 
-  {#if item.access_role !== "owner" || item.shared_with_count > 0 || (item.tags?.length ?? 0) > 0 || item.planned_for_print || (item.print_count ?? 0) > 0}
+  {#if item.access_role !== "owner" || item.shared_with_count > 0 || (item.tags?.length ?? 0) > 0 || item.planned_for_print || (item.print_count ?? 0) > 0 || photoCount > 0 || item.trip_date}
     <div class="flex flex-wrap items-center gap-1">
+      {#if item.trip_date}
+        <span
+          class="inline-flex h-5 items-center gap-1 rounded-sm border border-line-subtle bg-surface/65 px-1.5 font-mono text-[10px] leading-none text-ink-muted tabular-nums"
+          title="Data wycieczki"
+        >
+          <Calendar size={9} />
+          <span>{formatTripDate(item.trip_date)}</span>
+        </span>
+      {/if}
+      {#if photoCount > 0}
+        <span
+          class="inline-flex h-5 items-center gap-1 rounded-sm border border-sky-500/35 bg-sky-500/15 px-1.5 font-mono text-[10px] leading-none font-medium text-sky-400 tabular-nums"
+          title="Zdjęcia w dzienniku trasy"
+        >
+          <Camera size={9} />
+          <span>{photoCount}</span>
+        </span>
+      {/if}
       {#if item.access_role !== "owner"}
         <span
-          class="inline-flex items-center gap-1 rounded-sm border border-info/35 bg-info-soft px-1.5 py-0.5 text-[10px] font-medium text-info"
+          class="inline-flex h-5 items-center gap-1 rounded-sm border border-info/35 bg-info-soft px-1.5 text-[10px] leading-none font-medium text-info"
           title={item.access_role === "editor"
             ? "Wspólna trasa: edycja i druk"
             : "Udostępniona trasa: podgląd i druk"}
@@ -169,7 +193,7 @@
           type="button"
           onclick={onOpenShare}
           title="Zarządzaj udostępnieniem"
-          class="inline-flex items-center gap-1 rounded-sm border border-info/35 bg-info-soft px-1.5 py-0.5 text-[10px] font-medium text-info hover:brightness-110 cursor-pointer"
+          class="inline-flex h-5 items-center gap-1 rounded-sm border border-info/35 bg-info-soft px-1.5 text-[10px] leading-none font-medium text-info hover:brightness-110 cursor-pointer"
         >
           <Users size={9} />
           <span>Wspólna ({item.shared_with_count})</span>
@@ -180,7 +204,7 @@
           type="button"
           onclick={onOpenDetails}
           title="Otwórz dziennik wydruków"
-          class="inline-flex items-center gap-1 rounded-sm border border-emerald-500/35 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400 hover:bg-emerald-500/25 cursor-pointer"
+          class="inline-flex h-5 items-center gap-1 rounded-sm border border-emerald-500/35 bg-emerald-500/15 px-1.5 text-[10px] leading-none font-medium text-emerald-400 hover:bg-emerald-500/25 cursor-pointer"
         >
           <Printer size={10} />
           <span>
@@ -193,7 +217,7 @@
           type="button"
           onclick={() => void routeState.togglePlannedForPrint(item.id)}
           title="Kliknij, aby odznaczyć „Do wydruku”"
-          class="inline-flex items-center gap-1 rounded-sm border border-amber-500/35 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+          class="inline-flex h-5 items-center gap-1 rounded-sm border border-amber-500/35 bg-amber-500/15 px-1.5 text-[10px] leading-none font-medium text-amber-300 hover:bg-amber-500/25 cursor-pointer"
         >
           <span>Do wydruku</span>
         </button>
@@ -204,7 +228,7 @@
           onclick={() =>
             (routeState.selectedTagFilter =
               routeState.selectedTagFilter === tag ? null : tag)}
-          class="inline-flex items-center rounded-sm border border-line-subtle bg-surface/65 px-1.5 py-0.5 text-[10px] text-ink-secondary hover:border-line hover:text-ink cursor-pointer"
+          class="inline-flex h-5 items-center rounded-sm border border-line-subtle bg-surface/65 px-1.5 text-[10px] leading-none text-ink-secondary hover:border-line hover:text-ink cursor-pointer"
         >
           {tag}
         </button>

@@ -20,11 +20,21 @@ import {
   type RouteShareEntry,
   type RouteSharePermission,
   type RouteSummary,
+  type UpdateRouteMetaPatch,
 } from "../api/routesApi";
+import {
+  loadRouteSortPreference,
+  saveRouteSortPreference,
+  sortRoutes,
+  type RouteSortBy,
+  type RouteSortDir,
+} from "../model/routeSort";
 import type {
   PrintStatusFilter,
   RouteOwnershipFilter,
 } from "./routeConstants";
+
+const initialSort = loadRouteSortPreference();
 
 export class RouteCollectionState {
   savedRoutes = $state<RouteSummary[]>([]);
@@ -37,6 +47,8 @@ export class RouteCollectionState {
   selectedTagFilter = $state<string | null>(null);
   printStatusFilter = $state<PrintStatusFilter>("all");
   ownershipFilter = $state<RouteOwnershipFilter>("all");
+  sortBy = $state<RouteSortBy>(initialSort.by);
+  sortDir = $state<RouteSortDir>(initialSort.dir);
 
   hasSharedRoutes = $derived(
     this.savedRoutes.some((r) => r.access_role !== "owner"),
@@ -60,7 +72,7 @@ export class RouteCollectionState {
     const status = this.printStatusFilter;
     const ownership = this.ownershipFilter;
 
-    return this.savedRoutes.filter((r) => {
+    const filtered = this.savedRoutes.filter((r) => {
       if (ownership === "mine" && r.access_role !== "owner") return false;
       if (ownership === "shared" && r.access_role === "owner") return false;
       if (q) {
@@ -82,7 +94,19 @@ export class RouteCollectionState {
       }
       return true;
     });
+
+    return sortRoutes(filtered, this.sortBy, this.sortDir);
   });
+
+  setSortBy(next: RouteSortBy) {
+    this.sortBy = next;
+    saveRouteSortPreference({ by: this.sortBy, dir: this.sortDir });
+  }
+
+  toggleSortDir() {
+    this.sortDir = this.sortDir === "desc" ? "asc" : "desc";
+    saveRouteSortPreference({ by: this.sortBy, dir: this.sortDir });
+  }
 
   filteredRouteIdSet = $derived(
     new Set(this.filteredSavedRoutes.map((r) => r.id)),
@@ -149,7 +173,7 @@ export class RouteCollectionState {
 
   async updateRouteMeta(
     id: string,
-    patch: { name?: string; tags?: string[]; planned_for_print?: boolean },
+    patch: UpdateRouteMetaPatch,
     onError: (msg: string) => void,
   ): Promise<RouteSummary | null> {
     try {

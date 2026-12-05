@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use ridge_core::routes::ElevationSample;
 use serde_json::Value;
 use sqlx::{FromRow, types::Json as SqlxJson};
@@ -14,6 +14,7 @@ pub struct RouteSummaryRow {
     pub planned_for_print: bool,
     pub print_count: i64,
     pub thumbnail_path: Option<String>,
+    pub trip_date: Option<NaiveDate>,
     pub created_at: DateTime<Utc>,
     pub access_role: String,
     pub owner_username: String,
@@ -49,6 +50,7 @@ pub struct RouteRow {
     pub planned_for_print: bool,
     pub print_count: i64,
     pub thumbnail_path: Option<String>,
+    pub trip_date: Option<NaiveDate>,
     pub access_role: String,
     pub owner_username: String,
     pub owner_display_name: String,

@@ -7,6 +7,7 @@ export interface UserMapLayersSettings {
   trails_hiking: boolean;
   hillshade: boolean;
   route: boolean;
+  photos?: boolean;
   show_all_routes: boolean;
 }
 

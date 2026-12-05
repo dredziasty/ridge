@@ -36,9 +36,12 @@ export async function persistNewRoute(
       distance_km: editor.distanceKm,
       elevation_profile: profile.elevationProfile,
       source: editor.isGpxTrack ? "gpx" : "routed",
+      track_timestamps: editor.trackTimestamps,
+      trip_date: editor.pendingTripDate,
     });
     if (editor.routeCoords === routeCoords && editor.waypoints === waypoints) {
       editor.activeRouteId = saved.id;
+      editor.pendingTripDate = null;
       editor.clearEditSession();
     }
     await collection.refreshSavedRoutes(setError);
@@ -73,9 +76,11 @@ export async function persistEditedRoute(
       distance_km: editor.distanceKm,
       elevation_profile: profile.elevationProfile,
       source: editor.isGpxTrack ? "gpx" : "routed",
+      track_timestamps: editor.trackTimestamps,
     });
     editor.waypoints = updated.waypoints;
     editor.routeCoords = updated.route_coords;
+    editor.trackTimestamps = updated.track_timestamps ?? null;
     editor.distanceKm = updated.distance_km;
     profile.setElevationFromProfile(
       updated.elevation_profile ?? null,
@@ -112,6 +117,8 @@ export async function loadRouteIntoEditor(
     editor.isGpxTrack = route.source === "gpx";
     editor.waypoints = route.waypoints;
     editor.routeCoords = route.route_coords;
+    editor.trackTimestamps = route.track_timestamps ?? null;
+    editor.pendingTripDate = null;
     editor.distanceKm = route.distance_km;
     profile.setElevationFromProfile(
       route.elevation_profile ?? null,

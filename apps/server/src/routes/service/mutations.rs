@@ -1,8 +1,8 @@
 use super::{
     crud::get_route,
     mapper::{
-        build_route_geojson, normalize_tags, require_access, require_edit_access,
-        resolve_elevation_profile, row_to_saved_route, row_to_summary,
+        build_route_geojson, normalize_tags, parse_trip_date, require_access, require_edit_access,
+        resolve_elevation_profile, row_to_saved_route, row_to_summary, validate_track_timestamps,
     },
     thumbnail::build_route_thumbnail_path,
 };
@@ -11,8 +11,9 @@ use crate::{
     routes::{
         dto::{RouteSummary, SavedRoute, UpdateRouteGeometryPayload, UpdateRoutePayload},
         error::RouteError,
-        repo::{self, UpdateGeometryParams},
+        repo::{self, UpdateGeometryParams, UpdateMetaParams},
     },
+    storage::{PhotoStorage, route_prefix},
 };
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -46,11 +47,19 @@ pub async fn update_route_geometry(
         .and_then(|v| v.as_str())
         .map(str::to_string);
 
+    let track_timestamps =
+        validate_track_timestamps(payload.track_timestamps, payload.route_coords.len())?;
+
     let (elevation_profile, ascent_m, descent_m) =
         resolve_elevation_profile(dem, &payload.route_coords, payload.elevation_profile).await?;
 
     let effective_source = payload.source.as_deref().or(existing_source.as_deref());
-    let geojson = build_route_geojson(&payload.route_coords, &payload.waypoints, effective_source);
+    let geojson = build_route_geojson(
+        &payload.route_coords,
+        &payload.waypoints,
+        effective_source,
+        track_timestamps.as_deref(),
+    );
     let thumbnail_path = build_route_thumbnail_path(&payload.route_coords);
 
     let updated = repo::update_geometry(
@@ -121,13 +130,21 @@ pub async fn refresh_route_elevation(
     Ok((row_to_saved_route(updated), result.source))
 }
 
-pub async fn delete_route(db: &PgPool, id: Uuid, user_id: Uuid) -> Result<(), RouteError> {
+pub async fn delete_route(
+    db: &PgPool,
+    photo_storage: &dyn PhotoStorage,
+    id: Uuid,
+    user_id: Uuid,
+) -> Result<(), RouteError> {
     let access = require_access(db, id, user_id).await?;
     if !access.can_delete() {
         return Err(RouteError::Forbidden("route_delete_owner_required"));
     }
     if !repo::delete_owned(db, id, user_id).await? {
         return Err(RouteError::NotFound("route_not_found"));
+    }
+    if let Err(err) = photo_storage.delete_prefix(&route_prefix(id)).await {
+        tracing::warn!(error = %err, route_id = %id, "Failed to clean up route photos directory");
     }
     Ok(())
 }
@@ -152,14 +169,23 @@ pub async fn update_route_meta(
     };
 
     let tags = payload.tags.as_deref().map(normalize_tags);
+    let (update_trip_date, trip_date) = match payload.trip_date {
+        None => (false, None),
+        Some(None) => (true, None),
+        Some(Some(raw)) => (true, Some(parse_trip_date(&raw)?)),
+    };
 
     let row = repo::update_meta(
         db,
-        id,
-        user_id,
-        name.as_deref(),
-        tags.as_deref(),
-        payload.planned_for_print,
+        UpdateMetaParams {
+            id,
+            user_id,
+            name: name.as_deref(),
+            tags: tags.as_deref(),
+            planned_for_print: payload.planned_for_print,
+            update_trip_date,
+            trip_date,
+        },
     )
     .await?
     .ok_or(RouteError::NotFound("route_not_found"))?;

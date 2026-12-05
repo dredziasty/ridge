@@ -1,9 +1,9 @@
 import {
   buildCumulativeDistancesM,
-  haversineDistanceM,
   trimRouteByDistance,
   type ElevationSample,
 } from "@/shared/geo/elevation";
+import { findWaypointInsertIndex } from "@/shared/geo/distance";
 import { mapState } from "@/features/map/state/map.svelte";
 import type { StudioConfig } from "@/features/studio/model/studioTypes";
 import type { RouteAccessRole } from "../api/routesApi";
@@ -25,11 +25,14 @@ interface EditBaseline {
   elevationProfile: ElevationSample[] | null;
   ascentM: number | null;
   isGpxTrack: boolean;
+  trackTimestamps: (number | null)[] | null;
 }
 
 export class RouteEditorState {
   waypoints = $state<[number, number][]>([]);
   routeCoords = $state<[number, number][]>([]);
+  trackTimestamps = $state<(number | null)[] | null>(null);
+  pendingTripDate = $state<string | null>(null);
   distanceKm = $state(0);
   isRouting = $state(false);
   isSaving = $state(false);
@@ -103,6 +106,7 @@ export class RouteEditorState {
         : null,
       ascentM: this.profile.ascentM,
       isGpxTrack: this.isGpxTrack,
+      trackTimestamps: this.trackTimestamps ? [...this.trackTimestamps] : null,
     };
     this.editingRouteId = this.activeRouteId;
     this.isEditDirty = false;
@@ -117,6 +121,7 @@ export class RouteEditorState {
       this.routeCoords = this.editBaseline.routeCoords;
       this.distanceKm = this.editBaseline.distanceKm;
       this.isGpxTrack = this.editBaseline.isGpxTrack;
+      this.trackTimestamps = this.editBaseline.trackTimestamps;
       this.profile.setElevationFromProfile(
         this.editBaseline.elevationProfile,
         this.editBaseline.ascentM,
@@ -145,11 +150,13 @@ export class RouteEditorState {
       startM,
       endM,
       this.isGpxTrack,
+      this.trackTimestamps,
     );
     if (!result) return false;
 
     this.cancelRouting();
     this.routeCoords = result.coords;
+    this.trackTimestamps = result.trackTimestamps;
     this.waypoints = result.waypoints;
     this.distanceKm = result.distanceKm;
     this.profile.setElevationFromProfile(result.elevationProfile);
@@ -160,6 +167,7 @@ export class RouteEditorState {
 
   async addPoint(coord: [number, number]) {
     this.isGpxTrack = false;
+    this.trackTimestamps = null;
     this.waypoints = [...this.waypoints, coord];
     this.markMutated();
     await this.recalculate();
@@ -170,6 +178,7 @@ export class RouteEditorState {
       return;
     }
     this.isGpxTrack = false;
+    this.trackTimestamps = null;
     this.waypoints = this.waypoints.map((wp, i) => (i === index ? coord : wp));
     this.markMutated();
     await this.recalculate();
@@ -179,6 +188,7 @@ export class RouteEditorState {
     if (!this.canEditWaypoints) return;
     const clamped = Math.max(0, Math.min(this.waypoints.length, index));
     this.isGpxTrack = false;
+    this.trackTimestamps = null;
     this.waypoints = [
       ...this.waypoints.slice(0, clamped),
       coord,
@@ -193,37 +203,11 @@ export class RouteEditorState {
       await this.addPoint(coord);
       return;
     }
-
-    const coords = this.routeCoords;
-    let insertIdx = this.waypoints.length - 1;
-    if (coords.length >= 2) {
-      const nearestCoordIdx = (pt: [number, number], startFrom = 0): number => {
-        let bestIdx = startFrom;
-        let bestDist = Number.POSITIVE_INFINITY;
-        for (let i = startFrom; i < coords.length; i++) {
-          const d = haversineDistanceM(coords[i], pt);
-          if (d < bestDist) {
-            bestDist = d;
-            bestIdx = i;
-          }
-        }
-        return bestIdx;
-      };
-
-      const wpIndices: number[] = [];
-      let cursor = 0;
-      for (const wp of this.waypoints) {
-        const idx = nearestCoordIdx(wp, cursor);
-        wpIndices.push(idx);
-        cursor = idx;
-      }
-
-      const clickIdx = nearestCoordIdx(coord, 0);
-      insertIdx = 1;
-      for (let i = 0; i < wpIndices.length - 1; i++) {
-        if (clickIdx >= wpIndices[i]) insertIdx = i + 1;
-      }
-    }
+    const insertIdx = findWaypointInsertIndex(
+      this.routeCoords,
+      this.waypoints,
+      coord,
+    );
     await this.insertWaypoint(insertIdx, coord);
   }
 
@@ -232,6 +216,7 @@ export class RouteEditorState {
       return;
     }
     this.isGpxTrack = false;
+    this.trackTimestamps = null;
     this.waypoints = this.waypoints.filter((_, i) => i !== index);
     this.markMutated();
     await this.recalculate();
@@ -239,6 +224,7 @@ export class RouteEditorState {
 
   async reverseRoute() {
     if (this.routeCoords.length < 2 && this.waypoints.length < 2) return;
+    this.trackTimestamps = null;
     this.markMutated();
 
     if (this.isGpxTrack || this.waypoints.length < 2) {
@@ -255,6 +241,7 @@ export class RouteEditorState {
 
   async makeOutAndBack() {
     if (this.routeCoords.length < 2 && this.waypoints.length < 2) return;
+    this.trackTimestamps = null;
     this.markMutated();
 
     if (this.isGpxTrack) {
@@ -290,6 +277,8 @@ export class RouteEditorState {
     this.isGpxTrack = false;
     this.waypoints = [];
     this.routeCoords = [];
+    this.trackTimestamps = null;
+    this.pendingTripDate = null;
     this.distanceKm = 0;
     this.activeRouteId = null;
     this.activeRouteAccessRole = "owner";

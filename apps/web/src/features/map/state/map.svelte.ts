@@ -38,6 +38,7 @@ function defaultLayers(): MapLayersState {
     trailsHiking: false,
     hillshade: true,
     route: true,
+    photos: true,
   };
 }
 
@@ -104,6 +105,7 @@ class MapState {
       trailsHiking: settings.layers.trails_hiking,
       hillshade: settings.layers.hillshade,
       route: settings.layers.route,
+      photos: settings.layers.photos ?? true,
     };
     this.showAllRoutesPreference = settings.layers.show_all_routes;
   }
@@ -118,6 +120,7 @@ class MapState {
         trails_hiking: this.layers.trailsHiking,
         hillshade: this.layers.hillshade,
         route: this.layers.route,
+        photos: this.layers.photos,
         show_all_routes: this.showAllRoutesPreference,
       },
     };

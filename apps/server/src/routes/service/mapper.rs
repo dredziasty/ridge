@@ -8,6 +8,7 @@ use crate::{
         repo,
     },
 };
+use chrono::{DateTime, NaiveDate};
 use ridge_core::routes::ElevationSample;
 use serde_json::json;
 use sqlx::PgPool;
@@ -61,6 +62,7 @@ pub(super) fn row_to_summary(row: repo::RouteSummaryRow) -> RouteSummary {
         planned_for_print: row.planned_for_print,
         print_count: row.print_count,
         thumbnail_path: row.thumbnail_path,
+        trip_date: row.trip_date.map(|d| d.format("%Y-%m-%d").to_string()),
         access_role: row.access_role,
         owner_username: row.owner_username,
         owner_display_name: row.owner_display_name,
@@ -109,6 +111,8 @@ pub(super) fn row_to_saved_route(row: repo::RouteRow) -> SavedRoute {
         .and_then(|value| value.as_str())
         .map(str::to_string);
 
+    let track_timestamps = extract_track_timestamps(&row.geojson.0, route_coords.len());
+
     let thumbnail_path = row
         .thumbnail_path
         .or_else(|| build_route_thumbnail_path(&route_coords));
@@ -128,10 +132,12 @@ pub(super) fn row_to_saved_route(row: repo::RouteRow) -> SavedRoute {
         route_coords,
         created_at: row.created_at.to_rfc3339(),
         source,
+        track_timestamps,
         tags: row.tags,
         planned_for_print: row.planned_for_print,
         print_count: row.print_count,
         thumbnail_path,
+        trip_date: row.trip_date.map(|d| d.format("%Y-%m-%d").to_string()),
         access_role: row.access_role,
         owner_username: row.owner_username,
         owner_display_name: row.owner_display_name,
@@ -179,15 +185,64 @@ pub(super) async fn resolve_elevation_profile(
     Ok((elevation_profile, ascent_m, descent_m))
 }
 
+pub(super) fn parse_trip_date(raw: &str) -> Result<NaiveDate, RouteError> {
+    NaiveDate::parse_from_str(raw.trim(), "%Y-%m-%d")
+        .map_err(|_| RouteError::InvalidInput("Invalid trip_date format (expected YYYY-MM-DD)".into()))
+}
+
+pub(super) fn derive_trip_date(timestamps: Option<&[Option<i64>]>) -> Option<NaiveDate> {
+    let first_ts = timestamps?.iter().flatten().copied().next()?;
+    DateTime::from_timestamp(first_ts, 0).map(|dt| dt.date_naive())
+}
+
+pub(super) fn validate_track_timestamps(
+    raw: Option<Vec<Option<i64>>>,
+    coords_len: usize,
+) -> Result<Option<Vec<Option<i64>>>, RouteError> {
+    let Some(ts) = raw else {
+        return Ok(None);
+    };
+    if ts.len() != coords_len {
+        return Err(RouteError::InvalidInput(
+            "track_timestamps length must match route_coords length".into(),
+        ));
+    }
+    if !ts.iter().any(Option::is_some) {
+        return Ok(None);
+    }
+    Ok(Some(ts))
+}
+
+pub(super) fn extract_track_timestamps(
+    geojson: &serde_json::Value,
+    coords_len: usize,
+) -> Option<Vec<Option<i64>>> {
+    let ts: Vec<Option<i64>> = geojson
+        .pointer("/properties/timestamps")
+        .and_then(|value| serde_json::from_value(value.clone()).ok())?;
+    if ts.len() == coords_len && ts.iter().any(Option::is_some) {
+        Some(ts)
+    } else {
+        None
+    }
+}
+
 pub(super) fn build_route_geojson(
     route_coords: &[[f32; 2]],
     waypoints: &[[f32; 2]],
     source: Option<&str>,
+    track_timestamps: Option<&[Option<i64>]>,
 ) -> serde_json::Value {
     let mut properties = serde_json::Map::new();
     properties.insert("waypoints".into(), json!(waypoints));
     if let Some(src) = source.filter(|s| matches!(*s, "gpx" | "routed")) {
         properties.insert("source".into(), json!(src));
+    }
+    if let Some(ts) = track_timestamps
+        && ts.len() == route_coords.len()
+        && ts.iter().any(Option::is_some)
+    {
+        properties.insert("timestamps".into(), json!(ts));
     }
 
     json!({

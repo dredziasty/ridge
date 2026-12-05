@@ -10,6 +10,7 @@
     MAX_ZOOM_LIMIT,
   } from "@/shared/geo/mapStyles";
   import { createTileTransformRequest } from "@/shared/geo/trailsAsset";
+  import { photoState } from "@/features/photos/state/photos.svelte";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import { attachMapInteractions } from "../lib/interactions";
   import {
@@ -19,6 +20,11 @@
     syncLayerVisibility,
     syncRouteColorPaint,
   } from "../lib/layers";
+  import { attachPhotoInteractions } from "../lib/photoInteractions";
+  import {
+    setupPhotoLayers,
+    syncRoutePhotosGeoJson,
+  } from "../lib/photoLayers";
   import {
     fitMapToAllRoutes,
     fitMapToRoute,
@@ -103,21 +109,31 @@
           showAllRoutes: routeState.showAllRoutesOnMap,
           routeColor: routeState.routeColor,
         });
+        setupPhotoLayers(m, mapState.layers.route && mapState.layers.photos);
       }
       styleReady = true;
     });
 
     attachMapInteractions(m, {
       isDrawing: () => mapState.isDrawing,
+      isPinningPhoto: () => photoState.pinningPhotoId !== null,
       canEditWaypoints: () => routeState.canEditWaypoints,
       getWaypoints: () => routeState.waypoints,
       onMoveWaypoint: (idx, coord) => void routeState.moveWaypoint(idx, coord),
       onRemoveWaypoint: (idx) => void routeState.removeWaypoint(idx),
       onInsertWaypoint: (coord) => void routeState.insertWaypointOnRoute(coord),
       onAddPoint: (coord) => void routeState.addPoint(coord),
+      onCommitPhotoPin: (coord) => void photoState.commitPin(coord[0], coord[1]),
       onHoverLngLat: (coord) => routeState.setHoverFromLngLat(coord),
       onClearHover: () => (routeState.hoverDistanceM = null),
       onSelectSavedRoute: (id) => void routeState.loadSavedRoute(id),
+    });
+
+    attachPhotoInteractions(m, {
+      isDrawing: () => mapState.isDrawing,
+      isPinningPhoto: () => photoState.pinningPhotoId !== null,
+      onHoverPhoto: (id) => (photoState.hoveredPhotoId = id),
+      onSelectPhoto: (id) => photoState.openLightbox(id),
     });
   });
 
@@ -231,8 +247,17 @@
 
   $effect(() => {
     const drawing = mapState.isDrawing;
+    const pinning = photoState.pinningPhotoId !== null;
     if (!map || !styleReady) return;
-    map.getCanvas().style.cursor = drawing ? "crosshair" : "";
+    map.getCanvas().style.cursor = drawing || pinning ? "crosshair" : "";
+  });
+
+  $effect(() => {
+    const photos = photoState.photos;
+    const hoveredId = photoState.hoveredPhotoId;
+    const selectedId = photoState.selectedPhotoId;
+    if (!map || !styleReady) return;
+    syncRoutePhotosGeoJson(map, photos, hoveredId, selectedId);
   });
 
   $effect(() => {

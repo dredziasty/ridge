@@ -13,31 +13,66 @@ export interface TrimmedRouteResult {
   waypoints: [number, number][];
   distanceKm: number;
   elevationProfile: ElevationSample[] | null;
+  trackTimestamps: (number | null)[] | null;
 }
 
-function sliceCoordsByDistanceM(
+function sampleTimestampAtDistance(
+  timestamps: (number | null)[],
+  cumulativeDistancesM: number[],
+  targetM: number,
+): number | null {
+  const n = timestamps.length;
+  if (n === 0 || cumulativeDistancesM.length !== n) return null;
+  if (targetM <= 0) return timestamps[0];
+  if (targetM >= cumulativeDistancesM[n - 1]) return timestamps[n - 1];
+  let lo = 0;
+  let hi = n - 1;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1;
+    if (cumulativeDistancesM[mid] <= targetM) lo = mid;
+    else hi = mid;
+  }
+  const t0 = timestamps[lo];
+  const t1 = timestamps[hi];
+  if (t0 === null && t1 === null) return null;
+  if (t0 === null) return t1;
+  if (t1 === null) return t0;
+  const span = cumulativeDistancesM[hi] - cumulativeDistancesM[lo];
+  if (span <= 1e-6) return t0;
+  const frac = (targetM - cumulativeDistancesM[lo]) / span;
+  return Math.round(t0 + (t1 - t0) * frac);
+}
+
+function sliceCoordsAndTimestampsByDistanceM(
   coords: [number, number][],
   cumulativeDistancesM: number[],
   startM: number,
   endM: number,
-): [number, number][] {
+  timestamps?: (number | null)[] | null,
+): { coords: [number, number][]; timestamps: (number | null)[] | null } {
   if (coords.length < 2 || cumulativeDistancesM.length !== coords.length) {
-    return [];
+    return { coords: [], timestamps: null };
   }
   const totalM = cumulativeDistancesM[cumulativeDistancesM.length - 1];
   const s = Math.max(0, Math.min(totalM, startM));
   const e = Math.max(s, Math.min(totalM, endM));
-  if (e - s < 1e-3) return [];
+  if (e - s < 1e-3) return { coords: [], timestamps: null };
 
   const startCoord = sampleCoordAtDistance(coords, cumulativeDistancesM, s);
   const endCoord = sampleCoordAtDistance(coords, cumulativeDistancesM, e);
-  if (!startCoord || !endCoord) return [];
+  if (!startCoord || !endCoord) return { coords: [], timestamps: null };
 
+  const hasTs = Boolean(timestamps && timestamps.length === coords.length);
   const out: [number, number][] = [startCoord];
+  const outTs: (number | null)[] | null = hasTs && timestamps
+    ? [sampleTimestampAtDistance(timestamps, cumulativeDistancesM, s)]
+    : null;
+
   for (let i = 0; i < coords.length; i++) {
     const d = cumulativeDistancesM[i];
     if (d > s + 1e-3 && d < e - 1e-3) {
       out.push(coords[i]);
+      if (outTs && timestamps) outTs.push(timestamps[i]);
     }
   }
   const last = out[out.length - 1];
@@ -46,8 +81,28 @@ function sliceCoordsByDistanceM(
     Math.abs(last[1] - endCoord[1]) > 1e-7
   ) {
     out.push(endCoord);
+    if (outTs && timestamps) {
+      outTs.push(sampleTimestampAtDistance(timestamps, cumulativeDistancesM, e));
+    }
   }
-  return out;
+  return {
+    coords: out,
+    timestamps: outTs && outTs.some((t) => t !== null) ? outTs : null,
+  };
+}
+
+function sliceCoordsByDistanceM(
+  coords: [number, number][],
+  cumulativeDistancesM: number[],
+  startM: number,
+  endM: number,
+): [number, number][] {
+  return sliceCoordsAndTimestampsByDistanceM(
+    coords,
+    cumulativeDistancesM,
+    startM,
+    endM,
+  ).coords;
 }
 
 export function splitRouteCoordsForTrimPreview(
@@ -95,6 +150,7 @@ export function trimRouteByDistance(
   startRefM: number,
   endRefM: number,
   isGpxTrack: boolean,
+  trackTimestamps?: (number | null)[] | null,
 ): TrimmedRouteResult | null {
   const totalCoordsM = cumulativeDistancesM.at(-1) ?? 0;
   const hasProfile = Boolean(profile && profile.length >= 2);
@@ -113,12 +169,14 @@ export function trimRouteByDistance(
   const sCoords = sRef * scale;
   const eCoords = eRef * scale;
 
-  const trimmedCoords = sliceCoordsByDistanceM(
+  const sliced = sliceCoordsAndTimestampsByDistanceM(
     coords,
     cumulativeDistancesM,
     sCoords,
     eCoords,
+    trackTimestamps,
   );
+  const trimmedCoords = sliced.coords;
   if (trimmedCoords.length < 2) return null;
 
   const newCum = buildCumulativeDistancesM(trimmedCoords);
@@ -178,5 +236,6 @@ export function trimRouteByDistance(
     waypoints: trimmedWaypoints,
     distanceKm: newDistanceKm,
     elevationProfile: trimmedProfile,
+    trackTimestamps: sliced.timestamps,
   };
 }

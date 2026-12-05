@@ -12,7 +12,9 @@ use crate::{
     dem::{DemSourceUsed, error::DemError},
     error::ApiError,
     state::AppState,
+    storage::PhotoStorage,
 };
+use std::sync::Arc;
 use axum::{
     Json,
     extract::{Path, State},
@@ -200,10 +202,11 @@ pub async fn save_studio_config(
 
 pub async fn delete_route(
     State(db): State<PgPool>,
+    State(photo_storage): State<Arc<dyn PhotoStorage>>,
     user: AuthUser,
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, ApiError> {
-    service::delete_route(&db, id, user.id).await?;
+    service::delete_route(&db, photo_storage.as_ref(), id, user.id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

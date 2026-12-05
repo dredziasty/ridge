@@ -15,8 +15,9 @@ export function downloadRouteAsGpx(
   name: string,
   coords: [number, number][],
   elevationProfile: ElevationSample[] | null,
+  trackTimestamps?: (number | null)[] | null,
 ): void {
-  const xml = serializeGpx(name, coords, elevationProfile);
+  const xml = serializeGpx(name, coords, elevationProfile, trackTimestamps);
   const blob = new Blob([xml], { type: "application/gpx+xml;charset=utf-8" });
   triggerDownload(blob, sanitizeGpxFilename(name));
 }

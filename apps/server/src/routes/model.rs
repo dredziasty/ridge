@@ -27,6 +27,13 @@ impl RouteAccess {
     }
 }
 
+#[derive(Debug, Clone)]
+pub struct RouteTrackMatchData {
+    pub coords: Vec<[f32; 2]>,
+    pub timestamps: Option<Vec<Option<i64>>>,
+    pub access: RouteAccess,
+}
+
 #[cfg(test)]
 #[path = "model_tests.rs"]
 mod tests;

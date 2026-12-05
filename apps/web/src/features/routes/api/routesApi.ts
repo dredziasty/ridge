@@ -4,78 +4,30 @@ import type {
   DemSourceUsed,
   StudioConfig,
 } from "@/features/studio/model/studioTypes";
+import type {
+  CreateRoutePrintPayload,
+  RouteAccessRole,
+  RouteGeometrySummary,
+  RoutePrintEntry,
+  RouteShareEntry,
+  RouteSharePermission,
+  RouteSummary,
+  SavedRoute,
+  UpdateRouteMetaPatch,
+} from "../model/routeTypes";
 
-export type { ElevationSample };
-
-export type RouteAccessRole = "owner" | "editor" | "viewer";
-export type RouteSharePermission = "editor" | "viewer";
-
-export interface RouteSummary {
-  id: string;
-  name: string;
-  distance_km: number;
-  created_at: string;
-  ascent_m?: number | null;
-  tags: string[];
-  planned_for_print: boolean;
-  print_count: number;
-  thumbnail_path?: string | null;
-  access_role: RouteAccessRole;
-  owner_username: string;
-  owner_display_name: string;
-  shared_with_count: number;
-}
-
-export interface SavedRoute extends RouteSummary {
-  waypoints: [number, number][];
-  route_coords: [number, number][];
-  elevation_profile?: ElevationSample[] | null;
-  studio_config?: StudioConfig | null;
-  source?: "gpx" | "routed" | string | null;
-}
-
-export interface RouteGeometrySummary {
-  id: string;
-  name: string;
-  distance_km: number;
-  ascent_m?: number | null;
-  tags: string[];
-  planned_for_print: boolean;
-  print_count: number;
-  coords: [number, number][];
-  access_role: RouteAccessRole;
-}
-
-export interface RoutePrintEntry {
-  id: string;
-  route_id: string;
-  label: string;
-  mode: "inlay" | "multicolor" | string;
-  preset_name?: string | null;
-  dimensions_mm?: string | null;
-  notes: string;
-  studio_config?: StudioConfig | null;
-  printed_at: string;
-}
-
-export interface CreateRoutePrintPayload {
-  label: string;
-  mode?: "inlay" | "multicolor";
-  preset_name?: string | null;
-  dimensions_mm?: string | null;
-  notes?: string;
-  studio_config?: StudioConfig | null;
-  printed_at?: string;
-  clear_planned?: boolean;
-}
-
-export interface RouteShareEntry {
-  user_id: string;
-  username: string;
-  display_name: string;
-  permission: RouteSharePermission;
-  created_at: string;
-}
+export type {
+  CreateRoutePrintPayload,
+  ElevationSample,
+  RouteAccessRole,
+  RouteGeometrySummary,
+  RoutePrintEntry,
+  RouteShareEntry,
+  RouteSharePermission,
+  RouteSummary,
+  SavedRoute,
+  UpdateRouteMetaPatch,
+};
 
 type RouteSummaryDto = Omit<RouteSummary, "access_role"> & {
   access_role: string;
@@ -86,6 +38,7 @@ type SavedRouteDto = RouteSummaryDto & {
   elevation_profile?: ElevationSample[] | null;
   studio_config?: StudioConfig | null;
   source?: string | null;
+  track_timestamps?: (number | null)[] | null;
 };
 type RouteGeometryDto = Omit<RouteGeometrySummary, "access_role"> & {
   access_role: string;
@@ -107,6 +60,7 @@ function mapRouteSummaryFromDto(dto: RouteSummaryDto): RouteSummary {
     planned_for_print: Boolean(dto.planned_for_print),
     print_count: dto.print_count ?? 0,
     thumbnail_path: dto.thumbnail_path ?? null,
+    trip_date: dto.trip_date ?? null,
     access_role: parseAccessRole(dto.access_role),
     shared_with_count: dto.shared_with_count ?? 0,
   };
@@ -120,6 +74,7 @@ function mapSavedRouteFromDto(dto: SavedRouteDto): SavedRoute {
     elevation_profile: dto.elevation_profile ?? null,
     studio_config: dto.studio_config ?? null,
     source: dto.source ?? null,
+    track_timestamps: dto.track_timestamps ?? null,
   };
 }
 
@@ -174,8 +129,10 @@ export async function createSavedRoute(payload: {
   route_coords: [number, number][];
   elevation_profile: ElevationSample[] | null;
   source?: "gpx" | "routed";
+  track_timestamps?: (number | null)[] | null;
   tags?: string[];
   planned_for_print?: boolean;
+  trip_date?: string | null;
 }): Promise<RouteSummary> {
   const dto = await apiJson<RouteSummaryDto>("/routes", {
     method: "POST",
@@ -205,6 +162,7 @@ export async function updateSavedRouteGeometry(
     route_coords: [number, number][];
     elevation_profile: ElevationSample[] | null;
     source?: "gpx" | "routed";
+    track_timestamps?: (number | null)[] | null;
   },
 ): Promise<SavedRoute> {
   const dto = await apiJson<SavedRouteDto>(`/routes/${id}`, {
@@ -237,7 +195,7 @@ export async function deleteSavedRoute(id: string): Promise<void> {
 
 export async function updateSavedRouteMeta(
   id: string,
-  patch: { name?: string; tags?: string[]; planned_for_print?: boolean },
+  patch: UpdateRouteMetaPatch,
 ): Promise<RouteSummary> {
   const dto = await apiJson<RouteSummaryDto>(`/routes/${id}`, {
     method: "PATCH",
