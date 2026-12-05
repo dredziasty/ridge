@@ -1,15 +1,16 @@
 use super::{
-    dto::{AdminUserDto, DbStatsDto, UpdateAdminUserPayload},
+    dto::{AdminUserDto, DbStatsDto, PhotoStorageStatsDto, UpdateAdminUserPayload},
     error::AdminError,
     service,
 };
-use crate::{auth::AuthUser, error::ApiError};
+use crate::{auth::AuthUser, error::ApiError, photos::PhotoConfig, storage::PhotoStorage};
 use axum::{
-    Json,
+    Extension, Json,
     extract::{Path, State},
     http::StatusCode,
 };
 use sqlx::PgPool;
+use std::sync::Arc;
 use uuid::Uuid;
 
 impl From<AdminError> for ApiError {
@@ -23,6 +24,14 @@ impl From<AdminError> for ApiError {
                 Self::not_found("user_not_found", "Nie znaleziono użytkownika")
             }
             AdminError::Auth(auth_err) => ApiError::from(auth_err),
+            AdminError::PhotoStorage(storage_err) => {
+                tracing::error!(error = %storage_err, "Photo disk storage stats error");
+                Self::internal()
+            }
+            AdminError::Photos(photo_err) => {
+                tracing::error!(error = %photo_err, "Photo stats query error");
+                Self::internal()
+            }
             AdminError::Storage(sql_err) => Self::from_db(sql_err, "admin"),
         }
     }
@@ -30,6 +39,16 @@ impl From<AdminError> for ApiError {
 
 pub async fn get_db_stats(State(db): State<PgPool>) -> Result<Json<DbStatsDto>, ApiError> {
     Ok(Json(service::get_db_stats(&db).await?))
+}
+
+pub async fn get_photo_stats(
+    State(db): State<PgPool>,
+    State(photo_storage): State<Arc<dyn PhotoStorage>>,
+    Extension(photo_config): Extension<Arc<PhotoConfig>>,
+) -> Result<Json<PhotoStorageStatsDto>, ApiError> {
+    Ok(Json(
+        service::get_photo_stats(&db, photo_storage.as_ref(), photo_config.as_ref()).await?,
+    ))
 }
 
 pub async fn list_users(State(db): State<PgPool>) -> Result<Json<Vec<AdminUserDto>>, ApiError> {

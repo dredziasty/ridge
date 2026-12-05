@@ -30,7 +30,8 @@ pub async fn ws_upgrade(
 ) -> Result<Response, ApiError> {
     verify_ws_origin(&headers, &auth)?;
     let user_id = user.id;
-    Ok(ws.on_upgrade(move |socket| handle_socket(socket, hub, user_id)))
+    let is_admin = user.role.is_admin();
+    Ok(ws.on_upgrade(move |socket| handle_socket(socket, hub, user_id, is_admin)))
 }
 
 fn verify_ws_origin(headers: &HeaderMap, auth: &AuthState) -> Result<(), ApiError> {
@@ -60,20 +61,20 @@ fn verify_ws_origin(headers: &HeaderMap, auth: &AuthState) -> Result<(), ApiErro
     Ok(())
 }
 
-async fn handle_socket(mut socket: WebSocket, hub: Arc<RealtimeHub>, user_id: Uuid) {
+async fn handle_socket(mut socket: WebSocket, hub: Arc<RealtimeHub>, user_id: Uuid, is_admin: bool) {
     let mut rx = hub.subscribe();
     let mut ping_interval = tokio::time::interval(KEEPALIVE_PING_INTERVAL);
     // Skip immediate initial tick.
     ping_interval.tick().await;
 
-    debug!(%user_id, "WebSocket client connected");
+    debug!(%user_id, is_admin, "WebSocket client connected");
 
     loop {
         tokio::select! {
             recv = rx.recv() => {
                 match recv {
                     Ok(frame) => {
-                        if !frame.audience.includes(user_id) {
+                        if !frame.audience.includes(user_id, is_admin) {
                             continue;
                         }
                         if socket.send(Message::Text(frame.json.as_ref().into())).await.is_err() {

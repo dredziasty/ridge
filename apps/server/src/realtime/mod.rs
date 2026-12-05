@@ -1,7 +1,7 @@
 mod handler;
 pub mod hub;
 
-pub use hub::{EventAudience, RealtimeHub};
+pub use hub::{EVENT_PHOTO_STORAGE_CHANGED, EventAudience, RealtimeHub};
 
 use crate::auth::AuthState;
 use axum::{Router, extract::FromRef, routing::get};

@@ -20,11 +20,39 @@ pub enum StorageError {
     Io(#[from] std::io::Error),
 }
 
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct StorageBucketStats {
+    pub files: u64,
+    pub bytes: u64,
+}
+
+impl StorageBucketStats {
+    pub fn record(&mut self, bytes: u64) {
+        self.files = self.files.saturating_add(1);
+        self.bytes = self.bytes.saturating_add(bytes);
+    }
+}
+
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct StorageUsageStats {
+    pub location: String,
+    pub exists: bool,
+    pub total_files: u64,
+    pub total_bytes: u64,
+    pub route_dirs: u64,
+    pub originals: StorageBucketStats,
+    pub display: StorageBucketStats,
+    pub thumbnails: StorageBucketStats,
+    pub temp: StorageBucketStats,
+    pub other: StorageBucketStats,
+}
+
 pub trait PhotoStorage: Send + Sync {
     fn put<'a>(&'a self, key: &'a str, data: Bytes) -> StorageFuture<'a, ()>;
     fn get<'a>(&'a self, key: &'a str) -> StorageFuture<'a, Bytes>;
     fn delete<'a>(&'a self, key: &'a str) -> StorageFuture<'a, ()>;
     fn delete_prefix<'a>(&'a self, prefix: &'a str) -> StorageFuture<'a, ()>;
+    fn stats<'a>(&'a self) -> StorageFuture<'a, StorageUsageStats>;
 }
 
 pub fn photo_full_key(route_id: Uuid, photo_id: Uuid) -> String {

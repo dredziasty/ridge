@@ -1,11 +1,13 @@
 mod crud;
+mod stats;
 mod upload;
 
 pub use crud::{
     PhotoVariant, delete_photo, get_photo_blob, list_photo_counts, list_route_photos,
     rematch_route_photos, update_photo,
 };
-pub use upload::{UploadPhotoInput, upload_photo};
+pub use stats::get_photo_storage_summary;
+pub use upload::{UploadPhotoDeps, UploadPhotoInput, upload_photo};
 
 use crate::{photos::error::PhotoError, storage::PhotoStorage};
 

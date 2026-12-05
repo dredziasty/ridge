@@ -1,7 +1,7 @@
-use super::{PhotoStorage, StorageError, StorageFuture, validate_relative_key};
+use super::{PhotoStorage, StorageError, StorageFuture, StorageUsageStats, validate_relative_key};
 use bytes::Bytes;
 use std::io::ErrorKind;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use tokio::fs;
 use uuid::Uuid;
 
@@ -80,6 +80,110 @@ impl PhotoStorage for LocalPhotoStorage {
             }
         })
     }
+
+    fn stats<'a>(&'a self) -> StorageFuture<'a, StorageUsageStats> {
+        let root = self.root.clone();
+        Box::pin(async move {
+            tokio::task::spawn_blocking(move || scan_directory_stats(&root))
+                .await
+                .map_err(|err| StorageError::Io(std::io::Error::other(err)))?
+        })
+    }
+}
+
+fn scan_directory_stats(root: &Path) -> Result<StorageUsageStats, StorageError> {
+    let mut stats = StorageUsageStats {
+        location: root.display().to_string(),
+        exists: false,
+        ..Default::default()
+    };
+
+    let root_entries = match std::fs::read_dir(root) {
+        Ok(entries) => entries,
+        Err(err) if err.kind() == ErrorKind::NotFound => return Ok(stats),
+        Err(err) => return Err(StorageError::Io(err)),
+    };
+
+    stats.exists = true;
+    let mut stack: Vec<PathBuf> = Vec::new();
+
+    for entry_res in root_entries {
+        let entry = match entry_res {
+            Ok(e) => e,
+            Err(err) if err.kind() == ErrorKind::NotFound => continue,
+            Err(err) => return Err(StorageError::Io(err)),
+        };
+        let file_type = match entry.file_type() {
+            Ok(ft) => ft,
+            Err(err) if err.kind() == ErrorKind::NotFound => continue,
+            Err(err) => return Err(StorageError::Io(err)),
+        };
+        if file_type.is_symlink() {
+            continue;
+        }
+        if file_type.is_dir() {
+            stats.route_dirs = stats.route_dirs.saturating_add(1);
+            stack.push(entry.path());
+        } else if file_type.is_file() {
+            record_file(&mut stats, &entry)?;
+        }
+    }
+
+    while let Some(dir) = stack.pop() {
+        let entries = match std::fs::read_dir(&dir) {
+            Ok(e) => e,
+            Err(err) if err.kind() == ErrorKind::NotFound => continue,
+            Err(err) => return Err(StorageError::Io(err)),
+        };
+        for entry_res in entries {
+            let entry = match entry_res {
+                Ok(e) => e,
+                Err(err) if err.kind() == ErrorKind::NotFound => continue,
+                Err(err) => return Err(StorageError::Io(err)),
+            };
+            let file_type = match entry.file_type() {
+                Ok(ft) => ft,
+                Err(err) if err.kind() == ErrorKind::NotFound => continue,
+                Err(err) => return Err(StorageError::Io(err)),
+            };
+            if file_type.is_symlink() {
+                continue;
+            }
+            if file_type.is_dir() {
+                stack.push(entry.path());
+            } else if file_type.is_file() {
+                record_file(&mut stats, &entry)?;
+            }
+        }
+    }
+
+    Ok(stats)
+}
+
+fn record_file(stats: &mut StorageUsageStats, entry: &std::fs::DirEntry) -> Result<(), StorageError> {
+    let meta = match entry.metadata() {
+        Ok(m) => m,
+        Err(err) if err.kind() == ErrorKind::NotFound => return Ok(()),
+        Err(err) => return Err(StorageError::Io(err)),
+    };
+    let len = meta.len();
+    stats.total_files = stats.total_files.saturating_add(1);
+    stats.total_bytes = stats.total_bytes.saturating_add(len);
+
+    let name = entry.file_name();
+    let name_str = name.to_string_lossy();
+    if name_str.starts_with(".tmp-") {
+        stats.temp.record(len);
+    } else if name_str.ends_with("_thumb.webp") {
+        stats.thumbnails.record(len);
+    } else if !name_str.starts_with('.') && name_str.contains("_orig.") {
+        stats.originals.record(len);
+    } else if name_str.ends_with(".webp") {
+        stats.display.record(len);
+    } else {
+        stats.other.record(len);
+    }
+    Ok(())
 }
 
 #[cfg(test)]

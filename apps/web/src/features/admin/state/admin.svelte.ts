@@ -3,6 +3,7 @@ import {
   createTileProvider,
   deleteTileProvider,
   fetchAdminDbStats,
+  fetchAdminPhotoStats,
   fetchTileCacheStats,
   listAdminUsers,
   revokeAdminUserSessions,
@@ -14,12 +15,18 @@ import {
   type CreateProviderPayload,
   type DbStats,
   type DbTableStat,
+  type PhotoStorageBucket,
+  type PhotoStorageStats,
   type UpdateProviderPayload,
 } from "../api/adminApi";
 import {
   LEGACY_TILE_SW_CACHE_NAMES,
   TILE_SW_CACHE_NAME,
 } from "@/shared/api/apiClient";
+import {
+  subscribeRealtime,
+  type RealtimeFrame,
+} from "@/shared/api/realtimeClient";
 import { mapState } from "@/features/map/state/map.svelte";
 
 export type {
@@ -28,8 +35,12 @@ export type {
   CreateProviderPayload,
   DbStats,
   DbTableStat,
+  PhotoStorageBucket,
+  PhotoStorageStats,
   UpdateProviderPayload,
 };
+
+const PHOTO_STATS_WS_DEBOUNCE_MS = 400;
 
 class AdminState {
   cacheStats = $state<CacheStats | null>(null);
@@ -37,14 +48,24 @@ class AdminState {
   dbStatsLoading = $state(false);
   dbStatsError = $state<string | null>(null);
 
+  photoStats = $state<PhotoStorageStats | null>(null);
+  photoStatsLoading = $state(false);
+  photoStatsError = $state<string | null>(null);
+
   users = $state<AdminUser[]>([]);
   usersLoading = $state(false);
   usersError = $state<string | null>(null);
 
+  private photoStatsGeneration = 0;
+
   reset() {
+    this.photoStatsGeneration += 1;
     this.cacheStats = null;
     this.dbStats = null;
     this.dbStatsError = null;
+    this.photoStats = null;
+    this.photoStatsLoading = false;
+    this.photoStatsError = null;
     this.users = [];
     this.usersError = null;
   }
@@ -69,6 +90,68 @@ class AdminState {
     } finally {
       this.dbStatsLoading = false;
     }
+  }
+
+  async loadPhotoStats(silent = false) {
+    const gen = ++this.photoStatsGeneration;
+    if (!silent || !this.photoStats) {
+      this.photoStatsLoading = true;
+      this.photoStatsError = null;
+    }
+
+    try {
+      const next = await fetchAdminPhotoStats();
+      if (this.photoStatsGeneration !== gen) return;
+      this.photoStats = next;
+      this.photoStatsError = null;
+    } catch (err) {
+      if (this.photoStatsGeneration !== gen) return;
+      console.error("Błąd pobierania statystyk zdjęć:", err);
+      if (!silent || !this.photoStats) {
+        this.photoStatsError =
+          err instanceof Error ? err.message : "Błąd pobierania statystyk";
+      }
+    } finally {
+      if (this.photoStatsGeneration === gen) {
+        this.photoStatsLoading = false;
+      }
+    }
+  }
+
+  subscribePhotoStatsLive(): () => void {
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const scheduleRefresh = () => {
+      if (debounceTimer !== null) {
+        clearTimeout(debounceTimer);
+      }
+      debounceTimer = setTimeout(() => {
+        debounceTimer = null;
+        void this.loadPhotoStats(true);
+      }, PHOTO_STATS_WS_DEBOUNCE_MS);
+    };
+
+    const unsubscribe = subscribeRealtime((frame: RealtimeFrame) => {
+      if (frame.type === "photo_storage_changed") {
+        scheduleRefresh();
+        return;
+      }
+      if (frame.type === "reconnected" || frame.type === "resync") {
+        if (debounceTimer !== null) {
+          clearTimeout(debounceTimer);
+          debounceTimer = null;
+        }
+        void this.loadPhotoStats(true);
+      }
+    });
+
+    return () => {
+      unsubscribe();
+      if (debounceTimer !== null) {
+        clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
+    };
   }
 
   async loadUsers() {

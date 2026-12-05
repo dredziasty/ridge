@@ -8,6 +8,7 @@ use super::{
 };
 use crate::{
     dem::{DemService, DemSourceUsed, elevation},
+    realtime::{EVENT_PHOTO_STORAGE_CHANGED, RealtimeHub},
     routes::{
         dto::{RouteSummary, SavedRoute, UpdateRouteGeometryPayload, UpdateRoutePayload},
         error::RouteError,
@@ -133,6 +134,7 @@ pub async fn refresh_route_elevation(
 pub async fn delete_route(
     db: &PgPool,
     photo_storage: &dyn PhotoStorage,
+    realtime: &RealtimeHub,
     id: Uuid,
     user_id: Uuid,
 ) -> Result<(), RouteError> {
@@ -146,6 +148,7 @@ pub async fn delete_route(
     if let Err(err) = photo_storage.delete_prefix(&route_prefix(id)).await {
         tracing::warn!(error = %err, route_id = %id, "Failed to clean up route photos directory");
     }
+    realtime.notify_admins(EVENT_PHOTO_STORAGE_CHANGED);
     Ok(())
 }
 

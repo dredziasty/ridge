@@ -11,6 +11,7 @@ use crate::{
     auth::AuthUser,
     dem::{DemSourceUsed, error::DemError},
     error::ApiError,
+    realtime::RealtimeHub,
     state::AppState,
     storage::PhotoStorage,
 };
@@ -203,10 +204,11 @@ pub async fn save_studio_config(
 pub async fn delete_route(
     State(db): State<PgPool>,
     State(photo_storage): State<Arc<dyn PhotoStorage>>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, ApiError> {
-    service::delete_route(&db, photo_storage.as_ref(), id, user.id).await?;
+    service::delete_route(&db, photo_storage.as_ref(), realtime.as_ref(), id, user.id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

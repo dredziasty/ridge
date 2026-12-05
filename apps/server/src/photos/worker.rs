@@ -8,7 +8,7 @@ use super::{
 };
 use crate::{
     jobs::{ClaimedJob, JobExecutionError, JobFuture, JobHandler},
-    realtime::{EventAudience, RealtimeHub},
+    realtime::{EVENT_PHOTO_STORAGE_CHANGED, EventAudience, RealtimeHub},
     routes,
     storage::{PhotoStorage, StorageError, photo_full_key, photo_thumb_key},
 };
@@ -58,6 +58,7 @@ impl PhotoProcessJobHandler {
             // Photo was deleted before worker picked it up.
             return Ok(None);
         };
+        self.realtime.notify_admins(EVENT_PHOTO_STORAGE_CHANGED);
 
         let Some(original_key) = row.original_key else {
             self.fail_photo(payload.route_id, payload.photo_id, "Original image missing")
@@ -139,6 +140,7 @@ impl PhotoProcessJobHandler {
         let Some(photo_row) = updated else {
             // Photo was deleted while processing; clean up newly written WebP blobs.
             cleanup_keys(self.storage.as_ref(), &[full_key, thumb_key]).await;
+            self.realtime.notify_admins(EVENT_PHOTO_STORAGE_CHANGED);
             return Ok(None);
         };
 
@@ -148,6 +150,7 @@ impl PhotoProcessJobHandler {
 
         let dto = RoutePhotoDto::from(photo_row);
         self.publish_ready(payload.route_id, dto).await;
+        self.realtime.notify_admins(EVENT_PHOTO_STORAGE_CHANGED);
         Ok(None)
     }
 
@@ -167,6 +170,7 @@ impl PhotoProcessJobHandler {
     async fn fail_photo(&self, route_id: Uuid, photo_id: Uuid, reason: &str) {
         let msg: String = reason.chars().take(300).collect();
         let _ = repo::mark_failed(&self.db, route_id, photo_id, &msg).await;
+        self.realtime.notify_admins(EVENT_PHOTO_STORAGE_CHANGED);
         if let Ok(members) = routes::list_route_member_ids(&self.db, route_id).await
             && !members.is_empty()
         {

@@ -1,5 +1,11 @@
 import { apiFetch, apiJson, assertApiOk } from "@/shared/api/apiClient";
 import type { BasemapProvider } from "@/shared/geo/mapTypes";
+import type {
+  PhotoStorageBucket,
+  PhotoStorageStats,
+} from "../model/photoStorageStats";
+
+export type { PhotoStorageBucket, PhotoStorageStats };
 
 export interface CacheStats {
   ram_entries: number;
@@ -79,6 +85,34 @@ interface AdminUserDto {
   last_login_at?: string | null;
 }
 
+interface PhotoStorageBucketDto {
+  files: number;
+  bytes: number;
+}
+
+interface PhotoStorageStatsDto {
+  storage_dir: string;
+  dir_exists: boolean;
+  store_original: boolean;
+  total_bytes: number;
+  total_files: number;
+  route_dirs: number;
+  originals: PhotoStorageBucketDto;
+  display: PhotoStorageBucketDto;
+  thumbnails: PhotoStorageBucketDto;
+  temp: PhotoStorageBucketDto;
+  other: PhotoStorageBucketDto;
+  total_photos: number;
+  routes_with_photos: number;
+  ready_photos: number;
+  pending_photos: number;
+  processing_photos: number;
+  failed_photos: number;
+  originals_in_db: number;
+  tracked_files: number;
+  tracked_bytes: number;
+}
+
 function mapCacheStatsFromDto(dto: CacheStatsDto): CacheStats {
   return {
     ram_entries: dto.ram_entries,
@@ -119,6 +153,40 @@ function mapAdminUserFromDto(dto: AdminUserDto): AdminUser {
   };
 }
 
+function mapPhotoBucketFromDto(dto: PhotoStorageBucketDto): PhotoStorageBucket {
+  return {
+    files: dto.files,
+    bytes: dto.bytes,
+  };
+}
+
+function mapPhotoStorageStatsFromDto(
+  dto: PhotoStorageStatsDto,
+): PhotoStorageStats {
+  return {
+    storage_dir: dto.storage_dir,
+    dir_exists: Boolean(dto.dir_exists),
+    store_original: Boolean(dto.store_original),
+    total_bytes: dto.total_bytes,
+    total_files: dto.total_files,
+    route_dirs: dto.route_dirs,
+    originals: mapPhotoBucketFromDto(dto.originals),
+    display: mapPhotoBucketFromDto(dto.display),
+    thumbnails: mapPhotoBucketFromDto(dto.thumbnails),
+    temp: mapPhotoBucketFromDto(dto.temp),
+    other: mapPhotoBucketFromDto(dto.other),
+    total_photos: dto.total_photos,
+    routes_with_photos: dto.routes_with_photos,
+    ready_photos: dto.ready_photos,
+    pending_photos: dto.pending_photos,
+    processing_photos: dto.processing_photos,
+    failed_photos: dto.failed_photos,
+    originals_in_db: dto.originals_in_db,
+    tracked_files: dto.tracked_files,
+    tracked_bytes: dto.tracked_bytes,
+  };
+}
+
 export async function fetchTileCacheStats(): Promise<CacheStats> {
   const dto = await apiJson<CacheStatsDto>("/tiles/cache");
   return mapCacheStatsFromDto(dto);
@@ -131,6 +199,11 @@ export async function clearServerTileCache(): Promise<void> {
 export async function fetchAdminDbStats(): Promise<DbStats> {
   const dto = await apiJson<DbStatsDto>("/admin/db-stats");
   return mapDbStatsFromDto(dto);
+}
+
+export async function fetchAdminPhotoStats(): Promise<PhotoStorageStats> {
+  const dto = await apiJson<PhotoStorageStatsDto>("/admin/photo-stats");
+  return mapPhotoStorageStatsFromDto(dto);
 }
 
 export async function listAdminUsers(): Promise<AdminUser[]> {

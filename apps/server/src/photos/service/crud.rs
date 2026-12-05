@@ -11,6 +11,7 @@ use crate::{
         repo::{self, UpdatePhotoParams},
         worker::PHOTO_PROCESS_JOB_KIND,
     },
+    realtime::{EVENT_PHOTO_STORAGE_CHANGED, RealtimeHub},
     routes::{self, error::RouteError},
     storage::{PhotoStorage, StorageError},
 };
@@ -113,6 +114,7 @@ pub async fn delete_photo(
     db: &PgPool,
     storage: &dyn PhotoStorage,
     job_queue: &JobQueue,
+    realtime: &RealtimeHub,
     route_id: Uuid,
     photo_id: Uuid,
     user_id: Uuid,
@@ -135,6 +137,7 @@ pub async fn delete_photo(
         keys.push(orig);
     }
     cleanup_keys(storage, &keys).await;
+    realtime.notify_admins(EVENT_PHOTO_STORAGE_CHANGED);
     Ok(())
 }
 

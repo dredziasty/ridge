@@ -12,6 +12,7 @@ use crate::{
         repo::{self, InsertPhotoParams},
         worker::{PHOTO_PROCESS_JOB_KIND, PhotoProcessPayload},
     },
+    realtime::{EVENT_PHOTO_STORAGE_CHANGED, RealtimeHub},
     routes::{self, error::RouteError},
     storage::{PhotoStorage, photo_original_key},
 };
@@ -29,15 +30,27 @@ pub struct UploadPhotoInput {
     pub tz_offset_minutes: Option<i32>,
 }
 
+pub struct UploadPhotoDeps<'a> {
+    pub db: &'a PgPool,
+    pub storage: &'a dyn PhotoStorage,
+    pub job_queue: &'a JobQueue,
+    pub realtime: &'a RealtimeHub,
+    pub config: &'a PhotoConfig,
+}
+
 pub async fn upload_photo(
-    db: &PgPool,
-    storage: &dyn PhotoStorage,
-    job_queue: &JobQueue,
-    config: &PhotoConfig,
+    deps: UploadPhotoDeps<'_>,
     route_id: Uuid,
     user: &CurrentUser,
     input: UploadPhotoInput,
 ) -> Result<RoutePhotoDto, PhotoError> {
+    let UploadPhotoDeps {
+        db,
+        storage,
+        job_queue,
+        realtime,
+        config,
+    } = deps;
     let track = routes::get_track_for_matching(db, route_id, user.id).await?;
     if !track.access.can_edit() {
         return Err(RouteError::Forbidden("route_read_only").into());
@@ -123,9 +136,13 @@ pub async fn upload_photo(
     {
         Ok(Some(job_id)) => {
             let _ = repo::set_job_id(db, photo_id, job_id).await;
+            realtime.notify_admins(EVENT_PHOTO_STORAGE_CHANGED);
             Ok(RoutePhotoDto::from(inserted))
         }
-        Ok(None) => Ok(RoutePhotoDto::from(inserted)),
+        Ok(None) => {
+            realtime.notify_admins(EVENT_PHOTO_STORAGE_CHANGED);
+            Ok(RoutePhotoDto::from(inserted))
+        }
         Err(err) => {
             let _ = repo::delete(db, route_id, photo_id).await;
             cleanup_keys(storage, &[orig_key]).await;

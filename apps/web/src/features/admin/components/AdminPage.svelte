@@ -5,17 +5,76 @@
   import { Button } from "@/shared/ui";
   import UserMenu from "@/features/auth/components/UserMenu.svelte";
   import { authState } from "@/features/auth/state/auth.svelte";
+  import { mapState } from "@/features/map/state/map.svelte";
+  import { formatBytes } from "../lib/formatters";
+  import type { AdminSectionId } from "../model/photoStorageStats";
   import { adminState } from "../state/admin.svelte";
-  import AdminCacheSection from "./AdminCacheSection.svelte";
-  import AdminDatabaseSection from "./AdminDatabaseSection.svelte";
   import AdminProvidersSection from "./AdminProvidersSection.svelte";
+  import AdminSidebar from "./AdminSidebar.svelte";
+  import AdminStorageView from "./AdminStorageView.svelte";
   import AdminUsersSection from "./AdminUsersSection.svelte";
 
+  function parseSectionHash(hash: string): AdminSectionId {
+    const normalized = hash.replace(/^#/, "").trim().toLowerCase();
+    if (
+      normalized === "users" ||
+      normalized === "providers" ||
+      normalized === "storage"
+    ) {
+      return normalized;
+    }
+    return "users";
+  }
+
+  let activeSection = $state<AdminSectionId>(
+    typeof window !== "undefined" ? parseSectionHash(window.location.hash) : "users",
+  );
+
+  let totalDiskLabel = $derived.by(() => {
+    const hasAny =
+      adminState.photoStats !== null ||
+      adminState.cacheStats !== null ||
+      adminState.dbStats !== null;
+    if (!hasAny) return null;
+    const total =
+      (adminState.photoStats?.total_bytes ?? 0) +
+      (adminState.cacheStats?.disk_bytes ?? 0) +
+      (adminState.dbStats?.total_bytes ?? 0);
+    return formatBytes(total);
+  });
+
+  function selectSection(section: AdminSectionId) {
+    activeSection = section;
+    if (typeof window !== "undefined") {
+      const nextHash = `#${section}`;
+      if (window.location.hash !== nextHash) {
+        window.history.replaceState(null, "", nextHash);
+      }
+    }
+  }
+
   onMount(() => {
-    if (!authState.isAdmin) return;
+    const handleHashChange = () => {
+      activeSection = parseSectionHash(window.location.hash);
+    };
+    window.addEventListener("hashchange", handleHashChange);
+
+    if (!authState.isAdmin) {
+      return () => {
+        window.removeEventListener("hashchange", handleHashChange);
+      };
+    }
+
     void adminState.loadCacheStats();
     void adminState.loadDbStats();
+    void adminState.loadPhotoStats();
     void adminState.loadUsers();
+    const unsubscribePhotoStats = adminState.subscribePhotoStatsLive();
+
+    return () => {
+      window.removeEventListener("hashchange", handleHashChange);
+      unsubscribePhotoStats();
+    };
   });
 </script>
 
@@ -64,16 +123,24 @@
     </main>
   {:else}
     <main
-      class="mx-auto grid max-w-6xl grid-cols-1 items-start gap-5 p-5 lg:grid-cols-[2fr_1fr]"
+      class="mx-auto flex max-w-6xl flex-col gap-5 p-5 lg:flex-row lg:items-start"
     >
-      <div class="flex flex-col gap-5">
-        <AdminUsersSection />
-        <AdminProvidersSection />
-      </div>
+      <AdminSidebar
+        {activeSection}
+        onSelect={selectSection}
+        usersCount={adminState.users.length}
+        providersCount={mapState.mapConfig?.basemaps.length ?? 0}
+        {totalDiskLabel}
+      />
 
-      <div class="flex flex-col gap-5">
-        <AdminCacheSection />
-        <AdminDatabaseSection />
+      <div class="min-w-0 flex-1">
+        {#if activeSection === "users"}
+          <AdminUsersSection />
+        {:else if activeSection === "providers"}
+          <AdminProvidersSection />
+        {:else}
+          <AdminStorageView />
+        {/if}
       </div>
     </main>
   {/if}

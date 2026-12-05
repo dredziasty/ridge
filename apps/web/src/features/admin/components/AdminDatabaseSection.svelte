@@ -20,10 +20,6 @@
     {/if}
   </div>
 
-  <p class="m-0 text-xs leading-relaxed text-ink-muted">
-    Rozmiar bazy na dysku oraz rozbicie tabel aplikacji (PostGIS + indeksy).
-  </p>
-
   {#if adminState.dbStats}
     <div class="grid grid-cols-2 gap-2.5">
       <StatTile
