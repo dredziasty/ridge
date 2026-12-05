@@ -99,6 +99,10 @@ impl AuthConfig {
         })
     }
 
+    pub fn matches_issuer(&self, iss: &str) -> bool {
+        iss == self.oidc_issuer_url.trim_end_matches('/')
+    }
+
     pub fn is_admin(&self, groups: &[String]) -> bool {
         groups.iter().any(|g| g == &self.oidc_admin_group)
     }

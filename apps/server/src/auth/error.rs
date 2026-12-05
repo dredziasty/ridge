@@ -6,6 +6,8 @@ pub enum AuthError {
     Unauthorized(&'static str),
     #[error("{0}")]
     Forbidden(&'static str),
+    #[error("Invalid OIDC issuer")]
+    InvalidIssuer,
     #[error("OIDC error: {0}")]
     Oidc(String),
     #[error("Internal auth error: {0}")]

@@ -4,7 +4,7 @@ use super::{
         sanitize_return_to,
     },
     dto::{
-        AuthStatusDto, BackchannelLogoutForm, CallbackQuery, LoginQuery, LogoutResponseDto,
+        AuthStatusDto, BackchannelLogoutForm, CallbackQuery, LoginParams, LogoutResponseDto,
         PeerUserDto, UserMapSettingsDto, UserProfileDto,
     },
     error::AuthError,
@@ -17,7 +17,7 @@ use axum::{
     Form, Json,
     extract::{Query, State},
     http::{HeaderMap, HeaderValue, StatusCode, header},
-    response::{IntoResponse, Redirect, Response},
+    response::{IntoResponse, Response},
 };
 use sqlx::PgPool;
 
@@ -26,6 +26,7 @@ impl From<AuthError> for ApiError {
         match err {
             AuthError::Unauthorized(msg) => Self::unauthorized("unauthorized", msg),
             AuthError::Forbidden(msg) => Self::forbidden("forbidden", msg),
+            AuthError::InvalidIssuer => Self::bad_request("invalid_issuer", "Invalid OIDC issuer"),
             AuthError::Oidc(msg) => Self::bad_request("oidc_error", msg),
             AuthError::Internal(msg) => {
                 tracing::error!(error = %msg, "Auth internal error");
@@ -49,15 +50,30 @@ pub async fn auth_status(
     }))
 }
 
-pub async fn login(
-    State(auth): State<AuthState>,
+fn redirect_found(location: &str, mut headers: HeaderMap) -> Result<Response, ApiError> {
+    let loc = HeaderValue::from_str(location)
+        .map_err(|err| AuthError::Internal(format!("Invalid redirect Location header: {err}")))?;
+    headers.insert(header::LOCATION, loc);
+    Ok((StatusCode::FOUND, headers).into_response())
+}
+
+async fn handle_login(
+    auth: AuthState,
     headers: HeaderMap,
-    Query(query): Query<LoginQuery>,
+    params: LoginParams,
 ) -> Result<Response, ApiError> {
-    let return_to = sanitize_return_to(query.next.as_deref());
-    match service::start_login(&auth.db, &auth.oidc, &return_to).await? {
+    let return_to = sanitize_return_to(params.next.as_deref());
+    match service::start_login(
+        &auth.db,
+        &auth.config,
+        &auth.oidc,
+        &return_to,
+        params.iss.as_deref(),
+    )
+    .await?
+    {
         StartLoginOutcome::OidcUnavailable => {
-            Ok(Redirect::temporary("/?auth_error=oidc_unavailable").into_response())
+            redirect_found("/?auth_error=oidc_unavailable", HeaderMap::new())
         }
         StartLoginOutcome::Started(started) => {
             let secure = is_request_secure(&headers, &auth.config);
@@ -71,9 +87,25 @@ pub async fn login(
 
             let mut resp_headers = HeaderMap::new();
             resp_headers.append(header::SET_COOKIE, tx_cookie);
-            Ok((resp_headers, Redirect::temporary(&started.auth_url)).into_response())
+            redirect_found(&started.auth_url, resp_headers)
         }
     }
+}
+
+pub async fn login(
+    State(auth): State<AuthState>,
+    headers: HeaderMap,
+    Query(params): Query<LoginParams>,
+) -> Result<Response, ApiError> {
+    handle_login(auth, headers, params).await
+}
+
+pub async fn login_post(
+    State(auth): State<AuthState>,
+    headers: HeaderMap,
+    Form(params): Form<LoginParams>,
+) -> Result<Response, ApiError> {
+    handle_login(auth, headers, params).await
 }
 
 pub async fn callback(
@@ -108,10 +140,18 @@ pub async fn callback(
     .await?;
 
     match outcome {
-        CallbackOutcome::RedirectError(code) => {
+        CallbackOutcome::RedirectError {
+            code,
+            clear_session,
+        } => {
             let mut h = HeaderMap::new();
             h.append(header::SET_COOKIE, clear_tx);
-            Ok((h, Redirect::temporary(&format!("/?auth_error={code}"))).into_response())
+            if clear_session {
+                let clear_session_cookie =
+                    build_clear_cookie(auth.config.session_cookie_name(), secure, "/")?;
+                h.append(header::SET_COOKIE, clear_session_cookie);
+            }
+            redirect_found(&format!("/?auth_error={code}"), h)
         }
         CallbackOutcome::Completed(completed) => {
             let session_cookie = build_cookie(
@@ -127,7 +167,7 @@ pub async fn callback(
             resp_headers.append(header::SET_COOKIE, session_cookie);
 
             let target = sanitize_return_to(Some(&completed.return_to));
-            Ok((resp_headers, Redirect::temporary(&target)).into_response())
+            redirect_found(&target, resp_headers)
         }
     }
 }
@@ -191,3 +231,7 @@ pub async fn list_peer_users(
     let peers = service::list_peer_users(&db, user.id).await?;
     Ok(Json(peers.into_iter().map(PeerUserDto::from).collect()))
 }
+
+#[cfg(test)]
+#[path = "handler_tests.rs"]
+mod tests;
