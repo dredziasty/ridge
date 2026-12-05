@@ -13,6 +13,8 @@
   import { photoState } from "../state/photos.svelte";
 
   let expanded = $state(false);
+  let processingBatchTotal = $state(0);
+  let lastRouteId: string | null = null;
 
   let items = $derived(photoState.uploadQueue);
   let totalUploads = $derived(items.length);
@@ -21,12 +23,40 @@
   let activeUploads = $derived(photoState.activeUploadCount);
   let processingCount = $derived(photoState.processingCount);
 
+  $effect(() => {
+    const routeId = photoState.activeRouteId;
+    if (routeId !== lastRouteId) {
+      lastRouteId = routeId;
+      processingBatchTotal = processingCount;
+      return;
+    }
+    if (processingCount === 0 && activeUploads === 0) {
+      processingBatchTotal = 0;
+      return;
+    }
+    const candidate = Math.max(doneUploads, processingCount);
+    if (candidate > processingBatchTotal) {
+      processingBatchTotal = candidate;
+    }
+  });
+
+  let processingTotal = $derived(Math.max(processingBatchTotal, processingCount));
+  let processingDone = $derived(
+    Math.max(0, processingTotal - processingCount),
+  );
+
   let visible = $derived(totalUploads > 0 || processingCount > 0);
   let isBusy = $derived(activeUploads > 0 || processingCount > 0);
+
   let progressPct = $derived.by(() => {
-    if (totalUploads === 0) return processingCount > 0 ? 100 : 0;
-    const finished = doneUploads + errorUploads;
-    return Math.round((finished / totalUploads) * 100);
+    if (activeUploads > 0 && totalUploads > 0) {
+      const finished = doneUploads + errorUploads;
+      return Math.min(100, Math.round((finished / totalUploads) * 100));
+    }
+    if (processingCount > 0 && processingTotal > 0) {
+      return Math.min(100, Math.round((processingDone / processingTotal) * 100));
+    }
+    return 100;
   });
 
   let summaryText = $derived.by(() => {
@@ -34,7 +64,7 @@
       return `Wysyłanie ${doneUploads}/${totalUploads}`;
     }
     if (processingCount > 0) {
-      return `Przetwarzanie (${processingCount})`;
+      return `Przetwarzanie ${processingDone}/${processingTotal}`;
     }
     if (errorUploads > 0) {
       return `${doneUploads}/${totalUploads} · ${errorUploads} błędów`;
@@ -44,7 +74,7 @@
 
   let compactBadge = $derived.by(() => {
     if (activeUploads > 0) return `${doneUploads}/${totalUploads}`;
-    if (processingCount > 0) return `${processingCount}`;
+    if (processingCount > 0) return `${processingDone}/${processingTotal}`;
     return `${doneUploads}`;
   });
 
@@ -58,7 +88,7 @@
   {#if activeUploads > 0}
     <Upload size={14} class="shrink-0 text-accent" />
   {:else if processingCount > 0}
-    <Cpu size={14} class="shrink-0 animate-pulse text-sky-400" />
+    <Cpu size={14} class="shrink-0 text-sky-400" />
   {:else if errorUploads > 0}
     <AlertCircle size={14} class="shrink-0 text-danger" />
   {:else}
@@ -69,22 +99,26 @@
 {#snippet progressLine()}
   {#if isBusy}
     <span
-      class="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-elevated/80"
-      aria-hidden="true"
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={progressPct}
+      aria-label={summaryText}
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-white/10"
     >
       <span
         class={[
-          "block h-full transition-all duration-200",
-          activeUploads > 0 ? "bg-accent" : "w-full animate-pulse bg-sky-400",
+          "block h-full transition-[width] duration-300 ease-out",
+          activeUploads > 0 ? "bg-accent" : "bg-sky-400",
         ]}
-        style={activeUploads > 0 ? `width: ${progressPct}%` : undefined}
+        style={`width: ${progressPct}%`}
       ></span>
     </span>
   {/if}
 {/snippet}
 
 {#if visible}
-  <div class="pointer-events-auto">
+  <div class="pointer-events-auto select-none">
     {#if totalUploads > 0}
       <Popover
         bind:open={expanded}
@@ -109,15 +143,15 @@
               class="inline-flex h-full items-center gap-2 px-3 text-xs font-medium transition-colors hover:bg-elevated/70 cursor-pointer"
             >
               {@render statusIcon()}
-              <span class="hidden max-w-[170px] truncate sm:inline">
+              <span class="hidden max-w-[180px] truncate tabular-nums sm:inline">
                 {summaryText}
               </span>
               <span class="font-mono text-[11px] tabular-nums sm:hidden">
                 {compactBadge}
               </span>
-              {#if activeUploads > 0 && processingCount > 0}
-                <span class="hidden font-mono text-[10px] text-sky-400 tabular-nums lg:inline">
-                  +{processingCount}
+              {#if isBusy}
+                <span class="hidden font-mono text-[10px] text-ink-muted tabular-nums md:inline">
+                  {progressPct}%
                 </span>
               {/if}
               <ChevronDown
@@ -153,7 +187,7 @@
             </span>
             {#if processingCount > 0}
               <span class="font-mono text-[10px] text-sky-400 tabular-nums">
-                {processingCount} w tle
+                {processingDone}/{processingTotal} gotowe
               </span>
             {:else if !isBusy}
               <button
@@ -222,12 +256,17 @@
         class="relative inline-flex h-10 items-center gap-2 overflow-hidden rounded-md border border-line bg-glass px-3 text-xs font-medium text-ink shadow-panel backdrop-blur-md"
       >
         {@render statusIcon()}
-        <span class="hidden max-w-[180px] truncate sm:inline">
+        <span class="hidden max-w-[180px] truncate tabular-nums sm:inline">
           {summaryText}
         </span>
         <span class="font-mono text-[11px] tabular-nums sm:hidden">
           {compactBadge}
         </span>
+        {#if isBusy}
+          <span class="hidden font-mono text-[10px] text-ink-muted tabular-nums md:inline">
+            {progressPct}%
+          </span>
+        {/if}
         {@render progressLine()}
       </div>
     {/if}
