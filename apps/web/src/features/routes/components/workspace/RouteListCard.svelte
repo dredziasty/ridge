@@ -1,22 +1,12 @@
 <script lang="ts">
-  import {
-    Box,
-    Calendar,
-    Camera,
-    Copy,
-    Pencil,
-    Printer,
-    Share2,
-    Trash2,
-    Users,
-    X,
-  } from "@lucide/svelte";
+  import { Box, Calendar, Camera, Printer, Users } from "@lucide/svelte";
   import { preloadRoute } from "@/shared/navigation";
-  import { ActionMenu, type ActionMenuItem } from "@/shared/ui";
+  import { ActionMenu } from "@/shared/ui";
   import { mapState } from "@/features/map/state/map.svelte";
   import { formatTripDate } from "@/features/photos/model/photoTypes";
   import { photoState } from "@/features/photos/state/photos.svelte";
   import type { RouteSummary } from "../../api/routesApi";
+  import { buildRouteMenuItems } from "../../lib/routeMenuItems";
   import { routeState } from "../../state/routes.svelte";
   import RouteThumbnail from "../RouteThumbnail.svelte";
 
@@ -25,6 +15,8 @@
     isActive,
     copying,
     onOpenStudio,
+    onEdit,
+    onExportGpx,
     onOpenDetails,
     onOpenShare,
     onRequestDelete,
@@ -35,6 +27,8 @@
     isActive: boolean;
     copying: boolean;
     onOpenStudio: () => void;
+    onEdit: () => void;
+    onExportGpx: () => void;
     onOpenDetails: () => void;
     onOpenShare: () => void;
     onRequestDelete: () => void;
@@ -44,54 +38,18 @@
 
   let photoCount = $derived(photoState.countsByRouteId[item.id] ?? 0);
 
-  let menuItems = $derived.by<ActionMenuItem[]>(() => {
-    const items: ActionMenuItem[] = [
-      {
-        id: "details",
-        label: "Tagi i dziennik wydruków",
-        icon: Pencil,
-        onclick: onOpenDetails,
-      },
-    ];
-    if (item.access_role === "owner") {
-      items.push({
-        id: "share",
-        label: "Udostępnij znajomym",
-        icon: Share2,
-        badge:
-          item.shared_with_count > 0
-            ? String(item.shared_with_count)
-            : undefined,
-        tone: item.shared_with_count > 0 ? "accent" : "default",
-        onclick: onOpenShare,
-      });
-      items.push({
-        id: "delete",
-        label: "Usuń trasę",
-        icon: Trash2,
-        tone: "danger",
-        separatorBefore: true,
-        onclick: onRequestDelete,
-      });
-    } else {
-      items.push({
-        id: "copy",
-        label: "Skopiuj do moich tras",
-        icon: Copy,
-        disabled: copying,
-        onclick: onCopyRoute,
-      });
-      items.push({
-        id: "leave",
-        label: "Opuść udostępnioną trasę",
-        icon: X,
-        tone: "danger",
-        separatorBefore: true,
-        onclick: onRequestLeave,
-      });
-    }
-    return items;
-  });
+  let menuItems = $derived(
+    buildRouteMenuItems(item, {
+      copying,
+      onEdit,
+      onOpenDetails,
+      onOpenShare,
+      onExportGpx,
+      onRequestDelete,
+      onCopyRoute,
+      onRequestLeave,
+    }),
+  );
 </script>
 
 <li
@@ -106,7 +64,7 @@
     <button
       type="button"
       aria-pressed={isActive}
-      title={isActive ? "Kliknij ponownie, aby odznaczyć trasę" : item.name}
+      title={item.name}
       onclick={() => {
         mapState.isDrawing = false;
         if (isActive && !routeState.isEditingSaved) {
@@ -139,8 +97,8 @@
     <div class="flex shrink-0 items-center gap-0.5">
       <button
         type="button"
-        title="Podgląd 3D i eksport"
-        aria-label={`Otwórz ${item.name} w podglądzie 3D`}
+        title="Otwórz w Studio 3D"
+        aria-label={`Otwórz ${item.name} w Studio 3D`}
         onclick={onOpenStudio}
         onpointerenter={() => void preloadRoute("/studio/:id")}
         class="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-hover hover:text-accent cursor-pointer"
@@ -213,14 +171,22 @@
         </button>
       {/if}
       {#if item.planned_for_print}
-        <button
-          type="button"
-          onclick={() => void routeState.togglePlannedForPrint(item.id)}
-          title="Kliknij, aby odznaczyć „Do wydruku”"
-          class="inline-flex h-5 items-center gap-1 rounded-sm border border-amber-500/35 bg-amber-500/15 px-1.5 text-[10px] leading-none font-medium text-amber-300 hover:bg-amber-500/25 cursor-pointer"
-        >
-          <span>Do wydruku</span>
-        </button>
+        {#if item.access_role !== "viewer"}
+          <button
+            type="button"
+            onclick={() => void routeState.togglePlannedForPrint(item.id)}
+            title="Odznacz „Do wydruku”"
+            class="inline-flex h-5 items-center gap-1 rounded-sm border border-amber-500/35 bg-amber-500/15 px-1.5 text-[10px] leading-none font-medium text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+          >
+            <span>Do wydruku</span>
+          </button>
+        {:else}
+          <span
+            class="inline-flex h-5 items-center gap-1 rounded-sm border border-amber-500/35 bg-amber-500/15 px-1.5 text-[10px] leading-none font-medium text-amber-300"
+          >
+            Do wydruku
+          </span>
+        {/if}
       {/if}
       {#each (item.tags ?? []).slice(0, 3) as tag (tag)}
         <button

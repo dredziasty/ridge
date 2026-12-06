@@ -13,17 +13,18 @@
   }: {
     open: boolean;
     title: string;
-    size?: "sm" | "md" | "lg";
+    size?: "sm" | "md" | "lg" | "xl";
     dismissible?: boolean;
     onClose?: () => void;
     children?: Snippet;
     footer?: Snippet;
   } = $props();
 
-  const sizeClass: Record<"sm" | "md" | "lg", string> = {
+  const sizeClass: Record<"sm" | "md" | "lg" | "xl", string> = {
     sm: "w-[min(400px,calc(100vw-32px))]",
     md: "w-[min(480px,calc(100vw-32px))]",
     lg: "w-[min(560px,calc(100vw-32px))]",
+    xl: "w-[min(820px,calc(100vw-32px))]",
   };
 
   let dialogEl: HTMLDialogElement | undefined = $state();
@@ -71,9 +72,9 @@
   ]}
 >
   {#if open}
-    <div class="flex flex-col">
+    <div class="flex max-h-[90vh] flex-col">
       <header
-        class="flex items-center justify-between gap-3 border-b border-line-subtle px-4 py-3"
+        class="flex shrink-0 items-center justify-between gap-3 border-b border-line-subtle px-4 py-3"
       >
         <h3 class="m-0 text-sm font-semibold text-ink">{title}</h3>
         {#if dismissible}
@@ -88,13 +89,13 @@
         {/if}
       </header>
 
-      <div class="px-4 py-3.5 text-[13px] leading-relaxed text-ink-secondary">
+      <div class="overflow-y-auto px-4 py-3.5 text-[13px] leading-relaxed text-ink-secondary">
         {@render children?.()}
       </div>
 
       {#if footer}
         <footer
-          class="flex items-center justify-end gap-2 border-t border-line-subtle px-4 py-3"
+          class="flex shrink-0 items-center justify-end gap-2 border-t border-line-subtle px-4 py-3"
         >
           {@render footer()}
         </footer>

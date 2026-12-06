@@ -42,10 +42,10 @@
           {#if authState.isAdmin}
             <Badge tone="accent">
               <Shield size={10} />
-              Admin
+              Administrator
             </Badge>
           {:else}
-            <Badge tone="neutral">User</Badge>
+            <Badge tone="neutral">Użytkownik</Badge>
           {/if}
         </div>
         <span class="truncate font-mono text-[11px] text-ink-muted">

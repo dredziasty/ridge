@@ -175,4 +175,21 @@
   {:else}
     <p class="m-0 text-xs text-ink-muted">Ładowanie...</p>
   {/if}
+
+  {#if stats}
+    <div class="pt-1">
+      <Button
+        variant="secondary"
+        fullWidth
+        onclick={() => void adminState.loadPhotoStats()}
+        disabled={adminState.photoStatsLoading}
+      >
+        <RefreshCw
+          size={14}
+          class={adminState.photoStatsLoading ? "animate-spin" : ""}
+        />
+        <span>{adminState.photoStatsLoading ? "Odświeżanie..." : "Odśwież"}</span>
+      </Button>
+    </div>
+  {/if}
 </section>

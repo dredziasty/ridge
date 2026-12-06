@@ -170,12 +170,8 @@
       {/if}
 
       {#if !search.showingRecent && !search.indexed}
-        <div class="px-3 py-2.5 text-[11px] leading-relaxed text-ink-muted">
-          Indeks miejsc jest pusty. Uruchom
-          <code class="rounded-sm bg-elevated px-1 py-0.5 text-ink">
-            just import-places
-          </code>
-          aby zaimportować szczyty i miejscowości z OSM PBF.
+        <div class="px-3 py-2.5 text-xs text-ink-muted">
+          Baza miejsc jest pusta.
         </div>
       {:else if !search.showingRecent && search.visibleItems.length === 0 && !search.loading}
         <div class="px-3 py-2.5 text-xs text-ink-muted">

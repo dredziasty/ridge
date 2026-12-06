@@ -51,7 +51,7 @@
 
   const shapeOptions: readonly { value: BaseShape; label: string }[] = [
     { value: "rectangle", label: "Prostokąt" },
-    { value: "rounded_rect", label: "Zaokrągl." },
+    { value: "rounded_rect", label: "Zaokrąglony" },
     { value: "circle", label: "Koło" },
     { value: "hexagon", label: "Heksagon" },
   ];
@@ -132,7 +132,7 @@
   />
 
   <SliderField
-    label="Skala wysokości (Z)"
+    label="Skala wysokości"
     bind:value={inlayOptions.z_scale}
     min={0.5}
     max={5}
@@ -229,10 +229,8 @@
   />
 
   <Switch
-    label="Kadr kwadratowy (1:1)"
-    description={isForcedSquare
-      ? "Wymagany dla Koła i Heksagonu"
-      : "Równe boki podstawy"}
+    label="Kadr kwadratowy"
+    description={isForcedSquare ? "Wymagany dla Koła i Heksagonu" : undefined}
     checked={isForcedSquare ? true : inlayOptions.square_crop}
     disabled={isForcedSquare}
     onchange={(next) => (inlayOptions.square_crop = next)}
@@ -242,7 +240,7 @@
 <section class="flex flex-col gap-2.5 border-t border-line-subtle pt-4">
   <div class="flex items-center justify-between gap-2">
     <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-      Dane wysokościowe (DEM)
+      Dane wysokościowe
     </span>
     {#if demSourceUsed === "gugik"}
       <Badge tone="accent">GUGiK 1 m</Badge>
@@ -257,8 +255,4 @@
     options={demSourceOptions}
     size="sm"
   />
-  <p class="m-0 text-[11px] leading-snug text-ink-muted">
-    Auto używa LIDAR-owego NMT 1 m (GUGiK) w Polsce z automatycznym
-    uzupełnieniem z Terrarium na granicach i za granicą.
-  </p>
 </section>

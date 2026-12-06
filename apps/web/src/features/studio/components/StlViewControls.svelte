@@ -1,7 +1,6 @@
 <script lang="ts">
   import {
     AlertTriangle,
-    Check,
     LoaderCircle,
     Scissors,
     SlidersHorizontal,
@@ -47,15 +46,10 @@
     title: string;
   }[] = [
     { id: "iso", label: "Iso", key: "0", title: "Rzut izometryczny (0)" },
-    { id: "top", label: "Góra", key: "1", title: "Plan z góry (1)" },
-    {
-      id: "bottom",
-      label: "Spód",
-      key: "2",
-      title: "Widok od spodu — magnes i grawer (2)",
-    },
-    { id: "front", label: "Przód", key: "3", title: "Widok od frontu (3)" },
-    { id: "side", label: "Bok", key: "4", title: "Profil boczny (4)" },
+    { id: "top", label: "Góra", key: "1", title: "Widok z góry (1)" },
+    { id: "bottom", label: "Spód", key: "2", title: "Widok od spodu (2)" },
+    { id: "front", label: "Przód", key: "3", title: "Widok z przodu (3)" },
+    { id: "side", label: "Bok", key: "4", title: "Widok z boku (4)" },
   ];
 
   const clipAxisOptions: readonly { value: ClipAxis; label: string }[] = [
@@ -140,33 +134,17 @@
             {:else}
               <SlidersHorizontal size={14} />
             {/if}
-            <span>Plan i przekrój</span>
+            <span>Stół i przekrój</span>
           </button>
         {/snippet}
 
         <div class="flex flex-col gap-3.5">
-          <!-- Stół drukarki -->
           <div class="flex flex-col gap-2">
-            <div class="flex items-center justify-between gap-2">
-              <span
-                class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
-              >
-                Stół drukarki
-              </span>
-              {#if buildPlate !== "none"}
-                {#if fitsBuildPlate}
-                  <Badge tone="success">
-                    <Check size={11} />
-                    <span>Mieści się</span>
-                  </Badge>
-                {:else}
-                  <Badge tone="danger">
-                    <AlertTriangle size={11} />
-                    <span>Za duży!</span>
-                  </Badge>
-                {/if}
-              {/if}
-            </div>
+            <span
+              class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
+            >
+              Stół drukarki
+            </span>
 
             <div class="flex flex-col gap-1">
               {#each BUILD_PLATE_PRESETS as preset (preset.id)}
@@ -199,11 +177,11 @@
                 class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
               >
                 <Scissors size={12} />
-                <span>Przekrój modelu (C)</span>
+                <span>Przekrój</span>
               </span>
               {#if clipAxis === "z"}
                 <span class="font-mono text-[10px] text-ink-muted tabular-nums">
-                  w. ~{Math.max(1, Math.round(clipPositionMm / 0.2))}
+                  warstwa ~{Math.max(1, Math.round(clipPositionMm / 0.2))}
                 </span>
               {/if}
             </div>
@@ -233,11 +211,7 @@
 
             {#if clipAxis !== "off"}
               <SliderField
-                label={clipAxis === "z"
-                  ? "Wysokość przekroju (Z)"
-                  : clipAxis === "x"
-                    ? "Pozycja cięcia (X)"
-                    : "Pozycja cięcia (Y)"}
+                label={clipAxis === "z" ? "Wysokość" : "Pozycja cięcia"}
                 bind:value={clipPositionMm}
                 min={0.5}
                 max={Number(clipMaxMm.toFixed(1))}
@@ -245,9 +219,6 @@
                 inputStep={0.1}
                 precision={1}
                 unit="mm"
-                hint={clipAxis === "z"
-                  ? "Podgląd warstw od stołu (z = 0) — idealny do sprawdzania ścianki nad magnesem"
-                  : "Przekrój poprzeczny przez rowek wkładki, magnes i warstwy koloru 3MF"}
               />
             {/if}
           </div>
@@ -275,7 +246,7 @@
   {#if isLoadingDem}
     <Badge tone="accent">
       <LoaderCircle size={12} class="animate-spin" />
-      <span>Pobieranie terenu DEM...</span>
+      <span>Ładowanie terenu...</span>
     </Badge>
   {/if}
 </div>

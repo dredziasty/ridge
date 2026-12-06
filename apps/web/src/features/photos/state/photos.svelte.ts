@@ -7,6 +7,7 @@ import {
   updateRoutePhoto,
 } from "../api/photosApi";
 import {
+  formatPolishPlural,
   sortPhotos,
   upsertPhotoInList,
   type RoutePhoto,
@@ -307,7 +308,7 @@ class PhotoState {
       this.photos = sortPhotos(result.photos);
       this.matchFeedback =
         result.matched_count > 0
-          ? `Dopasowano ${result.matched_count} ${result.matched_count === 1 ? "zdjęcie" : "zdjęć"} do śladu GPX.`
+          ? `Dopasowano ${formatPolishPlural(result.matched_count, "zdjęcie", "zdjęcia", "zdjęć")} do śladu GPX.`
           : "Nie znaleziono pasujących punktów czasowych na śladzie GPX.";
       return result.matched_count;
     } catch (err) {

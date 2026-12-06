@@ -17,7 +17,7 @@ export const BUILD_PLATE_PRESETS: readonly BuildPlatePreset[] = [
   { id: "220", label: "220 × 220", sizeMm: 220, subtitle: "Prusa MK4 / Ender" },
   { id: "256", label: "256 × 256", sizeMm: 256, subtitle: "Bambu P1 / X1 / A1" },
   { id: "300", label: "300 × 300", sizeMm: 300, subtitle: "Duży stół" },
-  { id: "none", label: "Ukryj stół", sizeMm: 0, subtitle: "Brak siatki" },
+  { id: "none", label: "Ukryj stół", sizeMm: 0, subtitle: "" },
 ] as const;
 
 export interface Measurement3D {

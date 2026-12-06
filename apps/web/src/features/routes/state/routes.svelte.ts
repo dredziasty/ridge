@@ -15,7 +15,11 @@ import {
 } from "./routeConstants";
 import { RouteCollectionState } from "./routeCollection.svelte";
 import { RouteEditorState } from "./routeEditor.svelte";
-import { downloadRouteAsGpx, parseGpxFile } from "./routeGpx";
+import {
+  downloadRouteAsGpx,
+  exportSavedRouteAsGpx,
+  parseGpxFile,
+} from "./routeGpx";
 import {
   loadRouteIntoEditor,
   persistEditedRoute,
@@ -199,6 +203,20 @@ class RouteState {
       this.profile.elevationProfile,
       this.editor.trackTimestamps,
     );
+  }
+
+  async exportRouteGpxById(id: string) {
+    if (this.editor.activeRouteId === id && this.editor.routeCoords.length >= 2) {
+      this.exportCurrentGpx();
+      return;
+    }
+    try {
+      await exportSavedRouteAsGpx(id);
+    } catch (error) {
+      this.setError(
+        error instanceof Error ? error.message : "Nie udało się wyeksportować GPX",
+      );
+    }
   }
 
   async importGpxFile(file: File): Promise<string | null> {

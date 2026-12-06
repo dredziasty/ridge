@@ -82,7 +82,7 @@
 <!-- Measurement inspector card (shown while measure mode is active or measurements exist) -->
 {#if measureMode || measurements.length > 0}
   <div
-    class="pointer-events-auto absolute right-3 bottom-12 z-20 flex w-72 max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-md border border-line bg-glass shadow-popover backdrop-blur-md"
+    class="pointer-events-auto absolute right-3 bottom-3 z-20 flex w-72 max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-md border border-line bg-glass shadow-popover backdrop-blur-md"
   >
     <header
       class="flex items-center justify-between gap-2 border-b border-line-subtle px-3 py-2"
@@ -123,11 +123,9 @@
         class="border-b border-line-subtle bg-accent-soft/35 px-3 py-1.5 text-[11px] leading-snug text-ink-secondary"
       >
         {#if hasPendingPoint}
-          Kliknij <strong class="text-ink">2. punkt</strong> na modelu, aby zamknąć
-          pomiar · <span class="text-ink-muted">Esc anuluje</span>
+          Kliknij <strong class="text-ink">2. punkt</strong> · Esc anuluje
         {:else}
-          Kliknij <strong class="text-ink">2 punkty</strong> na powierzchni bryły
-          (przeciąganie LPM nadal obraca kamerę).
+          Kliknij <strong class="text-ink">2 punkty</strong> na modelu.
         {/if}
       </div>
     {/if}

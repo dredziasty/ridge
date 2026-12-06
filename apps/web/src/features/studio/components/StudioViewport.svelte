@@ -248,7 +248,7 @@
           previewError =
             err instanceof Error
               ? err.message
-              : "Błąd generowania podglądu WASM";
+              : "Błąd generowania podglądu 3D";
         }
       }
     };
@@ -303,18 +303,13 @@
   />
   <StlViewportHud
     stats={previewStats}
-    grooveFloorMm={currentGrooveFloorMm}
-    demSourceUsed={demData?.demSourceUsed ?? null}
     bind:explodeMm={cfg.explodeMm}
     bind:wireframe={cfg.wireframe}
     bind:measureMode
     bind:showDimensions
     measurementsCount={measurements.length}
-    {clipAxis}
     {buildPlate}
     {fitsBuildPlate}
-    onResetCamera={() => sceneCtrl?.setViewPreset("iso")}
-    onToggleClip={toggleClipQuick}
   />
 
   {#if printPrompt}

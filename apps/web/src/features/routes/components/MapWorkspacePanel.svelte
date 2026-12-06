@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { Button, Modal } from "@/shared/ui";
-  import { mapState } from "@/features/map/state/map.svelte";
   import { photoState } from "@/features/photos/state/photos.svelte";
   import type { StudioConfig } from "@/features/studio/model/studioTypes";
   import type { RouteSummary } from "../api/routesApi";
@@ -61,7 +60,6 @@
     routeState.clearRoute();
     routeName = "";
     activeTab = "plan";
-    mapState.isDrawing = true;
   }
 
   async function handleFileChange(e: Event) {
@@ -88,17 +86,22 @@
   }
 
   function openShareForActiveRoute() {
-    const found = routeState.savedRoutes.find(
-      (r) => r.id === routeState.activeRouteId,
-    );
+    const found = routeState.activeRouteSummary;
     if (found && found.access_role === "owner") shareRouteId = found.id;
   }
 
   function startEditingActiveRoute() {
-    if (!routeState.activeRouteId) return;
+    if (!routeState.activeRouteId || !routeState.canEditActiveRoute) return;
     routeState.beginEditingSavedRoute();
     activeTab = "plan";
-    mapState.isDrawing = false;
+  }
+
+  async function startEditingRoute(item: RouteSummary) {
+    if (item.access_role === "viewer") return;
+    if (routeState.activeRouteId !== item.id) {
+      await routeState.loadSavedRoute(item.id);
+    }
+    startEditingActiveRoute();
   }
 
   async function handleCopyRoute(item: RouteSummary) {
@@ -168,6 +171,8 @@
             onStartNewRoute={startNewRoute}
             onRequestImport={() => fileInput?.click()}
             onOpenRouteInStudio={(id) => void openRouteInStudio(id)}
+            onEditRoute={(item) => void startEditingRoute(item)}
+            onExportGpx={(item) => void routeState.exportRouteGpxById(item.id)}
             onOpenDetails={(item) => (detailsRouteId = item.id)}
             onOpenShare={(item) => (shareRouteId = item.id)}
             onRequestDelete={(item) => (pendingDelete = item)}
@@ -178,7 +183,8 @@
       {:else}
         <RoutePlannerTab
           bind:routeName
-          onRequestImport={() => fileInput?.click()}
+          onStartNewRoute={startNewRoute}
+          onEditActive={startEditingActiveRoute}
           onSavedEdited={() => (activeTab = "routes")}
         />
       {/if}
@@ -187,10 +193,14 @@
     {#if routeState.activeRouteId}
       <WorkspaceFooter
         compact={activeTab === "routes"}
+        copying={copyingId === routeState.activeRouteId}
         {onOpenStudio}
         onEditActive={startEditingActiveRoute}
         onShareActive={openShareForActiveRoute}
         onOpenDetailsActive={openDetailsForActiveRoute}
+        onRequestDelete={(item) => (pendingDelete = item)}
+        onRequestLeave={(item) => (pendingLeave = item)}
+        onCopyRoute={(item) => void handleCopyRoute(item)}
       />
     {/if}
   </aside>
@@ -230,7 +240,7 @@
       Anuluj
     </Button>
     <Button variant="danger" onclick={confirmLeave} disabled={isLeaving}>
-      {isLeaving ? "Opuszczanie..." : "Opuść trasę"}
+      {isLeaving ? "Opuszczanie..." : "Opuść"}
     </Button>
   {/snippet}
 </Modal>
@@ -258,7 +268,7 @@
       Anuluj
     </Button>
     <Button variant="danger" onclick={confirmDelete} disabled={isDeleting}>
-      {isDeleting ? "Usuwanie..." : "Usuń trasę"}
+      {isDeleting ? "Usuwanie..." : "Usuń"}
     </Button>
   {/snippet}
 </Modal>

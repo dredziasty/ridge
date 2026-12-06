@@ -39,7 +39,7 @@
     label: string;
   }[] = [
     { value: "front_plaque", label: "Tabliczka" },
-    { value: "bottom_deboss", label: "Spód (grawer)" },
+    { value: "bottom_deboss", label: "Grawer od spodu" },
   ];
 
   const markerStyleOptions: readonly {
@@ -57,7 +57,7 @@
 <section class="flex flex-col gap-3.5">
   <div class="flex items-center justify-between gap-2">
     <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-      Napis / grawer 3D
+      Napis 3D
     </span>
     <Button
       size="sm"
@@ -72,49 +72,48 @@
   </div>
 
   <Switch
-    label="Dodaj napis 3D do modelu"
-    description="Obsługuje polskie znaki (ĄĆĘŁŃÓŚŹŻ)"
+    label="Pokaż napis"
     bind:checked={inlayOptions.label.enabled}
   />
 
-  {#if peakSuggestions.length > 0}
-    <div class="flex flex-col gap-1.5">
-      <span class="text-[11px] text-ink-muted">
-        Wykryte miejsca w kadrze (kliknij, aby wstawić tytuł):
-      </span>
-      <div class="flex flex-wrap gap-1.5">
-        {#each peakSuggestions as place (place.id)}
-          <button
-            type="button"
-            onclick={() => onApplyPlaceLabel(place)}
-            title={place.on_route
-              ? "Na trasie — kliknij, aby użyć jako tytułu napisu"
-              : `W kadrze (${Math.round(place.distance_to_route_m)} m od trasy)`}
-            class={[
-              "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-1 text-[11px] transition-colors",
-              place.on_route
-                ? "border-accent/35 bg-accent-soft/70 text-ink hover:bg-accent-soft"
-                : "border-line-subtle bg-elevated/60 text-ink-secondary hover:border-line hover:text-ink",
-            ]}
-          >
-            {#if place.kind === "hut"}
-              <Home size={11} class="shrink-0 text-accent" />
-            {:else}
-              <Mountain size={11} class="shrink-0 text-accent" />
-            {/if}
-            <span class="max-w-[160px] truncate">{place.name}</span>
-            {#if place.elevation_m !== null}
-              <span class="font-mono text-[10px] text-ink-muted">
-                {place.elevation_m} m
-              </span>
-            {/if}
-          </button>
-        {/each}
-      </div>
-    </div>
-  {/if}
-
   {#if inlayOptions.label.enabled}
+    {#if peakSuggestions.length > 0}
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs text-ink-secondary">
+          Miejsca w kadrze
+        </span>
+        <div class="flex flex-wrap gap-1.5">
+          {#each peakSuggestions as place (place.id)}
+            <button
+              type="button"
+              onclick={() => onApplyPlaceLabel(place)}
+              title={place.on_route
+                ? "Użyj jako tytułu"
+                : `${Math.round(place.distance_to_route_m)} m od trasy`}
+              class={[
+                "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-1 text-[11px] transition-colors",
+                place.on_route
+                  ? "border-accent/35 bg-accent-soft/70 text-ink hover:bg-accent-soft"
+                  : "border-line-subtle bg-elevated/60 text-ink-secondary hover:border-line hover:text-ink",
+              ]}
+            >
+              {#if place.kind === "hut"}
+                <Home size={11} class="shrink-0 text-accent" />
+              {:else}
+                <Mountain size={11} class="shrink-0 text-accent" />
+              {/if}
+              <span class="max-w-[160px] truncate">{place.name}</span>
+              {#if place.elevation_m !== null}
+                <span class="font-mono text-[10px] text-ink-muted">
+                  {place.elevation_m} m
+                </span>
+              {/if}
+            </button>
+          {/each}
+        </div>
+      </div>
+    {/if}
+
     <div class="flex flex-col gap-1.5">
       <span class="text-xs text-ink-secondary">Umiejscowienie</span>
       <SegmentedControl
@@ -125,7 +124,7 @@
     </div>
 
     <label class="flex flex-col gap-1.5">
-      <span class="text-xs text-ink-secondary">Tytuł (główna linia)</span>
+      <span class="text-xs text-ink-secondary">Tytuł</span>
       <input
         type="text"
         bind:value={inlayOptions.label.title}
@@ -136,7 +135,7 @@
     </label>
 
     <label class="flex flex-col gap-1.5">
-      <span class="text-xs text-ink-secondary">Podtytuł (opcjonalnie)</span>
+      <span class="text-xs text-ink-secondary">Podtytuł</span>
       <input
         type="text"
         bind:value={inlayOptions.label.subtitle}
@@ -171,25 +170,13 @@
       unit="mm"
       onDragChange={onSliderDragChange}
     />
-
-    <p
-      class="m-0 rounded-sm border border-line-subtle bg-elevated/45 px-3 py-2 text-[11px] leading-relaxed text-ink-muted"
-    >
-      {#if inlayOptions.label.placement === "front_plaque"}
-        Tabliczka tworzy płaską półkę czołową z wypukłym napisem. W trybie
-        <strong>Wielokolor (3MF)</strong> litery mają osobny kolor AMS.
-      {:else}
-        Grawer na spodzie jest automatycznie odbity lustrzanie, dzięki czemu po
-        odwróceniu wydruku czyta się poprawnie od lewej do prawej.
-      {/if}
-    </p>
   {/if}
 </section>
 
 <section class="flex flex-col gap-3.5 border-t border-line-subtle pt-4">
   <div class="flex items-center justify-between gap-2">
     <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-      Znaczniki szczytów 3D
+      Znaczniki szczytów
     </span>
     {#if inlayOptions.peak_markers.enabled && inlayOptions.peak_markers.points_geo.length > 0}
       <Badge tone="accent">
@@ -200,14 +187,13 @@
   </div>
 
   <Switch
-    label="Pokaż znaczniki szczytów 3D"
-    description="Pin / krzyżyk / stożek na wybranych szczytach (kolor wkładki lub napisu w 3MF)"
+    label="Pokaż znaczniki"
     bind:checked={inlayOptions.peak_markers.enabled}
   />
 
   {#if inlayOptions.peak_markers.enabled}
     <div class="flex flex-col gap-1.5">
-      <span class="text-xs text-ink-secondary">Kształt znacznika</span>
+      <span class="text-xs text-ink-secondary">Kształt</span>
       <SegmentedControl
         bind:value={inlayOptions.peak_markers.style}
         options={markerStyleOptions}
@@ -216,7 +202,7 @@
     </div>
 
     <SliderField
-      label="Wysokość znacznika"
+      label="Wysokość"
       bind:value={inlayOptions.peak_markers.height_mm}
       min={1.2}
       max={5.0}
@@ -228,7 +214,7 @@
     />
 
     <SliderField
-      label="Średnica / rozmiar"
+      label="Rozmiar"
       bind:value={inlayOptions.peak_markers.size_mm}
       min={1.6}
       max={5.0}
@@ -243,15 +229,13 @@
       <p
         class="m-0 rounded-sm border border-line-subtle bg-elevated/45 px-3 py-2 text-[11px] text-ink-muted"
       >
-        Baza miejsc <code>places</code> jest pusta. Uruchom
-        <code>just import-places</code>, aby wykrywać szczyty i schroniska.
+        Baza miejsc jest pusta.
       </p>
     {:else if routePlaces.length === 0}
       <p
         class="m-0 rounded-sm border border-line-subtle bg-elevated/45 px-3 py-2 text-[11px] text-ink-muted"
       >
-        Brak szczytów ani schronisk w obecnym kadrze DEM. Zwiększ margines, aby
-        objąć okoliczne wierzchołki.
+        Brak szczytów i schronisk w tym kadrze.
       </p>
     {:else}
       <div class="flex flex-col gap-1.5">

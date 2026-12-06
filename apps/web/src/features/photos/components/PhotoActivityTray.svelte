@@ -11,6 +11,7 @@
     X,
   } from "@lucide/svelte";
   import { Popover } from "@/shared/ui";
+  import { formatPolishPlural } from "../model/photoTypes";
   import { photoState } from "../state/photos.svelte";
 
   let expanded = $state(false);
@@ -68,7 +69,7 @@
       return `Przetwarzanie ${processingDone}/${processingTotal}`;
     }
     if (errorUploads > 0) {
-      return `${doneUploads}/${totalUploads} · ${errorUploads} błędów`;
+      return `${doneUploads}/${totalUploads} · ${formatPolishPlural(errorUploads, "błąd", "błędy", "błędów")}`;
     }
     return `Gotowe (${doneUploads})`;
   });

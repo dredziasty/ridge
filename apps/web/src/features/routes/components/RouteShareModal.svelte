@@ -157,22 +157,15 @@
 <Modal
   open={routeItem !== null}
   title={routeItem ? `Udostępnij: ${routeItem.name}` : "Udostępnij trasę"}
+  size="md"
   dismissible={!isSaving}
   {onClose}
 >
   <div class="flex flex-col gap-4">
-    <p class="m-0 text-xs leading-relaxed text-ink-muted">
-      Udostępnij tę trasę znajomym mającym konto w Ridge. Z uprawnieniem
-      <strong class="text-ink-secondary">Edycja i druk</strong> mogą wspólnie
-      edytować ślad, zdjęcia i dziennik wydruków — ustawienia Studia 3D każda
-      osoba zapisuje niezależnie dla siebie (tylko właściciel może usunąć
-      oryginał).
-    </p>
-
     {#if isLoading}
       <div class="flex items-center justify-center gap-2 py-5 text-xs text-ink-muted">
         <LoaderCircle size={15} class="animate-spin text-accent" />
-        <span>Wczytywanie użytkowników...</span>
+        <span>Ładowanie...</span>
       </div>
     {:else}
       <form onsubmit={handleAddShare} class="flex flex-col gap-2.5">
@@ -209,20 +202,19 @@
             disabled={isSaving || !selectedUserId}
           >
             <UserPlus size={14} />
-            <span>{isSaving ? "Zapisywanie..." : "Dodaj dostęp"}</span>
+            <span>{isSaving ? "Zapisywanie..." : "Udostępnij"}</span>
           </Button>
         {:else if peers.length === 0}
           <div
             class="rounded-sm border border-line-subtle bg-elevated/40 px-3 py-2.5 text-xs text-ink-muted"
           >
-            Brak innych aktywnych użytkowników w Ridge. Gdy znajomy zaloguje się
-            przez SSO, pojawi się na tej liście.
+            Brak innych aktywnych użytkowników.
           </div>
         {:else}
           <div
             class="rounded-sm border border-line-subtle bg-elevated/40 px-3 py-2 text-xs text-ink-muted"
           >
-            Wszyscy aktywni użytkownicy mają już dostęp do tej trasy.
+            Wszyscy użytkownicy mają już dostęp.
           </div>
         {/if}
       </form>
@@ -240,7 +232,7 @@
 
         {#if shares.length === 0}
           <p class="m-0 py-2 text-xs text-ink-muted">
-            Ta trasa jest obecnie prywatna (widoczna tylko dla Ciebie).
+            Trasa jest prywatna.
           </p>
         {:else}
           <ul class="m-0 flex list-none flex-col gap-1.5 p-0">

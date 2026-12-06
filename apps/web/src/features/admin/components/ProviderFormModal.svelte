@@ -108,15 +108,13 @@
 <Modal
   bind:open
   size="lg"
-  title={isEdit ? "Edytuj mapę bazową" : "Dodaj nową mapę bazową"}
+  title={isEdit ? "Edytuj mapę bazową" : "Dodaj mapę bazową"}
   dismissible={!busy}
 >
   <form id={formId} class="flex flex-col gap-3" onsubmit={handleSubmit}>
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <label class="flex flex-col gap-1">
-        <span class="text-xs text-ink-secondary">
-          {isEdit ? "ID (niezmienne)" : "ID (unikalny klucz)"}
-        </span>
+        <span class="text-xs text-ink-secondary">ID</span>
         <input
           type="text"
           bind:value={id}
@@ -133,11 +131,11 @@
       </label>
 
       <label class="flex flex-col gap-1">
-        <span class="text-xs text-ink-secondary">Nazwa wyświetlana</span>
+        <span class="text-xs text-ink-secondary">Nazwa</span>
         <input
           type="text"
           bind:value={name}
-          placeholder="np. CyclOSM (Rowerowa)"
+          placeholder="np. CyclOSM"
           required
           class="h-9 rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink placeholder:text-ink-muted outline-none focus:border-accent"
         />
@@ -146,32 +144,30 @@
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <label class="flex flex-col gap-1">
-        <span class="text-xs text-ink-secondary">Kategoria / Grupa</span>
+        <span class="text-xs text-ink-secondary">Grupa</span>
         <input
           type="text"
           bind:value={group}
-          placeholder="np. Górskie / Własne"
+          placeholder="np. Górskie"
           class="h-9 rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink placeholder:text-ink-muted outline-none focus:border-accent"
         />
       </label>
 
       <label class="flex flex-col gap-1">
-        <span class="text-xs text-ink-secondary">Typ kafelków</span>
+        <span class="text-xs text-ink-secondary">Typ</span>
         <select
           bind:value={kind}
           class="h-9 rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink outline-none focus:border-accent"
         >
-          <option value="raster" class="bg-surface">Raster (PNG / JPG)</option>
-          <option value="vector" class="bg-surface">Vector (style.json)</option>
+          <option value="raster" class="bg-surface">Raster</option>
+          <option value="vector" class="bg-surface">Vector</option>
         </select>
       </label>
     </div>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <label class="flex flex-col gap-1">
-        <span class="text-xs text-ink-secondary">
-          Maks. zoom (1–{MAX_ZOOM_LIMIT})
-        </span>
+        <span class="text-xs text-ink-secondary">Maks. zoom</span>
         <input
           type="number"
           bind:value={maxZoom}
@@ -195,20 +191,20 @@
     </div>
 
     <label class="flex flex-col gap-1">
-      <span class="text-xs text-ink-secondary">Adres URL kafelków</span>
+      <span class="text-xs text-ink-secondary">URL kafelków</span>
       <input
         type="text"
         bind:value={url}
-        placeholder="https://.../{'{z}'}/{'{x}'}/{'{y}'}.png"
+        placeholder={kind === "vector"
+          ? "https://.../style.json"
+          : "https://.../{z}/{x}/{y}.png"}
         required
         class="h-9 rounded-sm border border-line bg-elevated px-2.5 font-mono text-xs text-ink placeholder:text-ink-muted outline-none focus:border-accent"
       />
     </label>
 
     <label class="flex flex-col gap-1">
-      <span class="text-xs text-ink-secondary">
-        Atrybucja / źródło (opcjonalnie)
-      </span>
+      <span class="text-xs text-ink-secondary">Atrybucja</span>
       <input
         type="text"
         bind:value={attribution}
@@ -233,10 +229,10 @@
     <Button type="submit" form={formId} variant="primary" disabled={busy}>
       {#if isEdit}
         <Save size={14} />
-        <span>{busy ? "Zapisywanie..." : "Zapisz zmiany"}</span>
+        <span>{busy ? "Zapisywanie..." : "Zapisz"}</span>
       {:else}
         <Plus size={14} />
-        <span>{busy ? "Zapisywanie..." : "Dodaj mapę"}</span>
+        <span>{busy ? "Zapisywanie..." : "Dodaj"}</span>
       {/if}
     </Button>
   {/snippet}

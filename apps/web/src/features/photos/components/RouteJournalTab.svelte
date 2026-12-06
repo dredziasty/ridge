@@ -82,7 +82,7 @@
           Dodaj zdjęcia z wycieczki
         </span>
         <span class="text-[10px] leading-snug text-ink-muted">
-          JPEG, PNG, WebP (do 25 MB) · EXIF GPS i czas odczytywane automatycznie
+          JPEG, PNG, WebP · maks. 25 MB
         </span>
       </div>
     {/if}
@@ -142,9 +142,11 @@
         >
           <Camera size={20} class="text-ink-muted/60" />
           <p class="m-0 text-xs text-ink-secondary">Brak zdjęć dla tej trasy</p>
-          <p class="m-0 text-[11px] text-ink-muted">
-            Dodaj zdjęcia powyżej lub upuść je bezpośrednio na mapę.
-          </p>
+          {#if canEdit}
+            <p class="m-0 text-[11px] text-ink-muted">
+              Upuść zdjęcia tutaj lub bezpośrednio na mapę.
+            </p>
+          {/if}
         </div>
       {:else}
         <div class="grid grid-cols-3 gap-1.5">
@@ -215,7 +217,7 @@
                   class="flex h-full w-full animate-pulse flex-col items-center justify-center gap-1 bg-elevated/70 p-1.5 text-center"
                 >
                   <LoaderCircle size={15} class="animate-spin text-sky-400" />
-                  <span class="text-[9px] text-ink-muted">Skalowanie…</span>
+                  <span class="text-[9px] text-ink-muted">Przetwarzanie…</span>
                 </div>
               {/if}
 

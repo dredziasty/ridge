@@ -6,6 +6,18 @@ import {
   serializeGpx,
   type ParsedGpx,
 } from "@/shared/geo/gpx";
+import { getSavedRoute } from "../api/routesApi";
+
+export async function exportSavedRouteAsGpx(id: string): Promise<void> {
+  const detail = await getSavedRoute(id);
+  if (detail.route_coords.length < 2) return;
+  downloadRouteAsGpx(
+    detail.name,
+    detail.route_coords,
+    detail.elevation_profile ?? null,
+    detail.track_timestamps ?? null,
+  );
+}
 
 export async function parseGpxFile(file: File): Promise<ParsedGpx> {
   return parseGpx(await file.text(), file.name);

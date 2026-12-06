@@ -21,6 +21,8 @@
   let tripDateInput = $state("");
   let tags = $state<string[]>([]);
   let tagDraft = $state("");
+  let savedFeedback = $state(false);
+  let savedTimer: ReturnType<typeof setTimeout> | null = null;
   let syncedRouteId: string | null = null;
   let baseline = {
     name: "",
@@ -113,7 +115,15 @@
         planned_for_print: plannedForPrint,
         trip_date: tripDateInput.trim() || null,
       });
-      if (updated) syncFromRoute(updated);
+      if (updated) {
+        syncFromRoute(updated);
+        savedFeedback = true;
+        if (savedTimer) clearTimeout(savedTimer);
+        savedTimer = setTimeout(() => {
+          savedFeedback = false;
+          savedTimer = null;
+        }, 2000);
+      }
     } finally {
       isSavingMeta = false;
     }
@@ -125,8 +135,7 @@
     <p
       class="m-0 rounded-sm border border-info/35 bg-info-soft px-3 py-2 text-xs text-info"
     >
-      Trasa udostępniona w trybie podglądu — metadane i dziennik wydruków są
-      tylko do odczytu.
+      Trasa tylko do odczytu.
     </p>
   {/if}
   <label class="flex flex-col gap-1">
@@ -148,7 +157,7 @@
     <span
       class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
     >
-      Data wycieczki (opcjonalnie)
+      Data wycieczki
     </span>
     <div class="flex items-center gap-1.5">
       <input
@@ -176,7 +185,7 @@
     <span
       class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
     >
-      Pasmo / tagi
+      Tagi
     </span>
     <div class="flex flex-wrap gap-1.5">
       {#each tags as tag (tag)}
@@ -239,14 +248,13 @@
 
   {#if canEdit}
     <div class="rounded-md border border-line-subtle bg-elevated/45 px-3 py-2">
-      <Switch
-        label="Oznacz jako „Do wydruku”"
-        description="Niezależne od wykonanych już wydruków (np. gdy planujesz drugi prezent)"
-        bind:checked={plannedForPrint}
-      />
+      <Switch label="Do wydruku" bind:checked={plannedForPrint} />
     </div>
 
-    <div class="flex justify-end">
+    <div class="flex items-center justify-end gap-2">
+      {#if savedFeedback}
+        <span class="text-xs text-emerald-400">Zapisano</span>
+      {/if}
       <Button
         type="submit"
         size="sm"
@@ -254,7 +262,7 @@
         disabled={isSavingMeta || !nameInput.trim()}
       >
         <Check size={13} />
-        <span>{isSavingMeta ? "Zapisywanie..." : "Zapisz metadane"}</span>
+        <span>{isSavingMeta ? "Zapisywanie..." : "Zapisz"}</span>
       </Button>
     </div>
   {/if}

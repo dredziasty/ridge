@@ -129,7 +129,7 @@
   }
 </script>
 
-<section class="flex flex-col gap-2.5 border-t border-line-subtle pt-3">
+<section class="flex flex-col gap-2.5">
   <div class="flex items-center justify-between gap-2">
     <div class="flex items-center gap-1.5">
       <Printer size={14} class="text-accent" />
@@ -137,14 +137,14 @@
         Dziennik wydruków ({prints.length})
       </span>
     </div>
-    {#if canEdit}
+    {#if canEdit && !showAddPrint}
       <Button
         size="sm"
         variant="secondary"
-        onclick={() => (showAddPrint = !showAddPrint)}
+        onclick={() => (showAddPrint = true)}
       >
         <Plus size={12} />
-        <span>{showAddPrint ? "Ukryj" : "Dodaj wydruk"}</span>
+        <span>Dodaj wydruk</span>
       </Button>
     {/if}
   </div>
@@ -157,7 +157,7 @@
       <input
         type="text"
         bind:value={printLabel}
-        placeholder="Opis wydruku (np. Magnes 110 mm PLA, Prezent dla mamy)..."
+        placeholder="Opis (np. Magnes 110 mm PLA)..."
         required
         class="h-8 rounded-sm border border-line bg-surface px-2 text-xs text-ink placeholder:text-ink-muted outline-none focus:border-accent"
       />
@@ -166,8 +166,8 @@
           bind:value={printMode}
           class="h-8 rounded-sm border border-line bg-surface px-2 text-xs text-ink outline-none focus:border-accent"
         >
-          <option value="inlay">Jednokolorowy (STL)</option>
-          <option value="multicolor">Wielokolorowy (3MF)</option>
+          <option value="inlay">1 kolor (STL)</option>
+          <option value="multicolor">Wielokolor (3MF)</option>
         </select>
         <input
           type="text"
@@ -179,7 +179,7 @@
       <input
         type="text"
         bind:value={printNotes}
-        placeholder="Notatka (filament, dysza, luz...)"
+        placeholder="Notatka..."
         class="h-8 rounded-sm border border-line bg-surface px-2 text-xs text-ink placeholder:text-ink-muted outline-none focus:border-accent"
       />
       {#if plannedForPrint}
@@ -191,7 +191,7 @@
             bind:checked={clearPlannedOnLog}
             class="accent-accent"
           />
-          <span>Odznacz „Do wydruku” po zapisaniu</span>
+          <span>Odznacz „Do wydruku”</span>
         </label>
       {/if}
       <div class="flex justify-end gap-1.5">
@@ -209,7 +209,7 @@
           variant="primary"
           disabled={isSavingPrint || !printLabel.trim()}
         >
-          {isSavingPrint ? "Zapisywanie..." : "Dodaj wpis"}
+          {isSavingPrint ? "Zapisywanie..." : "Dodaj"}
         </Button>
       </div>
     </form>
@@ -220,18 +220,17 @@
       class="flex items-center justify-center gap-2 py-4 text-xs text-ink-muted"
     >
       <LoaderCircle size={14} class="animate-spin text-accent" />
-      <span>Wczytywanie historii wydruków...</span>
+      <span>Ładowanie...</span>
     </div>
   {:else if prints.length === 0}
     <p
-      class="m-0 rounded-md border border-dashed border-line px-3 py-4 text-center text-xs text-ink-muted"
+      class="m-0 rounded-md border border-dashed border-line px-3 py-6 text-center text-xs text-ink-muted"
     >
-      Brak zapisanych wydruków. Dodaj wpis ręcznie lub po eksporcie modelu w
-      Studiu 3D.
+      Brak zapisanych wydruków.
     </p>
   {:else}
     <ul
-      class="m-0 flex max-h-52 list-none flex-col gap-1.5 overflow-y-auto p-0"
+      class="m-0 flex max-h-72 list-none flex-col gap-1.5 overflow-y-auto p-0"
     >
       {#each prints as entry (entry.id)}
         <li

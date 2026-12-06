@@ -1,23 +1,11 @@
 <script lang="ts">
-  import {
-    ArrowLeft,
-    Calendar,
-    Copy,
-    Download,
-    Pencil,
-    PenLine,
-    Printer,
-    Share2,
-    Tag,
-    Trash2,
-    Users,
-    X,
-  } from "@lucide/svelte";
+  import { ArrowLeft, Calendar, Printer, Tag, Users } from "@lucide/svelte";
   import { formatDuration } from "@/shared/geo/elevation";
-  import { ActionMenu, type ActionMenuItem } from "@/shared/ui";
+  import { ActionMenu } from "@/shared/ui";
   import RouteJournalTab from "@/features/photos/components/RouteJournalTab.svelte";
   import { formatTripDate } from "@/features/photos/model/photoTypes";
   import type { RouteSummary } from "../../api/routesApi";
+  import { buildRouteMenuItems } from "../../lib/routeMenuItems";
   import { routeState } from "../../state/routes.svelte";
 
   let {
@@ -42,75 +30,19 @@
 
   let item = $derived(routeState.activeRouteSummary);
 
-  let menuItems = $derived.by<ActionMenuItem[]>(() => {
-    const items: ActionMenuItem[] = [];
-    if (routeState.canEditActiveRoute) {
-      items.push({
-        id: "edit",
-        label: routeState.isEditingSaved
-          ? "Edycja przebiegu (aktywna)"
-          : "Edytuj przebieg trasy",
-        icon: PenLine,
-        tone: routeState.isEditingSaved ? "accent" : "default",
-        onclick: onEditActive,
-      });
-    }
-    if (item) {
-      items.push({
-        id: "details",
-        label: "Tagi i dziennik wydruków",
-        icon: Pencil,
-        onclick: () => onOpenDetails(item),
-      });
-      if (item.access_role === "owner") {
-        items.push({
-          id: "share",
-          label: "Udostępnij znajomym",
-          icon: Share2,
-          badge:
-            item.shared_with_count > 0
-              ? String(item.shared_with_count)
-              : undefined,
-          tone: item.shared_with_count > 0 ? "accent" : "default",
-          onclick: () => onOpenShare(item),
-        });
-      }
-    }
-    items.push({
-      id: "gpx",
-      label: "Eksportuj do GPX",
-      icon: Download,
-      onclick: () => routeState.exportCurrentGpx(),
+  let menuItems = $derived.by(() => {
+    if (!item) return [];
+    return buildRouteMenuItems(item, {
+      isEditingActive: routeState.isEditingSaved,
+      copying,
+      onEdit: onEditActive,
+      onOpenDetails: () => onOpenDetails(item),
+      onOpenShare: () => onOpenShare(item),
+      onExportGpx: () => routeState.exportCurrentGpx(),
+      onRequestDelete: () => onRequestDelete(item),
+      onCopyRoute: () => onCopyRoute(item),
+      onRequestLeave: () => onRequestLeave(item),
     });
-    if (item) {
-      if (item.access_role === "owner") {
-        items.push({
-          id: "delete",
-          label: "Usuń trasę",
-          icon: Trash2,
-          tone: "danger",
-          separatorBefore: true,
-          onclick: () => onRequestDelete(item),
-        });
-      } else {
-        items.push({
-          id: "copy",
-          label: "Skopiuj do moich tras",
-          icon: Copy,
-          disabled: copying,
-          separatorBefore: true,
-          onclick: () => onCopyRoute(item),
-        });
-        items.push({
-          id: "leave",
-          label: "Opuść udostępnioną trasę",
-          icon: X,
-          tone: "danger",
-          onclick: () => onRequestLeave(item),
-        });
-      }
-    }
-    return items;
   });
 </script>
 
@@ -137,22 +69,9 @@
   <div
     class="flex flex-col gap-2 rounded-md border border-line-subtle bg-elevated/45 px-3 py-2.5"
   >
-    <div class="flex items-start justify-between gap-2">
-      <h2 class="m-0 text-sm leading-snug font-semibold text-ink">
-        {routeState.activeRouteName ?? "Wybrana trasa"}
-      </h2>
-      {#if item}
-        <button
-          type="button"
-          onclick={() => onOpenDetails(item)}
-          title="Edytuj nazwę, tagi i dziennik wydruków"
-          aria-label="Edytuj szczegóły trasy"
-          class="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-surface hover:text-ink cursor-pointer"
-        >
-          <Pencil size={12} />
-        </button>
-      {/if}
-    </div>
+    <h2 class="m-0 text-sm leading-snug font-semibold text-ink">
+      {routeState.activeRouteName ?? "Wybrana trasa"}
+    </h2>
 
     <div
       class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] text-ink-secondary tabular-nums"
@@ -175,7 +94,7 @@
           <button
             type="button"
             onclick={() => onOpenDetails(item)}
-            title="Data wycieczki (kliknij, aby zmienić)"
+            title="Data wycieczki"
             class="inline-flex h-5 items-center gap-1 rounded-sm border border-line-subtle bg-surface/65 px-1.5 font-mono text-[10px] leading-none text-ink-secondary tabular-nums hover:border-line hover:text-ink cursor-pointer"
           >
             <Calendar size={9} class="text-ink-muted" />
@@ -215,13 +134,22 @@
           </button>
         {/if}
         {#if item.planned_for_print}
-          <button
-            type="button"
-            onclick={() => void routeState.togglePlannedForPrint(item.id)}
-            class="inline-flex h-5 items-center rounded-sm border border-amber-500/35 bg-amber-500/15 px-1.5 text-[10px] leading-none font-medium text-amber-300 hover:bg-amber-500/25 cursor-pointer"
-          >
-            Do wydruku
-          </button>
+          {#if routeState.canEditActiveRoute}
+            <button
+              type="button"
+              onclick={() => void routeState.togglePlannedForPrint(item.id)}
+              title="Odznacz „Do wydruku”"
+              class="inline-flex h-5 items-center rounded-sm border border-amber-500/35 bg-amber-500/15 px-1.5 text-[10px] leading-none font-medium text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+            >
+              Do wydruku
+            </button>
+          {:else}
+            <span
+              class="inline-flex h-5 items-center rounded-sm border border-amber-500/35 bg-amber-500/15 px-1.5 text-[10px] leading-none font-medium text-amber-300"
+            >
+              Do wydruku
+            </span>
+          {/if}
         {/if}
         {#each item.tags as tag (tag)}
           <span
@@ -235,6 +163,5 @@
     {/if}
   </div>
 
-  <!-- Data wycieczki, upload i galeria zdjęć -->
   <RouteJournalTab />
 </div>
