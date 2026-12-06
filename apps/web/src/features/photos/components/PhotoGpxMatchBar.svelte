@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Clock, LoaderCircle, MapPin } from "@lucide/svelte";
-  import { Button } from "@/shared/ui";
+  import { Button, InputField } from "@/shared/ui";
   import { photoState } from "../state/photos.svelte";
 
   let showOffsetControls = $state(false);
@@ -34,17 +34,19 @@
 
   {#if showOffsetControls}
     <div class="flex flex-col gap-1.5">
-      <label class="flex items-center justify-between gap-2 text-[11px] text-ink-secondary">
-        <span>Przesunięcie zegara (min)</span>
-        <input
-          type="number"
-          bind:value={offsetMinutes}
-          min={-720}
-          max={720}
-          step={1}
-          class="h-7 w-20 rounded-sm border border-line bg-surface px-2 text-right font-mono text-xs text-ink outline-none focus:border-accent"
-        />
-      </label>
+      <InputField
+        label="Przesunięcie zegara (min)"
+        layout="inline"
+        size="sm"
+        type="number"
+        bind:value={offsetMinutes}
+        min={-720}
+        max={720}
+        step={1}
+        mono
+        align="right"
+        fieldClass="w-20"
+      />
       <label class="flex items-center gap-1.5 text-[11px] text-ink-secondary cursor-pointer">
         <input type="checkbox" bind:checked={overwriteGpx} />
         <span>Przelicz też wcześniej dopasowane z GPX</span>

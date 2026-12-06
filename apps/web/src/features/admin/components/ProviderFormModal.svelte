@@ -6,7 +6,7 @@
     MAX_ZOOM_LIMIT,
   } from "@/shared/geo/mapStyles";
   import type { BasemapProvider } from "@/shared/geo/mapTypes";
-  import { Button, Modal } from "@/shared/ui";
+  import { Button, InputField, Modal } from "@/shared/ui";
   import { adminState } from "../state/admin.svelte";
 
   let {
@@ -113,48 +113,32 @@
 >
   <form id={formId} class="flex flex-col gap-3" onsubmit={handleSubmit}>
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <label class="flex flex-col gap-1">
-        <span class="text-xs text-ink-secondary">ID</span>
-        <input
-          type="text"
-          bind:value={id}
-          placeholder="np. cyclosm"
-          required={!isEdit}
-          disabled={isEdit}
-          class={[
-            "h-9 rounded-sm border px-2.5 text-[13px] outline-none",
-            isEdit
-              ? "border-line-subtle bg-elevated/50 font-mono text-xs text-ink-muted cursor-not-allowed"
-              : "border-line bg-elevated text-ink placeholder:text-ink-muted focus:border-accent",
-          ]}
-        />
-      </label>
+      <InputField
+        label="ID"
+        bind:value={id}
+        placeholder="np. cyclosm"
+        required={!isEdit}
+        disabled={isEdit}
+        mono={isEdit}
+      />
 
-      <label class="flex flex-col gap-1">
-        <span class="text-xs text-ink-secondary">Nazwa</span>
-        <input
-          type="text"
-          bind:value={name}
-          placeholder="np. CyclOSM"
-          required
-          class="h-9 rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink placeholder:text-ink-muted outline-none focus:border-accent"
-        />
-      </label>
+      <InputField
+        label="Nazwa"
+        bind:value={name}
+        placeholder="np. CyclOSM"
+        required
+      />
     </div>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <label class="flex flex-col gap-1">
-        <span class="text-xs text-ink-secondary">Grupa</span>
-        <input
-          type="text"
-          bind:value={group}
-          placeholder="np. Górskie"
-          class="h-9 rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink placeholder:text-ink-muted outline-none focus:border-accent"
-        />
-      </label>
+      <InputField
+        label="Grupa"
+        bind:value={group}
+        placeholder="np. Górskie"
+      />
 
-      <label class="flex flex-col gap-1">
-        <span class="text-xs text-ink-secondary">Typ</span>
+      <label class="flex flex-col gap-1.5">
+        <span class="text-xs font-medium text-ink-secondary">Typ</span>
         <select
           bind:value={kind}
           class="h-9 rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink outline-none focus:border-accent"
@@ -166,20 +150,20 @@
     </div>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <label class="flex flex-col gap-1">
-        <span class="text-xs text-ink-secondary">Maks. zoom</span>
-        <input
-          type="number"
-          bind:value={maxZoom}
-          min="1"
-          max={MAX_ZOOM_LIMIT}
-          required
-          class="h-9 rounded-sm border border-line bg-elevated px-2.5 font-mono text-[13px] text-ink outline-none focus:border-accent"
-        />
-      </label>
+      <InputField
+        label="Maks. zoom"
+        type="number"
+        bind:value={maxZoom}
+        min={1}
+        max={MAX_ZOOM_LIMIT}
+        required
+        mono
+      />
 
-      <label class="flex flex-col gap-1">
-        <span class="text-xs text-ink-secondary">Rozmiar kafelka</span>
+      <label class="flex flex-col gap-1.5">
+        <span class="text-xs font-medium text-ink-secondary">
+          Rozmiar kafelka
+        </span>
         <select
           bind:value={tileSize}
           class="h-9 rounded-sm border border-line bg-elevated px-2.5 font-mono text-[13px] text-ink outline-none focus:border-accent"
@@ -190,28 +174,21 @@
       </label>
     </div>
 
-    <label class="flex flex-col gap-1">
-      <span class="text-xs text-ink-secondary">URL kafelków</span>
-      <input
-        type="text"
-        bind:value={url}
-        placeholder={kind === "vector"
-          ? "https://.../style.json"
-          : "https://.../{z}/{x}/{y}.png"}
-        required
-        class="h-9 rounded-sm border border-line bg-elevated px-2.5 font-mono text-xs text-ink placeholder:text-ink-muted outline-none focus:border-accent"
-      />
-    </label>
+    <InputField
+      label="URL kafelków"
+      bind:value={url}
+      placeholder={kind === "vector"
+        ? "https://.../style.json"
+        : "https://.../{z}/{x}/{y}.png"}
+      required
+      mono
+    />
 
-    <label class="flex flex-col gap-1">
-      <span class="text-xs text-ink-secondary">Atrybucja</span>
-      <input
-        type="text"
-        bind:value={attribution}
-        placeholder="np. © OpenStreetMap"
-        class="h-9 rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink placeholder:text-ink-muted outline-none focus:border-accent"
-      />
-    </label>
+    <InputField
+      label="Atrybucja"
+      bind:value={attribution}
+      placeholder="np. © OpenStreetMap"
+    />
 
     {#if error}
       <p

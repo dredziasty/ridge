@@ -3,6 +3,7 @@
   import {
     Badge,
     Button,
+    InputField,
     SegmentedControl,
     SliderField,
     Switch,
@@ -123,27 +124,19 @@
       />
     </div>
 
-    <label class="flex flex-col gap-1.5">
-      <span class="text-xs text-ink-secondary">Tytuł</span>
-      <input
-        type="text"
-        bind:value={inlayOptions.label.title}
-        maxlength="42"
-        placeholder="np. Rysy 2499 m"
-        class="h-9 w-full rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink placeholder:text-ink-muted outline-none focus:border-accent"
-      />
-    </label>
+    <InputField
+      label="Tytuł"
+      bind:value={inlayOptions.label.title}
+      maxlength={42}
+      placeholder="np. Rysy 2499 m"
+    />
 
-    <label class="flex flex-col gap-1.5">
-      <span class="text-xs text-ink-secondary">Podtytuł</span>
-      <input
-        type="text"
-        bind:value={inlayOptions.label.subtitle}
-        maxlength="48"
-        placeholder="np. 14.2 km · +1120 m"
-        class="h-9 w-full rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink placeholder:text-ink-muted outline-none focus:border-accent"
-      />
-    </label>
+    <InputField
+      label="Podtytuł"
+      bind:value={inlayOptions.label.subtitle}
+      maxlength={48}
+      placeholder="np. 14.2 km · +1120 m"
+    />
 
     <SliderField
       label="Rozmiar liter"

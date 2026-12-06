@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { Button, Modal, Switch } from "@/shared/ui";
+  import { Button, InputField, Modal, Switch } from "@/shared/ui";
   import type { StudioPreset } from "../../model/presetConfig";
 
   let {
@@ -74,26 +74,18 @@
     onsubmit={handleSubmit}
     class="flex flex-col gap-3.5"
   >
-    <label class="flex flex-col gap-1">
-      <span class="text-xs font-medium text-ink-secondary">Nazwa</span>
-      <input
-        type="text"
-        bind:value={editName}
-        maxlength="64"
-        required
-        class="h-9 w-full rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink outline-none focus:border-accent"
-      />
-    </label>
+    <InputField
+      label="Nazwa"
+      bind:value={editName}
+      maxlength={64}
+      required
+    />
 
-    <label class="flex flex-col gap-1">
-      <span class="text-xs font-medium text-ink-secondary">Opis</span>
-      <input
-        type="text"
-        bind:value={editDescription}
-        maxlength="160"
-        class="h-9 w-full rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink outline-none focus:border-accent"
-      />
-    </label>
+    <InputField
+      label="Opis"
+      bind:value={editDescription}
+      maxlength={160}
+    />
 
     <Switch
       label="Domyślny dla nowych tras"

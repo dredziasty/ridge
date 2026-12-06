@@ -3,6 +3,7 @@ export type { ActionMenuItem } from "./ActionMenu.svelte";
 export { default as Badge } from "./Badge.svelte";
 export { default as Button } from "./Button.svelte";
 export { default as ColorSwatches } from "./ColorSwatches.svelte";
+export { default as InputField } from "./InputField.svelte";
 export { default as Modal } from "./Modal.svelte";
 export { default as Popover } from "./Popover.svelte";
 export { default as SegmentedControl } from "./SegmentedControl.svelte";

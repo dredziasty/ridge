@@ -13,7 +13,7 @@
     X,
   } from "@lucide/svelte";
   import { formatDuration } from "@/shared/geo/elevation";
-  import { Button, ColorSwatches, StatTile } from "@/shared/ui";
+  import { Button, ColorSwatches, InputField, StatTile } from "@/shared/ui";
   import { ROUTE_COLORS, routeState } from "../../state/routes.svelte";
 
   let {
@@ -255,12 +255,12 @@
       onsubmit={handleSave}
     >
       <div class="flex gap-1.5">
-        <input
-          type="text"
+        <InputField
           bind:value={routeName}
           placeholder="Nazwa trasy..."
+          aria-label="Nazwa trasy"
           disabled={!hasUnsavedRoute || routeState.isSaving}
-          class="h-9 min-w-0 flex-1 rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink placeholder:text-ink-muted outline-none focus:border-accent disabled:opacity-45 disabled:cursor-not-allowed"
+          class="min-w-0 flex-1"
         />
         <Button
           type="submit"
