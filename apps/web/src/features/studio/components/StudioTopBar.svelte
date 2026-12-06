@@ -48,7 +48,7 @@
   } = $props();
 
   const modeOptions = [
-    { value: "inlay", label: "Magnes (1 kolor)" },
+    { value: "inlay", label: "1 kolor (STL)" },
     { value: "multicolor", label: "Wielokolor (3MF)" },
   ] as const;
 </script>
@@ -114,21 +114,21 @@
     {#if isReadOnlyRoute}
       <span
         class="hidden items-center gap-1 rounded-sm border border-info/35 bg-info-soft px-2 py-0.5 text-[11px] font-medium text-info sm:inline-flex"
-        title="Trasa udostępniona tylko do podglądu — Twoje ustawienia Studia 3D zapisują się wyłącznie na Twoim koncie"
+        title="Trasa tylko do podglądu — ustawienia Studia 3D zapisują się na Twoim koncie"
       >
         <Eye size={12} />
-        <span>Podgląd · własne ustawienia</span>
+        <span>Podgląd</span>
       </span>
       <Button
         size="sm"
         variant="secondary"
         onclick={onCopyViewerRoute}
         disabled={isCopyingRoute || isExporting}
-        title="Utwórz własną kopię tej trasy, aby edytować ślad i dziennik wydruków"
+        title="Utwórz własną kopię tej trasy"
       >
         <Copy size={13} />
         <span class="hidden sm:inline">
-          {isCopyingRoute ? "Kopiowanie..." : "Skopiuj do moich"}
+          {isCopyingRoute ? "Kopiowanie..." : "Kopiuj trasę"}
         </span>
       </Button>
     {/if}
@@ -139,8 +139,8 @@
         variant="ghost"
         onclick={onUndo}
         disabled={!canUndo || isExporting}
-        title="Cofnij zmianę (Ctrl+Z)"
-        aria-label="Cofnij zmianę"
+        title="Cofnij (Ctrl+Z)"
+        aria-label="Cofnij"
       >
         <Undo2 size={14} />
       </Button>
@@ -149,8 +149,8 @@
         variant="ghost"
         onclick={onRedo}
         disabled={!canRedo || isExporting}
-        title="Ponów zmianę (Ctrl+Y / Ctrl+Shift+Z)"
-        aria-label="Ponów zmianę"
+        title="Ponów (Ctrl+Y)"
+        aria-label="Ponów"
       >
         <Redo2 size={14} />
       </Button>
@@ -166,7 +166,7 @@
       title="Przywróć domyślne parametry"
     >
       <RotateCcw size={14} />
-      <span class="hidden sm:inline">Domyślne</span>
+      <span class="hidden sm:inline">Resetuj</span>
     </Button>
 
     <UserMenu />

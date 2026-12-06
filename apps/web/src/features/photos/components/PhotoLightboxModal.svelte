@@ -195,7 +195,7 @@
                 {photo.original_filename || "Zdjęcie z trasy"}
               </h3>
               <p class="m-0 text-[11px] text-ink-muted">
-                {photo.width}×{photo.height} · WebP {formatBytesCompact(photo.size_bytes)}
+                {photo.width}×{photo.height} · {formatBytesCompact(photo.size_bytes)}
                 {#if photo.uploader_display_name}
                   · {photo.uploader_display_name}
                 {/if}
@@ -250,7 +250,7 @@
                   onclick={() => photoState.startPinning(photo.id)}
                 >
                   <MapPin size={13} />
-                  <span>{photo.lon !== null ? "Przesuń pin" : "Przypnij na mapie"}</span>
+                  <span>{photo.lon !== null ? "Zmień miejsce" : "Przypnij na mapie"}</span>
                 </Button>
                 {#if photo.lon !== null}
                   <Button
@@ -295,7 +295,7 @@
                   {#if isDeleting}
                     Usuwanie…
                   {:else if confirmDelete}
-                    Potwierdź usunięcie zdjęcia
+                    Potwierdź usunięcie
                   {:else}
                     Usuń zdjęcie
                   {/if}

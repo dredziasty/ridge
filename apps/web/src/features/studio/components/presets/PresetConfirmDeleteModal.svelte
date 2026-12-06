@@ -36,9 +36,7 @@
 <Modal bind:open title="Usunąć preset?">
   <div class="flex flex-col gap-2.5">
     <p class="m-0">
-      Czy na pewno chcesz usunąć preset
-      <strong class="text-ink">„{preset?.name ?? ""}”</strong>?
-      Zapisane konfiguracje istniejących tras pozostaną bez zmian.
+      Usunąć preset <strong class="text-ink">„{preset?.name ?? ""}”</strong>?
     </p>
     {#if error}
       <p
@@ -64,7 +62,7 @@
       onclick={handleConfirm}
       disabled={isSaving}
     >
-      {isSaving ? "Usuwanie..." : "Usuń preset"}
+      {isSaving ? "Usuwanie..." : "Usuń"}
     </Button>
   {/snippet}
 </Modal>

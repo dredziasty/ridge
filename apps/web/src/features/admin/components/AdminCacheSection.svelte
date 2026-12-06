@@ -29,9 +29,7 @@
   <div class="flex items-center justify-between gap-2">
     <div class="flex items-center gap-2">
       <Database size={17} class="text-accent" />
-      <h2 class="m-0 text-base font-semibold text-ink">
-        Globalny cache kafelków
-      </h2>
+      <h2 class="m-0 text-base font-semibold text-ink">Cache kafelków</h2>
     </div>
     <Badge tone="neutral">data/tile_cache.redb</Badge>
   </div>
@@ -64,7 +62,7 @@
       />
     </div>
   {:else}
-    <p class="m-0 text-xs text-ink-muted">Ładowanie statystyk...</p>
+    <p class="m-0 text-xs text-ink-muted">Ładowanie...</p>
   {/if}
 
   <div class="grid grid-cols-2 gap-2 pt-1">
@@ -91,13 +89,12 @@
 
 <Modal
   bind:open={confirmClearOpen}
-  title="Wyczyścić globalny cache?"
+  title="Wyczyścić cache kafelków?"
   dismissible={!busy}
 >
   <p class="m-0">
-    Wszystkie zapisane kafelki mapy i DEM w
-    <code class="font-mono text-ink">data/tile_cache.redb</code> oraz lokalnym
-    cache przeglądarki zostaną usunięte i pobrane ponownie przy kolejnym użyciu.
+    Zapisane kafelki mapy i terenu zostaną usunięte i pobrane ponownie przy
+    kolejnym użyciu.
   </p>
 
   {#snippet footer()}
@@ -109,7 +106,7 @@
       Anuluj
     </Button>
     <Button variant="danger" onclick={handleConfirmClearCache} disabled={busy}>
-      {busy ? "Czyszczenie..." : "Wyczyść cache"}
+      {busy ? "Czyszczenie..." : "Wyczyść"}
     </Button>
   {/snippet}
 </Modal>

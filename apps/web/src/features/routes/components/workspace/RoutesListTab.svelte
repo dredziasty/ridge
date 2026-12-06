@@ -2,9 +2,6 @@
   import {
     ArrowDownWideNarrow,
     ArrowUpNarrowWide,
-    LoaderCircle,
-    Map as MapIcon,
-    Maximize2,
     Plus,
     Route,
     Search,
@@ -26,6 +23,8 @@
     onStartNewRoute,
     onRequestImport,
     onOpenRouteInStudio,
+    onEditRoute,
+    onExportGpx,
     onOpenDetails,
     onOpenShare,
     onRequestDelete,
@@ -36,6 +35,8 @@
     onStartNewRoute: () => void;
     onRequestImport: () => void;
     onOpenRouteInStudio: (id: string) => void;
+    onEditRoute: (item: RouteSummary) => void;
+    onExportGpx: (item: RouteSummary) => void;
     onOpenDetails: (item: RouteSummary) => void;
     onOpenShare: (item: RouteSummary) => void;
     onRequestDelete: (item: RouteSummary) => void;
@@ -59,7 +60,7 @@
     { value: "all", label: "Wszystkie" },
     { value: "planned", label: "Do wydruku" },
     { value: "printed", label: "Wydrukowane" },
-    { value: "unprinted", label: "Nowe" },
+    { value: "unprinted", label: "Bez wydruku" },
   ];
 
   const sortOptions: readonly {
@@ -75,7 +76,7 @@
     {
       value: "trip_date",
       label: "Wycieczka",
-      title: "Sortuj po dacie wycieczki (trasy bez daty na końcu)",
+      title: "Sortuj po dacie wycieczki",
     },
   ];
 
@@ -117,65 +118,6 @@
 </div>
 
 {#if routeState.savedRoutes.length > 0}
-  <div class="flex items-center gap-1.5">
-    <button
-      type="button"
-      onclick={() =>
-        void routeState.setShowAllRoutesOnMap(
-          !routeState.showAllRoutesOnMap,
-          !routeState.showAllRoutesOnMap && !routeState.activeRouteId,
-        )}
-      class={[
-        "inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-sm border px-2.5 text-xs font-medium transition-colors cursor-pointer",
-        routeState.showAllRoutesOnMap
-          ? "border-accent/55 bg-accent-soft text-accent"
-          : "border-line-subtle bg-elevated/60 text-ink-secondary hover:border-line hover:text-ink",
-      ]}
-    >
-      {#if routeState.isLoadingGeometries}
-        <LoaderCircle size={13} class="animate-spin" />
-      {:else}
-        <MapIcon size={13} />
-      {/if}
-      <span>
-        {routeState.showAllRoutesOnMap
-          ? "Ukryj wszystkie na mapie"
-          : "Pokaż wszystkie na mapie"}
-      </span>
-    </button>
-
-    {#if routeState.showAllRoutesOnMap}
-      <button
-        type="button"
-        onclick={() => routeState.triggerFitAllRoutes()}
-        title="Dopasuj widok mapy do widocznych tras"
-        aria-label="Dopasuj widok mapy do widocznych tras"
-        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-line-subtle bg-elevated/60 text-ink-secondary hover:border-line hover:text-ink cursor-pointer"
-      >
-        <Maximize2 size={13} />
-      </button>
-    {/if}
-  </div>
-
-  {#if routeState.hasSharedRoutes}
-    <div class="flex flex-wrap gap-1">
-      {#each ownershipFilterOptions as opt (opt.value)}
-        <button
-          type="button"
-          onclick={() => (routeState.ownershipFilter = opt.value)}
-          class={[
-            "rounded-sm border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer",
-            routeState.ownershipFilter === opt.value
-              ? "border-accent/60 bg-accent-soft text-accent"
-              : "border-line-subtle bg-elevated/45 text-ink-muted hover:border-line hover:text-ink",
-          ]}
-        >
-          {opt.label}
-        </button>
-      {/each}
-    </div>
-  {/if}
-
   <div class="flex flex-wrap gap-1">
     {#each statusFilterOptions as opt (opt.value)}
       <button
@@ -232,15 +174,28 @@
   </div>
 {/if}
 
-{#if routeState.savedRoutes.length > 1}
+{#if routeState.savedRoutes.length > 1 || routeState.hasSharedRoutes}
   <div class="flex items-center justify-between gap-2 pt-0.5">
-    <span class="font-mono text-[10px] text-ink-muted tabular-nums">
-      {#if hasActiveFilters}
-        {filteredRoutes.length} / {routeState.savedRoutes.length}
-      {:else}
-        {formatRoutesCount(routeState.savedRoutes.length)}
+    <div class="flex min-w-0 items-center gap-1.5">
+      <span class="font-mono text-[10px] text-ink-muted tabular-nums">
+        {#if hasActiveFilters}
+          {filteredRoutes.length} / {routeState.savedRoutes.length}
+        {:else}
+          {formatRoutesCount(routeState.savedRoutes.length)}
+        {/if}
+      </span>
+      {#if routeState.hasSharedRoutes}
+        <select
+          bind:value={routeState.ownershipFilter}
+          aria-label="Właściciel tras"
+          class="h-6 rounded-sm border border-line-subtle bg-elevated/60 px-1.5 text-[10px] text-ink-secondary outline-none focus:border-accent"
+        >
+          {#each ownershipFilterOptions as opt (opt.value)}
+            <option value={opt.value} class="bg-surface">{opt.label}</option>
+          {/each}
+        </select>
       {/if}
-    </span>
+    </div>
 
     <div class="flex items-center gap-1">
       <div
@@ -269,9 +224,7 @@
       <button
         type="button"
         onclick={() => routeState.toggleSortDir()}
-        title={routeState.sortDir === "desc"
-          ? "Malejąco (najnowsze pierwsze) — kliknij, aby odwrócić"
-          : "Rosnąco (najstarsze pierwsze) — kliknij, aby odwrócić"}
+        title={routeState.sortDir === "desc" ? "Malejąco" : "Rosnąco"}
         aria-label={routeState.sortDir === "desc"
           ? "Zmień kierunek sortowania na rosnący"
           : "Zmień kierunek sortowania na malejący"}
@@ -316,6 +269,8 @@
         isActive={routeState.activeRouteId === item.id}
         copying={copyingId === item.id}
         onOpenStudio={() => onOpenRouteInStudio(item.id)}
+        onEdit={() => onEditRoute(item)}
+        onExportGpx={() => onExportGpx(item)}
         onOpenDetails={() => onOpenDetails(item)}
         onOpenShare={() => onOpenShare(item)}
         onRequestDelete={() => onRequestDelete(item)}

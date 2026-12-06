@@ -87,10 +87,10 @@
     <p
       class="m-0 rounded-sm border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger"
     >
-      Nie udało się pobrać statystyk: {adminState.dbStatsError}
+      {adminState.dbStatsError}
     </p>
   {:else}
-    <p class="m-0 text-xs text-ink-muted">Ładowanie statystyk...</p>
+    <p class="m-0 text-xs text-ink-muted">Ładowanie...</p>
   {/if}
 
   <div class="pt-1">

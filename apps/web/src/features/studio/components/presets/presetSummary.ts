@@ -2,7 +2,7 @@ import type { PresetConfig } from "../../model/presetConfig";
 
 const SHAPE_LABELS: Record<PresetConfig["inlayOptions"]["shape"], string> = {
   rectangle: "Prostokąt",
-  rounded_rect: "Zaokrągl.",
+  rounded_rect: "Zaokrąglony",
   circle: "Koło",
   hexagon: "Heksagon",
 };

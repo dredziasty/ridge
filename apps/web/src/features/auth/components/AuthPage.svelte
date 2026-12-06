@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { KeyRound, Mountain, ShieldCheck } from "@lucide/svelte";
+  import { KeyRound, Mountain } from "@lucide/svelte";
   import { Button } from "@/shared/ui";
   import { authState } from "../state/auth.svelte";
 </script>
@@ -19,8 +19,7 @@
       <div class="flex flex-col gap-1">
         <h1 class="m-0 text-lg font-semibold tracking-tight text-ink">Ridge</h1>
         <p class="m-0 text-xs leading-relaxed text-ink-muted">
-          Prywatny planer tras górskich i studio magnesów 3D. Zaloguj się przez
-          konto SSO, aby uzyskać dostęp do swoich tras.
+          Planer tras górskich i studio modeli 3D.
         </p>
       </div>
     </div>
@@ -43,15 +42,5 @@
       <KeyRound size={15} />
       <span>Zaloguj się przez SSO</span>
     </Button>
-
-    <div
-      class="flex items-start gap-2 rounded-md border border-line-subtle bg-elevated/45 px-3 py-2.5 text-[11px] leading-relaxed text-ink-muted"
-    >
-      <ShieldCheck size={14} class="mt-0.5 shrink-0 text-ink-secondary" />
-      <span>
-        Dostęp jest wyłącznie dla zaproszonych użytkowników. Poproś
-        administratora o link rejestracyjny w serwerze SSO.
-      </span>
-    </div>
   </div>
 </div>

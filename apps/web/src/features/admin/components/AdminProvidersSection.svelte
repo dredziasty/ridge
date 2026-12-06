@@ -52,7 +52,6 @@
     <div class="flex items-center gap-2">
       <Map size={17} class="text-accent" />
       <h2 class="m-0 text-base font-semibold text-ink">Mapy bazowe</h2>
-      <Badge>{mapState.mapConfig?.basemaps.length ?? 0}</Badge>
     </div>
     <Button size="sm" variant="primary" onclick={openAddProvider}>
       <Plus size={14} />
@@ -94,6 +93,7 @@
         <div class="flex shrink-0 items-center gap-1.5">
           <Switch
             checked={item.enabled}
+            ariaLabel={`Włącz lub wyłącz mapę ${item.name}`}
             onchange={(next) => void handleToggleProvider(item.id, next)}
           />
           <button

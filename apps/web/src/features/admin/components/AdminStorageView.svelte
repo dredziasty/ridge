@@ -62,7 +62,7 @@
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <HardDrive size={17} class="text-accent" />
-        <h2 class="m-0 text-base font-semibold text-ink">Zasoby na dysku</h2>
+        <h2 class="m-0 text-base font-semibold text-ink">Zasoby i dysk</h2>
       </div>
       {#if anyLoaded}
         <strong class="font-mono text-sm font-semibold text-ink tabular-nums">

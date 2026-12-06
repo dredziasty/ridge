@@ -36,32 +36,22 @@
   <div class="flex items-center justify-between gap-2">
     <div class="flex items-center gap-2">
       <Users size={17} class="text-accent" />
-      <h2 class="m-0 text-base font-semibold text-ink">
-        Użytkownicy (SSO / OIDC)
-      </h2>
+      <h2 class="m-0 text-base font-semibold text-ink">Użytkownicy</h2>
     </div>
-    <div class="flex items-center gap-2">
-      <Badge>{adminState.users.length}</Badge>
-      <Button
-        size="sm"
-        variant="ghost"
-        onclick={() => void adminState.loadUsers()}
-        disabled={adminState.usersLoading}
-      >
-        <RefreshCw
-          size={13}
-          class={adminState.usersLoading ? "animate-spin" : ""}
-        />
-      </Button>
-    </div>
+    <Button
+      size="sm"
+      variant="ghost"
+      onclick={() => void adminState.loadUsers()}
+      disabled={adminState.usersLoading}
+      title="Odśwież"
+      aria-label="Odśwież listę użytkowników"
+    >
+      <RefreshCw
+        size={13}
+        class={adminState.usersLoading ? "animate-spin" : ""}
+      />
+    </Button>
   </div>
-
-  <p class="m-0 text-xs leading-relaxed text-ink-muted">
-    Konta są tworzone automatycznie przy pierwszym logowaniu przez serwer SSO.
-    Nowych znajomych, akceptację rejestracji, linki zaproszeń i grupy dostępu
-    zarządzaj w panelu SSO. Tutaj możesz lokalnie zablokować konto w Ridge lub
-    natychmiast wylogować jego sesje.
-  </p>
 
   {#if userActionError}
     <p
@@ -79,9 +69,7 @@
     </p>
   {:else if adminState.users.length === 0}
     <p class="m-0 text-xs text-ink-muted">
-      {adminState.usersLoading
-        ? "Wczytywanie użytkowników..."
-        : "Brak zsynchronizowanych użytkowników."}
+      {adminState.usersLoading ? "Ładowanie..." : "Brak użytkowników."}
     </p>
   {:else}
     <ul class="m-0 flex list-none flex-col gap-2 p-0">
@@ -104,10 +92,10 @@
               {#if user.role === "admin"}
                 <Badge tone="accent">
                   <Shield size={10} />
-                  Admin
+                  Administrator
                 </Badge>
               {:else}
-                <Badge tone="neutral">User</Badge>
+                <Badge tone="neutral">Użytkownik</Badge>
               {/if}
               {#if isSelf}
                 <Badge tone="success">Ty</Badge>
@@ -136,6 +124,7 @@
             {#if !isSelf}
               <Switch
                 checked={user.is_active}
+                ariaLabel={`Aktywuj lub zablokuj konto ${user.username}`}
                 onchange={(next) => void handleToggleUserActive(user.id, next)}
               />
             {/if}

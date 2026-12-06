@@ -25,10 +25,10 @@
     hint: string;
   }[] = [
     { value: "none", label: "Brak", hint: "Płaski spód" },
-    { value: "magnet_center", label: "1× środek", hint: "Standardowy magnes" },
-    { value: "magnet_dual", label: "2× para", hint: "Podłużne prostokąty" },
-    { value: "magnet_quad", label: "4× rogi", hint: "Duże płytki 150+ mm" },
-    { value: "keyhole", label: "Wieszak", hint: "Keyhole na ścianę" },
+    { value: "magnet_center", label: "Magnes 1×", hint: "Magnes na środku" },
+    { value: "magnet_dual", label: "Magnesy 2×", hint: "Para magnesów" },
+    { value: "magnet_quad", label: "Magnesy 4×", hint: "Cztery magnesy w rogach" },
+    { value: "keyhole", label: "Wieszak", hint: "Podcięcie pod wkręt (Ø do 8.5 mm)" },
   ];
 
   function selectMountType(next: MountType) {
@@ -41,7 +41,7 @@
 
 <section class="flex flex-col gap-4">
   <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-    Pasowanie wkładki trasy
+    Wkładka trasy
   </span>
 
   <SliderField
@@ -57,7 +57,7 @@
   />
 
   <SliderField
-    label="Luz montażowy (na stronę)"
+    label="Luz montażowy"
     bind:value={inlayOptions.clearance_mm}
     min={0.05}
     max={0.5}
@@ -65,7 +65,6 @@
     inputStep={0.01}
     precision={2}
     unit="mm"
-    hint="0.15–0.25 mm dobrze sprawdza się na dyszy 0.4 mm"
     onDragChange={onSliderDragChange}
   />
 
@@ -85,7 +84,7 @@
 
 <section class="flex flex-col gap-3.5 border-t border-line-subtle pt-4">
   <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-    Mocowanie od spodu (z = 0)
+    Mocowanie od spodu
   </span>
 
   <div class="grid grid-cols-2 gap-1.5">
@@ -127,25 +126,16 @@
       unit="mm"
       onDragChange={onSliderDragChange}
     />
-  {:else if inlayOptions.mount_type === "keyhole"}
-    <p
-      class="m-0 rounded-sm border border-line-subtle bg-elevated/45 px-3 py-2 text-[11px] leading-relaxed text-ink-muted"
-    >
-      Wycięcie typu <strong>keyhole</strong> z wewnętrznym podcięciem pod łeb
-      wkrętu lub gwoździa (Ø do 8.5 mm). Drukuje się bez podpór (zalecana
-      grubość podstawy min. 6.2 mm).
-    </p>
   {/if}
 </section>
 
 <section class="flex flex-col gap-4 border-t border-line-subtle pt-4">
   <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-    Zawieszka / brelok
+    Brelok
   </span>
 
   <Switch
     label="Oczko przelotowe u góry"
-    description="Otwór na kółko od kluczy lub sznurek"
     bind:checked={inlayOptions.keychain_hole_enabled}
   />
 
@@ -175,16 +165,6 @@
     </span>
     <span class="font-mono text-[10px] text-ink-muted">~10 min · ~3 g</span>
   </div>
-  <p class="m-0 text-[11px] leading-relaxed text-ink-muted">
-    Płytka z rowkiem ({inlayOptions.insert_width_mm.toFixed(1)} mm, luz
-    {inlayOptions.clearance_mm.toFixed(2)} mm) + pasek wkładki (+{inlayOptions.protrude_mm.toFixed(
-      1,
-    )} mm){showMagnetSliders
-      ? ` + gniazdo Ø${inlayOptions.magnet_diameter_mm.toFixed(1)}×${inlayOptions.magnet_depth_mm.toFixed(1)} mm`
-      : inlayOptions.mount_type === "keyhole"
-        ? " + wieszak keyhole"
-        : ""}.
-  </p>
   <Button
     size="sm"
     variant="secondary"
@@ -194,15 +174,7 @@
   >
     <Wrench size={13} />
     <span>
-      {isExportingToleranceTest
-        ? "Generowanie testu..."
-        : "Pobierz test pasowania (STL)"}
+      {isExportingToleranceTest ? "Generowanie..." : "Pobierz test (STL)"}
     </span>
   </Button>
 </section>
-
-<p
-  class="m-0 rounded-sm border border-line-subtle bg-elevated/45 px-3 py-2 text-[11px] leading-relaxed text-ink-muted"
->
-  Mapa i wkładka trasy drukują się osobno, płasko na stole (z = 0), bez podpór.
-</p>

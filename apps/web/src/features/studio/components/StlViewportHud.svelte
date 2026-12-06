@@ -2,14 +2,10 @@
   import {
     AlertCircle,
     AlertTriangle,
-    CheckCircle2,
-    Focus,
     Grid3x3,
     Info,
     Maximize2,
-    Mountain,
     Ruler,
-    Scissors,
   } from "@lucide/svelte";
   import { Badge, Button, SliderField } from "@/shared/ui";
   import { evaluateDfmAlerts, type DfmAlert } from "../engine/dfm";
@@ -17,41 +13,27 @@
   import {
     BUILD_PLATE_PRESETS,
     type BuildPlatePresetId,
-    type ClipAxis,
   } from "../engine/sceneOverlays";
-  import {
-    estimatePlaFilament,
-    type DemSourceUsed,
-  } from "../model/studioTypes";
+  import { estimatePlaFilament } from "../model/studioTypes";
 
   let {
     stats,
-    grooveFloorMm,
-    demSourceUsed = null,
     explodeMm = $bindable(0),
     wireframe = $bindable(false),
     measureMode = $bindable(false),
     showDimensions = $bindable(false),
     measurementsCount = 0,
-    clipAxis = "off",
     buildPlate = "256",
     fitsBuildPlate = true,
-    onResetCamera,
-    onToggleClip,
   }: {
     stats: PreviewHudStats | null;
-    grooveFloorMm: number;
-    demSourceUsed?: DemSourceUsed | null;
     explodeMm: number;
     wireframe: boolean;
     measureMode: boolean;
     showDimensions: boolean;
     measurementsCount?: number;
-    clipAxis?: ClipAxis;
     buildPlate?: BuildPlatePresetId;
     fitsBuildPlate?: boolean;
-    onResetCamera: () => void;
-    onToggleClip: () => void;
   } = $props();
 
   let filament = $derived(
@@ -70,37 +52,13 @@
     dfmAlerts.find((a) => a.id === activeAlertId) ?? null,
   );
 
-  function alertTone(severity: DfmAlert["severity"]): "danger" | "warning" | "info" {
+  function alertTone(
+    severity: DfmAlert["severity"],
+  ): "danger" | "warning" | "info" {
     if (severity === "error") return "danger";
     if (severity === "warning") return "warning";
     return "info";
   }
-
-  let demBadge = $derived.by(() => {
-    if (demSourceUsed === "gugik") {
-      return {
-        label: "GUGiK 1 m",
-        tone: "accent" as const,
-        title: "Wysokorozdzielczy NMT 1 m (GUGiK Geoportal)",
-      };
-    }
-    if (demSourceUsed === "hybrid") {
-      return {
-        label: "GUGiK + Terrarium",
-        tone: "info" as const,
-        title:
-          "Trasa przygraniczna: GUGiK NMT 1 m w Polsce + AWS Terrarium poza granicą",
-      };
-    }
-    if (demSourceUsed === "terrarium") {
-      return {
-        label: "Terrarium",
-        tone: "neutral" as const,
-        title: "Globalny model wysokościowy AWS Terrarium (~25–30 m)",
-      };
-    }
-    return null;
-  });
 
   function toggleAlert(id: string) {
     activeAlertId = activeAlertId === id ? null : id;
@@ -109,7 +67,7 @@
 
 {#if stats}
   <div
-    class="pointer-events-none absolute top-3 left-3 z-10 flex max-w-[360px] flex-col gap-1.5"
+    class="pointer-events-none absolute top-3 left-3 z-10 flex max-w-[340px] flex-col gap-1.5"
   >
     <div
       class="flex flex-col gap-1 rounded-md border border-line bg-glass px-3 py-2 text-xs shadow-panel backdrop-blur-md"
@@ -126,42 +84,15 @@
             <span>Poza stołem {plateLabel}</span>
           </Badge>
         {/if}
-        {#if dfmAlerts.length === 0}
-          <Badge tone="success">
-            <CheckCircle2 size={11} />
-            <span>DFM OK</span>
-          </Badge>
-        {/if}
-        {#if demBadge}
-          <span class="pointer-events-auto" title={demBadge.title}>
-            <Badge tone={demBadge.tone}>
-              <Mountain size={11} />
-              <span>{demBadge.label}</span>
-            </Badge>
-          </span>
-        {/if}
       </div>
-      <div class="font-mono text-[11px] text-ink-secondary tabular-nums">
-        Wkładka: {stats.insertHeightMm.toFixed(1)} mm · dno rowka: {grooveFloorMm.toFixed(
-          1,
-        )} mm
-      </div>
-      {#if filament}
-        <div
-          class="font-mono text-[11px] text-ink-secondary tabular-nums"
-          title="Przybliżone zużycie PLA (baza ~20% infill + ścianki, wkładka pełna)"
-        >
-          Filament PLA: ~{filament.totalGrams.toFixed(0)} g (baza {filament.baseGrams.toFixed(
-            0,
-          )} g + trasa {filament.insertGrams.toFixed(1)} g)
-        </div>
-      {/if}
       <div class="font-mono text-[11px] text-ink-muted tabular-nums">
+        {#if filament}
+          <span class="text-ink-secondary">
+            ~{filament.totalGrams.toFixed(0)} g PLA
+          </span>
+          ·
+        {/if}
         {Math.round(stats.minElevationM)}–{Math.round(stats.maxElevationM)} m n.p.m.
-        ·
-        {stats.totalTriangles.toLocaleString("pl-PL")} trójk. ({stats.elapsedMs.toFixed(
-          0,
-        )} ms)
       </div>
     </div>
 
@@ -232,7 +163,7 @@
     variant="ghost"
     active={measureMode}
     onclick={() => (measureMode = !measureMode)}
-    title="Miarka 3D punkt-punkt i sonda wysokości (M)"
+    title="Miarka 3D (M)"
   >
     <Ruler size={14} />
     <span>Miarka</span>
@@ -250,7 +181,7 @@
     variant="ghost"
     active={showDimensions}
     onclick={() => (showDimensions = !showDimensions)}
-    title="Pokaż / ukryj linie wymiarowe gabarytów 3D (D)"
+    title="Linie wymiarowe (D)"
   >
     <Maximize2 size={13} />
     <span>Wymiary</span>
@@ -259,40 +190,11 @@
   <Button
     size="sm"
     variant="ghost"
-    active={clipAxis !== "off"}
-    onclick={onToggleClip}
-    title="Płaszczyzna przekroju Z / X / Y (C)"
-  >
-    <Scissors size={13} />
-    <span>Przekrój{clipAxis !== "off" ? ` ${clipAxis.toUpperCase()}` : ""}</span>
-  </Button>
-
-  <div class="h-4 w-px bg-line-subtle"></div>
-
-  <Button
-    size="sm"
-    variant="ghost"
     active={wireframe}
     onclick={() => (wireframe = !wireframe)}
-    title="Pokaż / ukryj siatkę trójkątów"
+    title="Siatka trójkątów"
   >
     <Grid3x3 size={14} />
     <span class="hidden sm:inline">Siatka</span>
   </Button>
-
-  <Button
-    size="sm"
-    variant="ghost"
-    onclick={onResetCamera}
-    title="Wyśrodkuj kamerę (0)"
-  >
-    <Focus size={14} />
-    <span class="hidden sm:inline">Reset</span>
-  </Button>
-</div>
-
-<div
-  class="pointer-events-none absolute right-3 bottom-3 z-10 hidden rounded-sm bg-canvas/70 px-2.5 py-1 text-[11px] text-ink-muted xl:block"
->
-  LPM obrót · PPM przesuwanie · 0–4 rzuty · O orto · M miarka · D wymiary
 </div>

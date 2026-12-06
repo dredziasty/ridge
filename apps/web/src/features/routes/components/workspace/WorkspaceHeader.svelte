@@ -40,8 +40,8 @@
         variant="ghost"
         onclick={() => navigateTo("/admin")}
         onpointerenter={() => void preloadRoute("/admin")}
-        title="Panel Admina"
-        aria-label="Panel Admina"
+        title="Panel administratora"
+        aria-label="Panel administratora"
         class="h-8 w-8"
       >
         <Settings size={15} />

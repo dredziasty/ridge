@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { Layers, Minus, Plus } from "@lucide/svelte";
+  import { Layers, LoaderCircle, Maximize2, Minus, Plus } from "@lucide/svelte";
   import type { BasemapProvider } from "@/shared/geo/mapTypes";
   import { Popover, SliderField, Switch } from "@/shared/ui";
   import { routeState } from "@/features/routes/state/routes.svelte";
@@ -126,7 +126,6 @@
             </span>
             <Switch
               label="Szlaki wektorowe"
-              description="Lokalna warstwa PMTiles"
               checked={mapState.layers.trailsVector}
               onchange={(next) => mapState.setLayer("trailsVector", next)}
             />
@@ -136,7 +135,7 @@
               onchange={(next) => mapState.setLayer("hillshade", next)}
             />
             <Switch
-              label="Szlaki piesze (overlay)"
+              label="Szlaki piesze"
               checked={mapState.layers.trailsHiking}
               onchange={(next) => mapState.setLayer("trailsHiking", next)}
             />
@@ -150,12 +149,34 @@
               checked={mapState.layers.photos}
               onchange={(next) => mapState.setLayer("photos", next)}
             />
-            <Switch
-              label="Wszystkie moje trasy"
-              description="Wyświetl zapisane ślady (klik wybiera)"
-              checked={routeState.showAllRoutesOnMap}
-              onchange={(next) => void routeState.setShowAllRoutesOnMap(next)}
-            />
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <Switch
+                  label="Wszystkie trasy"
+                  checked={routeState.showAllRoutesOnMap}
+                  onchange={(next) =>
+                    void routeState.setShowAllRoutesOnMap(
+                      next,
+                      next && !routeState.activeRouteId,
+                    )}
+                />
+              </div>
+              {#if routeState.showAllRoutesOnMap}
+                <button
+                  type="button"
+                  onclick={() => routeState.triggerFitAllRoutes()}
+                  title="Dopasuj widok do wszystkich tras"
+                  aria-label="Dopasuj widok do wszystkich tras"
+                  class="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-line-subtle bg-elevated/60 text-ink-muted hover:border-line hover:text-ink cursor-pointer"
+                >
+                  {#if routeState.isLoadingGeometries}
+                    <LoaderCircle size={12} class="animate-spin" />
+                  {:else}
+                    <Maximize2 size={12} />
+                  {/if}
+                </button>
+              {/if}
+            </div>
           </div>
         </div>
       </Popover>
