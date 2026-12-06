@@ -8,6 +8,8 @@ import MapPage from "@/features/map/components/MapPage.svelte";
 
 const { navigate, route, preload } = createRouter({
   "/": MapPage,
+  "/dashboard": () =>
+    import("@/features/dashboard/components/DashboardPage.svelte"),
   "/studio/:id": () =>
     import("@/features/studio/components/StudioPage.svelte"),
   "/admin": () => import("@/features/admin/components/AdminPage.svelte"),

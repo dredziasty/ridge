@@ -1,4 +1,4 @@
-export type AppRoutePath = "/" | "/admin" | "/studio/:id";
+export type AppRoutePath = "/" | "/admin" | "/dashboard" | "/studio/:id";
 
 export interface NavigateOptions {
   params?: Record<string, string>;

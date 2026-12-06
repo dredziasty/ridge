@@ -7,6 +7,8 @@ mod handler;
 mod model;
 mod repo;
 mod service;
+pub mod stats_dto;
+mod stats_handler;
 mod stl;
 
 pub use export_limit::ExportConcurrencyLimiter;
@@ -27,6 +29,7 @@ pub fn router(export_limiter: Arc<ExportConcurrencyLimiter>) -> Router<AppState>
     Router::new()
         .route("/routes", get(handler::list_routes))
         .route("/routes/geometries", get(handler::list_route_geometries))
+        .route("/routes/stats", get(stats_handler::get_route_stats))
         .route(
             "/routes",
             post(handler::create_route).layer(DefaultBodyLimit::max(16 * 1024 * 1024)),

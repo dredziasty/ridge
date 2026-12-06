@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Mountain, PanelLeftClose, Settings } from "@lucide/svelte";
+  import { ChartColumn, Mountain, PanelLeftClose, Settings } from "@lucide/svelte";
   import { navigateTo, preloadRoute } from "@/shared/navigation";
   import { Button, SegmentedControl } from "@/shared/ui";
   import UserMenu from "@/features/auth/components/UserMenu.svelte";
@@ -34,6 +34,17 @@
   </div>
 
   <div class="flex items-center gap-1">
+    <Button
+      size="icon"
+      variant="ghost"
+      onclick={() => navigateTo("/dashboard")}
+      onpointerenter={() => void preloadRoute("/dashboard")}
+      title="Statystyki wycieczek"
+      aria-label="Statystyki wycieczek"
+      class="h-8 w-8"
+    >
+      <ChartColumn size={15} />
+    </Button>
     {#if authState.isAdmin}
       <Button
         size="icon"

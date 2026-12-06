@@ -10,6 +10,7 @@
   import AuthPage from "@/features/auth/components/AuthPage.svelte";
   import { adminState } from "@/features/admin/state/admin.svelte";
   import { authState } from "@/features/auth/state/auth.svelte";
+  import { dashboardState } from "@/features/dashboard/state/dashboard.svelte";
   import { mapState } from "@/features/map/state/map.svelte";
   import { photoState } from "@/features/photos/state/photos.svelte";
   import { routeState } from "@/features/routes/state/routes.svelte";
@@ -25,6 +26,7 @@
       presetState.reset();
       studioExportState.reset();
       adminState.reset();
+      dashboardState.reset();
     });
     void authState.bootstrap();
     return unsubscribe;
