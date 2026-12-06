@@ -204,18 +204,24 @@ pub async fn delete_sessions_by_oidc_subject(
     db: &PgPool,
     oidc_issuer: &str,
     oidc_subject: &str,
-) -> Result<u64, sqlx::Error> {
-    let res = sqlx::query(
-        "DELETE FROM sessions
-         WHERE user_id IN (
-             SELECT id FROM users WHERE oidc_issuer = $1 AND oidc_subject = $2
-         )",
+) -> Result<(Option<Uuid>, u64), sqlx::Error> {
+    let user_id: Option<Uuid> = sqlx::query_scalar(
+        "SELECT id FROM users WHERE oidc_issuer = $1 AND oidc_subject = $2",
     )
     .bind(oidc_issuer)
     .bind(oidc_subject)
-    .execute(db)
+    .fetch_optional(db)
     .await?;
-    Ok(res.rows_affected())
+
+    let Some(uid) = user_id else {
+        return Ok((None, 0));
+    };
+
+    let res = sqlx::query("DELETE FROM sessions WHERE user_id = $1")
+        .bind(uid)
+        .execute(db)
+        .await?;
+    Ok((Some(uid), res.rows_affected()))
 }
 
 pub async fn list_active_peers(

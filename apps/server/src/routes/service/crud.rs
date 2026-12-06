@@ -9,6 +9,10 @@ use super::{
 use crate::{
     auth::CurrentUser,
     dem::DemService,
+    realtime::{
+        EVENT_ADMIN_USERS_CHANGED, EVENT_DB_STATS_CHANGED, EventAudience, RealtimeHub,
+        RouteChangeKind, RouteChangedEvent,
+    },
     routes::{
         dto::{
             CopyRoutePayload, CreateRoutePayload, RouteGeometrySummary, RouteSummary, SavedRoute,
@@ -138,8 +142,10 @@ pub async fn get_track_for_matching(
 pub async fn create_route(
     db: &PgPool,
     dem: &DemService,
+    realtime: &RealtimeHub,
     user: &CurrentUser,
     payload: CreateRoutePayload,
+    origin_client_id: Option<&str>,
 ) -> Result<RouteSummary, RouteError> {
     if payload.route_coords.len() < 2 {
         return Err(RouteError::InvalidInput(
@@ -190,7 +196,6 @@ pub async fn create_route(
             descent_m,
             elevation_profile: elevation_profile.as_deref(),
             geojson,
-            studio_config: None,
             tags: &tags,
             planned_for_print: payload.planned_for_print,
             thumbnail_path: thumbnail_path.as_deref(),
@@ -204,6 +209,14 @@ pub async fn create_route(
     } else {
         user.display_name.clone()
     };
+
+    realtime.publish_excluding(
+        EventAudience::Users(vec![user.id]),
+        origin_client_id,
+        &RouteChangedEvent::new(inserted.id, RouteChangeKind::Created, user.id),
+    );
+    realtime.notify_admins(EVENT_ADMIN_USERS_CHANGED);
+    realtime.notify_admins(EVENT_DB_STATS_CHANGED);
 
     Ok(RouteSummary {
         id: inserted.id.to_string(),
@@ -225,9 +238,11 @@ pub async fn create_route(
 
 pub async fn copy_route(
     db: &PgPool,
+    realtime: &RealtimeHub,
     id: Uuid,
     user: &CurrentUser,
     payload: CopyRoutePayload,
+    origin_client_id: Option<&str>,
 ) -> Result<RouteSummary, RouteError> {
     let source = repo::find_by_id_for_user(db, id, user.id)
         .await?
@@ -260,7 +275,6 @@ pub async fn copy_route(
             descent_m: source.descent_m,
             elevation_profile,
             geojson: source.geojson.0,
-            studio_config,
             tags: &source.tags,
             planned_for_print: false,
             thumbnail_path: source.thumbnail_path.as_deref(),
@@ -269,11 +283,23 @@ pub async fn copy_route(
     )
     .await?;
 
+    if let Some(cfg) = studio_config {
+        repo::upsert_studio_config(db, inserted.id, user.id, cfg).await?;
+    }
+
     let owner_display_name = if user.display_name.trim().is_empty() {
         user.username.clone()
     } else {
         user.display_name.clone()
     };
+
+    realtime.publish_excluding(
+        EventAudience::Users(vec![user.id]),
+        origin_client_id,
+        &RouteChangedEvent::new(inserted.id, RouteChangeKind::Created, user.id),
+    );
+    realtime.notify_admins(EVENT_ADMIN_USERS_CHANGED);
+    realtime.notify_admins(EVENT_DB_STATS_CHANGED);
 
     Ok(RouteSummary {
         id: inserted.id.to_string(),

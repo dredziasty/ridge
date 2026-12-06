@@ -11,7 +11,7 @@ use crate::{
     auth::AuthUser,
     dem::{DemSourceUsed, error::DemError},
     error::ApiError,
-    realtime::RealtimeHub,
+    realtime::{ClientId, RealtimeHub},
     state::AppState,
     storage::PhotoStorage,
 };
@@ -113,30 +113,53 @@ pub async fn get_route(
 pub async fn create_route(
     State(state): State<AppState>,
     user: AuthUser,
+    client_id: ClientId,
     Json(payload): Json<CreateRoutePayload>,
 ) -> Result<(StatusCode, Json<RouteSummary>), ApiError> {
-    let summary = service::create_route(&state.db, &state.dem, &user, payload).await?;
+    let summary = service::create_route(
+        &state.db,
+        &state.dem,
+        state.realtime.as_ref(),
+        &user,
+        payload,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok((StatusCode::CREATED, Json(summary)))
 }
 
 pub async fn copy_route(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Path(id): Path<Uuid>,
     payload: Option<Json<CopyRoutePayload>>,
 ) -> Result<(StatusCode, Json<RouteSummary>), ApiError> {
     let payload = payload.map(|Json(p)| p).unwrap_or_default();
-    let summary = service::copy_route(&db, id, &user, payload).await?;
+    let summary =
+        service::copy_route(&db, realtime.as_ref(), id, &user, payload, client_id.as_deref())
+            .await?;
     Ok((StatusCode::CREATED, Json(summary)))
 }
 
 pub async fn update_route(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Path(id): Path<Uuid>,
     Json(payload): Json<UpdateRoutePayload>,
 ) -> Result<Json<RouteSummary>, ApiError> {
-    let summary = service::update_route_meta(&db, id, user.id, payload).await?;
+    let summary = service::update_route_meta(
+        &db,
+        realtime.as_ref(),
+        id,
+        user.id,
+        payload,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok(Json(summary))
 }
 
@@ -151,41 +174,78 @@ pub async fn list_route_prints(
 
 pub async fn create_route_print(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Path(id): Path<Uuid>,
     Json(payload): Json<CreateRoutePrintPayload>,
 ) -> Result<(StatusCode, Json<RoutePrintEntry>), ApiError> {
-    let entry = service::create_route_print(&db, id, user.id, payload).await?;
+    let entry = service::create_route_print(
+        &db,
+        realtime.as_ref(),
+        id,
+        user.id,
+        payload,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok((StatusCode::CREATED, Json(entry)))
 }
 
 pub async fn delete_route_print(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Path((id, print_id)): Path<(Uuid, Uuid)>,
 ) -> Result<StatusCode, ApiError> {
-    service::delete_route_print(&db, id, print_id, user.id).await?;
+    service::delete_route_print(
+        &db,
+        realtime.as_ref(),
+        id,
+        print_id,
+        user.id,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
 pub async fn update_route_geometry(
     State(state): State<AppState>,
     user: AuthUser,
+    client_id: ClientId,
     Path(id): Path<Uuid>,
     Json(payload): Json<UpdateRouteGeometryPayload>,
 ) -> Result<Json<SavedRoute>, ApiError> {
-    let saved =
-        service::update_route_geometry(&state.db, &state.dem, id, user.id, payload).await?;
+    let saved = service::update_route_geometry(
+        &state.db,
+        &state.dem,
+        state.realtime.as_ref(),
+        id,
+        user.id,
+        payload,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok(Json(saved))
 }
 
 pub async fn refresh_route_elevation(
     State(state): State<AppState>,
     user: AuthUser,
+    client_id: ClientId,
     Path(id): Path<Uuid>,
 ) -> Result<impl IntoResponse, ApiError> {
-    let (saved, dem_source) =
-        service::refresh_route_elevation(&state.db, &state.dem, id, user.id).await?;
+    let (saved, dem_source) = service::refresh_route_elevation(
+        &state.db,
+        &state.dem,
+        state.realtime.as_ref(),
+        id,
+        user.id,
+        client_id.as_deref(),
+    )
+    .await?;
     let mut headers = HeaderMap::new();
     headers.insert(X_DEM_SOURCE_HEADER, dem_source_header(dem_source));
     Ok((headers, Json(saved)))
@@ -206,9 +266,18 @@ pub async fn delete_route(
     State(photo_storage): State<Arc<dyn PhotoStorage>>,
     State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, ApiError> {
-    service::delete_route(&db, photo_storage.as_ref(), realtime.as_ref(), id, user.id).await?;
+    service::delete_route(
+        &db,
+        photo_storage.as_ref(),
+        realtime.as_ref(),
+        id,
+        user.id,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -223,28 +292,50 @@ pub async fn list_route_shares(
 
 pub async fn upsert_route_share(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Path(id): Path<Uuid>,
     Json(payload): Json<UpsertRouteSharePayload>,
 ) -> Result<Json<RouteShareDto>, ApiError> {
-    let share = service::upsert_route_share(&db, id, user.id, payload).await?;
+    let share = service::upsert_route_share(
+        &db,
+        realtime.as_ref(),
+        id,
+        user.id,
+        payload,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok(Json(share))
 }
 
 pub async fn delete_route_share(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Path((id, target_user_id)): Path<(Uuid, Uuid)>,
 ) -> Result<StatusCode, ApiError> {
-    service::delete_route_share(&db, id, user.id, target_user_id).await?;
+    service::delete_route_share(
+        &db,
+        realtime.as_ref(),
+        id,
+        user.id,
+        target_user_id,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
 pub async fn leave_shared_route(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, ApiError> {
-    service::leave_shared_route(&db, id, user.id).await?;
+    service::leave_shared_route(&db, realtime.as_ref(), id, user.id, client_id.as_deref()).await?;
     Ok(StatusCode::NO_CONTENT)
 }

@@ -36,8 +36,21 @@
   let isDeleting = $state(false);
   let isLeaving = $state(false);
   let copyingId = $state<string | null>(null);
-  let detailsRoute = $state<RouteSummary | null>(null);
-  let shareRoute = $state<RouteSummary | null>(null);
+  let detailsRouteId = $state<string | null>(null);
+  let shareRouteId = $state<string | null>(null);
+
+  let detailsRoute = $derived(
+    detailsRouteId
+      ? (routeState.savedRoutes.find((r) => r.id === detailsRouteId) ?? null)
+      : null,
+  );
+  let shareRoute = $derived(
+    shareRouteId
+      ? (routeState.savedRoutes.find(
+          (r) => r.id === shareRouteId && r.access_role === "owner",
+        ) ?? null)
+      : null,
+  );
 
   onMount(() => {
     void routeState.refreshSavedRoutes();
@@ -71,17 +84,14 @@
   }
 
   function openDetailsForActiveRoute() {
-    const found = routeState.savedRoutes.find(
-      (r) => r.id === routeState.activeRouteId,
-    );
-    if (found) detailsRoute = found;
+    if (routeState.activeRouteId) detailsRouteId = routeState.activeRouteId;
   }
 
   function openShareForActiveRoute() {
     const found = routeState.savedRoutes.find(
       (r) => r.id === routeState.activeRouteId,
     );
-    if (found && found.access_role === "owner") shareRoute = found;
+    if (found && found.access_role === "owner") shareRouteId = found.id;
   }
 
   function startEditingActiveRoute() {
@@ -146,8 +156,8 @@
             copying={copyingId === routeState.activeRouteId}
             onBack={() => routeState.clearRoute()}
             onEditActive={startEditingActiveRoute}
-            onOpenDetails={(item) => (detailsRoute = item)}
-            onOpenShare={(item) => (shareRoute = item)}
+            onOpenDetails={(item) => (detailsRouteId = item.id)}
+            onOpenShare={(item) => (shareRouteId = item.id)}
             onRequestDelete={(item) => (pendingDelete = item)}
             onRequestLeave={(item) => (pendingLeave = item)}
             onCopyRoute={(item) => void handleCopyRoute(item)}
@@ -158,8 +168,8 @@
             onStartNewRoute={startNewRoute}
             onRequestImport={() => fileInput?.click()}
             onOpenRouteInStudio={(id) => void openRouteInStudio(id)}
-            onOpenDetails={(item) => (detailsRoute = item)}
-            onOpenShare={(item) => (shareRoute = item)}
+            onOpenDetails={(item) => (detailsRouteId = item.id)}
+            onOpenShare={(item) => (shareRouteId = item.id)}
             onRequestDelete={(item) => (pendingDelete = item)}
             onRequestLeave={(item) => (pendingLeave = item)}
             onCopyRoute={(item) => void handleCopyRoute(item)}
@@ -187,11 +197,15 @@
 {/if}
 
 <RoutePrintsModal
-  bind:routeItem={detailsRoute}
+  routeItem={detailsRoute}
+  onClose={() => (detailsRouteId = null)}
   onOpenStudioWithConfig={(id, cfg) => void openRouteInStudio(id, cfg)}
 />
 
-<RouteShareModal bind:routeItem={shareRoute} />
+<RouteShareModal
+  routeItem={shareRoute}
+  onClose={() => (shareRouteId = null)}
+/>
 
 <Modal
   open={pendingLeave !== null}

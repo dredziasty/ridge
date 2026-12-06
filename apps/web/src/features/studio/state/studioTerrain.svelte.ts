@@ -16,9 +16,15 @@ export class StudioTerrainState {
   placesIndexed = $state(true);
   isLoadingDem = $state(false);
   error = $state<string | null>(null);
+  revision = $state(0);
 
   private lastRouteId: string | null = null;
   private lastCropKey: string | null = null;
+
+  invalidate() {
+    this.lastCropKey = null;
+    this.revision += 1;
+  }
 
   scheduleFetch(
     routeId: string | null,
@@ -28,7 +34,7 @@ export class StudioTerrainState {
   ): () => void {
     if (!routeId) return () => {};
 
-    const cropKey = `${crop.marginPct}|${crop.rotationDeg}|${crop.offsetXPct}|${crop.offsetYPct}|${crop.squareCrop}|${demSource}`;
+    const cropKey = `${crop.marginPct}|${crop.rotationDeg}|${crop.offsetXPct}|${crop.offsetYPct}|${crop.squareCrop}|${demSource}|${this.revision}`;
     const isRouteChanged = routeId !== this.lastRouteId;
     const hasDem = untrack(() => this.demData !== null);
 

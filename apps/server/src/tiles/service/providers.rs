@@ -3,6 +3,7 @@ use super::super::{
     error::TileError,
     repo::{self, ProviderRow, UpdateProviderParams, UpsertProviderParams},
 };
+use crate::realtime::{EVENT_DB_STATS_CHANGED, EVENT_MAP_CONFIG_CHANGED, RealtimeHub};
 use ridge_core::{
     RidgeCore,
     tiles::{DEM_URL, HIKING_OVERLAY_URL, MAX_ZOOM_LIMIT, MTB_OVERLAY_URL},
@@ -159,7 +160,9 @@ pub(super) fn validate_provider_fields(
 pub async fn create_provider(
     db: &PgPool,
     core: &RidgeCore,
+    realtime: &RealtimeHub,
     dto: CreateProviderDto,
+    origin_client_id: Option<&str>,
 ) -> Result<(), TileError> {
     let id = validate_provider_id(&dto.id)?;
     let validated = validate_provider_fields(
@@ -185,14 +188,18 @@ pub async fn create_provider(
 
     repo::upsert(db, &params).await?;
     sync_allowed_hosts(db, core).await?;
+    realtime.notify_all_excluding(origin_client_id, EVENT_MAP_CONFIG_CHANGED);
+    realtime.notify_admins(EVENT_DB_STATS_CHANGED);
     Ok(())
 }
 
 pub async fn update_provider(
     db: &PgPool,
     core: &RidgeCore,
+    realtime: &RealtimeHub,
     id: &str,
     dto: UpdateProviderDto,
+    origin_client_id: Option<&str>,
 ) -> Result<BasemapProvider, TileError> {
     let validated = validate_provider_fields(
         &dto.name,
@@ -221,20 +228,36 @@ pub async fn update_provider(
         .ok_or(TileError::NotFound)?;
 
     sync_allowed_hosts(db, core).await?;
+    realtime.notify_all_excluding(origin_client_id, EVENT_MAP_CONFIG_CHANGED);
     Ok(to_dto(row))
 }
 
-pub async fn toggle_provider(db: &PgPool, id: &str, enabled: bool) -> Result<(), TileError> {
+pub async fn toggle_provider(
+    db: &PgPool,
+    realtime: &RealtimeHub,
+    id: &str,
+    enabled: bool,
+    origin_client_id: Option<&str>,
+) -> Result<(), TileError> {
     if !repo::set_enabled(db, id, enabled).await? {
         return Err(TileError::NotFound);
     }
+    realtime.notify_all_excluding(origin_client_id, EVENT_MAP_CONFIG_CHANGED);
     Ok(())
 }
 
-pub async fn delete_provider(db: &PgPool, core: &RidgeCore, id: &str) -> Result<(), TileError> {
+pub async fn delete_provider(
+    db: &PgPool,
+    core: &RidgeCore,
+    realtime: &RealtimeHub,
+    id: &str,
+    origin_client_id: Option<&str>,
+) -> Result<(), TileError> {
     if !repo::delete(db, id).await? {
         return Err(TileError::NotFound);
     }
     sync_allowed_hosts(db, core).await?;
+    realtime.notify_all_excluding(origin_client_id, EVENT_MAP_CONFIG_CHANGED);
+    realtime.notify_admins(EVENT_DB_STATS_CHANGED);
     Ok(())
 }

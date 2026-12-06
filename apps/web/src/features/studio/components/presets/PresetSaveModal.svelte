@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { Button, Modal, SegmentedControl, Switch } from "@/shared/ui";
   import type { PresetConfig, StudioPreset } from "../../model/presetConfig";
   import { summarizePresetConfig } from "./presetSummary";
@@ -41,17 +42,27 @@
     { value: "overwrite", label: "Nadpisz istniejący" },
   ] as const;
 
+  let wasOpen = false;
+
   $effect(() => {
-    if (!open) return;
-    saveDialogMode = "new";
-    newName = "";
-    newDescription = "";
-    newIsDefault = editablePresets.length === 0;
-    overwriteTargetId =
-      (activePreset?.can_edit ? activePreset.id : null) ??
-      editablePresets[0]?.id ??
-      "";
-    saveModalError = null;
+    if (!open) {
+      wasOpen = false;
+      return;
+    }
+    if (wasOpen) return;
+    wasOpen = true;
+
+    untrack(() => {
+      saveDialogMode = "new";
+      newName = "";
+      newDescription = "";
+      newIsDefault = editablePresets.length === 0;
+      overwriteTargetId =
+        (activePreset?.can_edit ? activePreset.id : null) ??
+        editablePresets[0]?.id ??
+        "";
+      saveModalError = null;
+    });
   });
 
   async function handleSubmit(e: SubmitEvent) {

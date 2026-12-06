@@ -101,6 +101,42 @@ impl From<RoutePhotoCountRow> for RoutePhotoCountDto {
 }
 
 #[derive(Debug, Serialize)]
+pub struct PhotoCreatedEventDto {
+    #[serde(rename = "type")]
+    pub event_type: &'static str,
+    pub route_id: String,
+    pub photo: RoutePhotoDto,
+}
+
+impl PhotoCreatedEventDto {
+    pub fn new(route_id: String, photo: RoutePhotoDto) -> Self {
+        Self {
+            event_type: "photo_created",
+            route_id,
+            photo,
+        }
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub struct PhotoUpdatedEventDto {
+    #[serde(rename = "type")]
+    pub event_type: &'static str,
+    pub route_id: String,
+    pub photo: RoutePhotoDto,
+}
+
+impl PhotoUpdatedEventDto {
+    pub fn new(route_id: String, photo: RoutePhotoDto) -> Self {
+        Self {
+            event_type: "photo_updated",
+            route_id,
+            photo,
+        }
+    }
+}
+
+#[derive(Debug, Serialize)]
 pub struct PhotoReadyEventDto {
     #[serde(rename = "type")]
     pub event_type: &'static str,

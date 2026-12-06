@@ -1,7 +1,15 @@
+pub mod events;
 mod handler;
 pub mod hub;
 
-pub use hub::{EVENT_PHOTO_STORAGE_CHANGED, EventAudience, RealtimeHub};
+pub use events::{
+    EVENT_ADMIN_USERS_CHANGED, EVENT_DB_STATS_CHANGED, EVENT_MAP_CONFIG_CHANGED,
+    EVENT_PHOTO_STORAGE_CHANGED, EVENT_RECENT_PLACES_CHANGED, EVENT_TILE_CACHE_CHANGED,
+    PhotoDeletedEvent, PhotosMatchedEvent, PresetScope, PresetsChangedEvent, RouteChangeKind,
+    RouteChangedEvent, RouteRemovedEvent, RouteRemovedReason, SessionRevokedReason,
+};
+pub use handler::ClientId;
+pub use hub::{EventAudience, RealtimeHub};
 
 use crate::auth::AuthState;
 use axum::{Router, extract::FromRef, routing::get};

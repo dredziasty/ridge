@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { Check, Plus, Tag, X } from "@lucide/svelte";
   import { Button, Switch } from "@/shared/ui";
   import type { RouteSummary } from "../api/routesApi";
@@ -9,13 +10,11 @@
     canEdit,
     plannedForPrint = $bindable(false),
     isSavingMeta = $bindable(false),
-    onRouteUpdated,
   }: {
     routeItem: RouteSummary;
     canEdit: boolean;
     plannedForPrint: boolean;
     isSavingMeta: boolean;
-    onRouteUpdated: (updated: RouteSummary) => void;
   } = $props();
 
   let nameInput = $state("");
@@ -23,15 +22,50 @@
   let tags = $state<string[]>([]);
   let tagDraft = $state("");
   let syncedRouteId: string | null = null;
+  let baseline = {
+    name: "",
+    tripDate: "",
+    tagsKey: "",
+    planned: false,
+  };
+
+  function syncFromRoute(item: RouteSummary) {
+    const nextTripDate = item.trip_date ?? "";
+    const nextTags = [...(item.tags ?? [])];
+    const nextPlanned = Boolean(item.planned_for_print);
+    nameInput = item.name;
+    tripDateInput = nextTripDate;
+    tags = nextTags;
+    tagDraft = "";
+    plannedForPrint = nextPlanned;
+    baseline = {
+      name: item.name,
+      tripDate: nextTripDate,
+      tagsKey: nextTags.join("\0"),
+      planned: nextPlanned,
+    };
+  }
 
   $effect(() => {
-    if (syncedRouteId === routeItem.id) return;
-    syncedRouteId = routeItem.id;
-    nameInput = routeItem.name;
-    tripDateInput = routeItem.trip_date ?? "";
-    tags = [...(routeItem.tags ?? [])];
-    tagDraft = "";
-    plannedForPrint = Boolean(routeItem.planned_for_print);
+    // Track only incoming routeItem fields; read/write local form state untracked.
+    const item = routeItem;
+    const _key = `${item.id}\0${item.name}\0${item.trip_date ?? ""}\0${(item.tags ?? []).join("\0")}\0${Boolean(item.planned_for_print)}`;
+    void _key;
+
+    untrack(() => {
+      const isRouteSwitch = syncedRouteId !== item.id;
+      const isLocallyDirty =
+        nameInput !== baseline.name ||
+        tripDateInput !== baseline.tripDate ||
+        tags.join("\0") !== baseline.tagsKey ||
+        plannedForPrint !== baseline.planned ||
+        tagDraft.trim().length > 0;
+
+      if (isRouteSwitch || !isLocallyDirty) {
+        syncedRouteId = item.id;
+        syncFromRoute(item);
+      }
+    });
   });
 
   let suggestionTags = $derived.by(() => {
@@ -79,7 +113,7 @@
         planned_for_print: plannedForPrint,
         trip_date: tripDateInput.trim() || null,
       });
-      if (updated) onRouteUpdated(updated);
+      if (updated) syncFromRoute(updated);
     } finally {
       isSavingMeta = false;
     }

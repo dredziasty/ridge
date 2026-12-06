@@ -82,19 +82,22 @@ pub async fn delete_print(
     Ok(result.rows_affected() > 0)
 }
 
-pub async fn update_studio_config(
+pub async fn upsert_studio_config(
     db: &PgPool,
-    id: Uuid,
+    route_id: Uuid,
+    user_id: Uuid,
     config: &Value,
-) -> Result<bool, sqlx::Error> {
-    let result = sqlx::query(
-        "UPDATE routes
-         SET studio_config = $2, updated_at = NOW()
-         WHERE id = $1",
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "INSERT INTO route_studio_configs (route_id, user_id, studio_config, updated_at)
+         VALUES ($1, $2, $3, NOW())
+         ON CONFLICT (route_id, user_id)
+         DO UPDATE SET studio_config = EXCLUDED.studio_config, updated_at = NOW()",
     )
-    .bind(id)
+    .bind(route_id)
+    .bind(user_id)
     .bind(SqlxJson(config))
     .execute(db)
     .await?;
-    Ok(result.rows_affected() > 0)
+    Ok(())
 }

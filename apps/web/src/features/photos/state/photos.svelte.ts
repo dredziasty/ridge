@@ -1,12 +1,8 @@
-import {
-  subscribeRealtime,
-  type RealtimeFrame,
-} from "@/shared/api/realtimeClient";
+import { subscribeRealtime } from "@/shared/api/realtimeClient";
 import {
   deleteRoutePhoto,
   listPhotoCounts,
   listRoutePhotos,
-  mapPhotoFromEventPayload,
   matchRoutePhotosToGpx,
   updateRoutePhoto,
 } from "../api/photosApi";
@@ -15,6 +11,7 @@ import {
   upsertPhotoInList,
   type RoutePhoto,
 } from "../model/photoTypes";
+import { handlePhotoRealtimeFrame } from "./photoRealtime";
 import { PhotoUploadQueueState } from "./photoUploadQueue.svelte";
 
 class PhotoState {
@@ -37,7 +34,7 @@ class PhotoState {
   private loadGeneration = 0;
 
   constructor() {
-    subscribeRealtime((frame) => this.handleRealtimeFrame(frame));
+    subscribeRealtime((frame) => handlePhotoRealtimeFrame(this, frame));
   }
 
   get uploadQueue() {
@@ -78,39 +75,55 @@ class PhotoState {
     ).length,
   );
 
-  private handleRealtimeFrame(frame: RealtimeFrame) {
-    if (frame.type === "photo_ready") {
-      const photo = mapPhotoFromEventPayload(frame.photo);
-      if (photo) {
-        this.upsertPhoto(photo.route_id, photo);
-      }
-      return;
+  applyRemoteUpsert(photo: RoutePhoto, isCreate: boolean) {
+    const routeId = photo.route_id;
+    if (this.activeRouteId === routeId) {
+      this.photos = upsertPhotoInList(this.photos, photo);
+      this.setRouteCount(routeId, this.photos.length);
+    } else if (isCreate) {
+      this.setRouteCount(routeId, (this.countsByRouteId[routeId] ?? 0) + 1);
     }
+  }
 
-    if (frame.type === "photo_failed") {
-      const routeId =
-        typeof frame.route_id === "string" ? frame.route_id : null;
-      const photoId =
-        typeof frame.photo_id === "string" ? frame.photo_id : null;
-      const errMsg =
-        typeof frame.error === "string"
-          ? frame.error
-          : "Błąd przetwarzania zdjęcia";
-      if (routeId && photoId && this.activeRouteId === routeId) {
-        this.photos = this.photos.map((p) =>
-          p.id === photoId
-            ? { ...p, status: "failed", processing_error: errMsg }
-            : p,
-        );
-      }
-      return;
+  applyRemoteFailed(routeId: string, photoId: string, errMsg: string) {
+    if (this.activeRouteId !== routeId) return;
+    this.photos = this.photos.map((p) =>
+      p.id === photoId
+        ? { ...p, status: "failed", processing_error: errMsg }
+        : p,
+    );
+  }
+
+  applyRemoteDelete(routeId: string, photoId: string) {
+    if (this.activeRouteId === routeId) {
+      this.removePhotoFromActiveList(routeId, photoId);
+    } else if ((this.countsByRouteId[routeId] ?? 0) > 0) {
+      this.setRouteCount(routeId, (this.countsByRouteId[routeId] ?? 1) - 1);
     }
+  }
 
-    if (frame.type === "resync" || frame.type === "reconnected") {
-      if (this.activeRouteId && this.processingCount > 0) {
-        void this.loadForRoute(this.activeRouteId, true);
-      }
-      void this.refreshCounts();
+  applyRouteRemoved(routeId: string) {
+    this.setRouteCount(routeId, 0);
+    if (this.activeRouteId === routeId) {
+      this.clearActiveRoute();
+    }
+  }
+
+  private removePhotoFromActiveList(routeId: string, photoId: string) {
+    const readyBefore = this.photos.filter((p) => p.status === "ready");
+    const idx = readyBefore.findIndex((p) => p.id === photoId);
+    const remaining = this.photos.filter((p) => p.id !== photoId);
+    this.photos = remaining;
+    this.setRouteCount(routeId, remaining.length);
+    if (this.selectedPhotoId === photoId) {
+      const readyAfter = remaining.filter((p) => p.status === "ready");
+      this.selectedPhotoId =
+        readyAfter.length > 0
+          ? readyAfter[Math.min(Math.max(0, idx), readyAfter.length - 1)].id
+          : null;
+    }
+    if (this.pinningPhotoId === photoId) {
+      this.pinningPhotoId = null;
     }
   }
 
@@ -267,21 +280,7 @@ class PhotoState {
     this.error = null;
     try {
       await deleteRoutePhoto(routeId, photoId);
-      const readyBefore = this.photos.filter((p) => p.status === "ready");
-      const idx = readyBefore.findIndex((p) => p.id === photoId);
-      const remaining = this.photos.filter((p) => p.id !== photoId);
-      this.photos = remaining;
-      this.setRouteCount(routeId, remaining.length);
-      if (this.selectedPhotoId === photoId) {
-        const readyAfter = remaining.filter((p) => p.status === "ready");
-        this.selectedPhotoId =
-          readyAfter.length > 0
-            ? readyAfter[Math.min(Math.max(0, idx), readyAfter.length - 1)].id
-            : null;
-      }
-      if (this.pinningPhotoId === photoId) {
-        this.pinningPhotoId = null;
-      }
+      this.removePhotoFromActiveList(routeId, photoId);
       return true;
     } catch (err) {
       console.error("Błąd usuwania zdjęcia:", err);

@@ -6,7 +6,13 @@ use super::{
     error::PresetError,
     repo::{self, PresetRow},
 };
-use crate::{auth::CurrentUser, routes::ExportConcurrencyLimiter};
+use crate::{
+    auth::CurrentUser,
+    realtime::{
+        EVENT_DB_STATS_CHANGED, EventAudience, PresetScope, PresetsChangedEvent, RealtimeHub,
+    },
+    routes::ExportConcurrencyLimiter,
+};
 use ridge_stl::{InlayOptions, generate_tolerance_test_stl};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -45,10 +51,30 @@ pub async fn list_presets(
     Ok(rows.into_iter().map(|r| map_row(r, user)).collect())
 }
 
+fn publish_preset_changed(
+    realtime: &RealtimeHub,
+    owner_user_id: Option<Uuid>,
+    preset_id: Uuid,
+    origin_client_id: Option<&str>,
+) {
+    let (audience, scope) = match owner_user_id {
+        Some(uid) => (EventAudience::Users(vec![uid]), PresetScope::User),
+        None => (EventAudience::All, PresetScope::System),
+    };
+    realtime.publish_excluding(
+        audience,
+        origin_client_id,
+        &PresetsChangedEvent::new(scope, preset_id),
+    );
+    realtime.notify_admins(EVENT_DB_STATS_CHANGED);
+}
+
 pub async fn create_preset(
     db: &PgPool,
+    realtime: &RealtimeHub,
     user: &CurrentUser,
     payload: CreatePresetPayload,
+    origin_client_id: Option<&str>,
 ) -> Result<StudioPresetDto, PresetError> {
     if payload.is_system && !user.role.is_admin() {
         return Err(PresetError::Forbidden("system_preset_create_forbidden"));
@@ -87,14 +113,18 @@ pub async fn create_preset(
     .await?;
     tx.commit().await?;
 
+    let preset_id = row.id;
+    publish_preset_changed(realtime, owner_user_id, preset_id, origin_client_id);
     Ok(map_row(row, user))
 }
 
 pub async fn update_preset(
     db: &PgPool,
+    realtime: &RealtimeHub,
     id: Uuid,
     user: &CurrentUser,
     payload: UpdatePresetPayload,
+    origin_client_id: Option<&str>,
 ) -> Result<StudioPresetDto, PresetError> {
     let existing = repo::find_by_id(db, id)
         .await?
@@ -150,10 +180,17 @@ pub async fn update_preset(
     .ok_or(PresetError::NotFound)?;
     tx.commit().await?;
 
+    publish_preset_changed(realtime, existing.user_id, id, origin_client_id);
     Ok(map_row(row, user))
 }
 
-pub async fn delete_preset(db: &PgPool, id: Uuid, user: &CurrentUser) -> Result<(), PresetError> {
+pub async fn delete_preset(
+    db: &PgPool,
+    realtime: &RealtimeHub,
+    id: Uuid,
+    user: &CurrentUser,
+    origin_client_id: Option<&str>,
+) -> Result<(), PresetError> {
     let existing = repo::find_by_id(db, id)
         .await?
         .ok_or(PresetError::NotFound)?;
@@ -169,6 +206,7 @@ pub async fn delete_preset(db: &PgPool, id: Uuid, user: &CurrentUser) -> Result<
     if !repo::delete(db, id).await? {
         return Err(PresetError::NotFound);
     }
+    publish_preset_changed(realtime, existing.user_id, id, origin_client_id);
     Ok(())
 }
 

@@ -5,10 +5,14 @@ use super::{
         UpdateRoutePhotoPayload,
     },
     error::PhotoError,
-    service::{self, UploadPhotoDeps, UploadPhotoInput},
+    service::{self, DeletePhotoDeps, UploadPhotoDeps, UploadPhotoInput},
 };
 use crate::{
-    auth::AuthUser, error::ApiError, jobs::JobQueue, realtime::RealtimeHub, storage::PhotoStorage,
+    auth::AuthUser,
+    error::ApiError,
+    jobs::JobQueue,
+    realtime::{ClientId, RealtimeHub},
+    storage::PhotoStorage,
 };
 use axum::{
     Extension, Json,
@@ -85,6 +89,7 @@ pub async fn upload_route_photo(
     State(realtime): State<Arc<RealtimeHub>>,
     Extension(photo_config): Extension<Arc<PhotoConfig>>,
     user: AuthUser,
+    client_id: ClientId,
     Path(route_id): Path<Uuid>,
     mut multipart: Multipart,
 ) -> Result<(StatusCode, Json<RoutePhotoDto>), ApiError> {
@@ -163,6 +168,7 @@ pub async fn upload_route_photo(
             job_queue: job_queue.as_ref(),
             realtime: realtime.as_ref(),
             config: photo_config.as_ref(),
+            origin_client_id: client_id.as_deref(),
         },
         route_id,
         &user,
@@ -182,11 +188,22 @@ pub async fn upload_route_photo(
 
 pub async fn update_route_photo(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Path((route_id, photo_id)): Path<(Uuid, Uuid)>,
     Json(payload): Json<UpdateRoutePhotoPayload>,
 ) -> Result<Json<RoutePhotoDto>, ApiError> {
-    let dto = service::update_photo(&db, route_id, photo_id, user.id, payload).await?;
+    let dto = service::update_photo(
+        &db,
+        realtime.as_ref(),
+        route_id,
+        photo_id,
+        user.id,
+        payload,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok(Json(dto))
 }
 
@@ -196,13 +213,17 @@ pub async fn delete_route_photo(
     State(job_queue): State<Arc<JobQueue>>,
     State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Path((route_id, photo_id)): Path<(Uuid, Uuid)>,
 ) -> Result<StatusCode, ApiError> {
     service::delete_photo(
-        &db,
-        photo_storage.as_ref(),
-        job_queue.as_ref(),
-        realtime.as_ref(),
+        DeletePhotoDeps {
+            db: &db,
+            storage: photo_storage.as_ref(),
+            job_queue: job_queue.as_ref(),
+            realtime: realtime.as_ref(),
+            origin_client_id: client_id.as_deref(),
+        },
         route_id,
         photo_id,
         user.id,
@@ -213,11 +234,21 @@ pub async fn delete_route_photo(
 
 pub async fn match_route_photos(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Path(route_id): Path<Uuid>,
     payload: Option<Json<MatchRoutePhotosPayload>>,
 ) -> Result<Json<MatchRoutePhotosResultDto>, ApiError> {
     let payload = payload.map(|Json(p)| p).unwrap_or_default();
-    let result = service::rematch_route_photos(&db, route_id, user.id, payload).await?;
+    let result = service::rematch_route_photos(
+        &db,
+        realtime.as_ref(),
+        route_id,
+        user.id,
+        payload,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok(Json(result))
 }

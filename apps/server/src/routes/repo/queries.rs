@@ -170,7 +170,7 @@ pub async fn find_by_id_for_user(
              r.descent_m,
              r.ascent_m,
              r.elevation_profile,
-             r.studio_config,
+             rsc.studio_config,
              r.geojson,
              r.tags,
              r.planned_for_print,
@@ -185,6 +185,7 @@ pub async fn find_by_id_for_user(
          FROM routes r
          LEFT JOIN users o ON o.id = r.user_id
          LEFT JOIN route_shares rs ON rs.route_id = r.id AND rs.user_id = $2
+         LEFT JOIN route_studio_configs rsc ON rsc.route_id = r.id AND rsc.user_id = $2
          WHERE r.id = $1
            AND (r.user_id = $2 OR rs.user_id IS NOT NULL)",
     )

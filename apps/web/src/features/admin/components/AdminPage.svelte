@@ -69,11 +69,11 @@
     void adminState.loadDbStats();
     void adminState.loadPhotoStats();
     void adminState.loadUsers();
-    const unsubscribePhotoStats = adminState.subscribePhotoStatsLive();
+    const unsubscribeAdminLive = adminState.subscribeAdminLive();
 
     return () => {
       window.removeEventListener("hashchange", handleHashChange);
-      unsubscribePhotoStats();
+      unsubscribeAdminLive();
     };
   });
 </script>

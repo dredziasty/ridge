@@ -1,10 +1,10 @@
-use super::{cleanup_keys, sanitize_filename, validate_coords};
+use super::{cleanup_keys, publish_to_route_members, sanitize_filename, validate_coords};
 use crate::{
     auth::CurrentUser,
     jobs::JobQueue,
     photos::{
         config::PhotoConfig,
-        dto::RoutePhotoDto,
+        dto::{PhotoCreatedEventDto, RoutePhotoDto},
         error::PhotoError,
         exif::extract_exif,
         matcher::{DEFAULT_EDGE_SNAP_SECS, DEFAULT_MAX_GAP_SECS, match_timestamp_to_track},
@@ -12,7 +12,7 @@ use crate::{
         repo::{self, InsertPhotoParams},
         worker::{PHOTO_PROCESS_JOB_KIND, PhotoProcessPayload},
     },
-    realtime::{EVENT_PHOTO_STORAGE_CHANGED, RealtimeHub},
+    realtime::{EVENT_DB_STATS_CHANGED, EVENT_PHOTO_STORAGE_CHANGED, RealtimeHub},
     routes::{self, error::RouteError},
     storage::{PhotoStorage, photo_original_key},
 };
@@ -36,6 +36,7 @@ pub struct UploadPhotoDeps<'a> {
     pub job_queue: &'a JobQueue,
     pub realtime: &'a RealtimeHub,
     pub config: &'a PhotoConfig,
+    pub origin_client_id: Option<&'a str>,
 }
 
 pub async fn upload_photo(
@@ -50,6 +51,7 @@ pub async fn upload_photo(
         job_queue,
         realtime,
         config,
+        origin_client_id,
     } = deps;
     let track = routes::get_track_for_matching(db, route_id, user.id).await?;
     if !track.access.can_edit() {
@@ -134,14 +136,22 @@ pub async fn upload_photo(
         )
         .await
     {
-        Ok(Some(job_id)) => {
-            let _ = repo::set_job_id(db, photo_id, job_id).await;
+        Ok(job_id_opt) => {
+            if let Some(job_id) = job_id_opt {
+                let _ = repo::set_job_id(db, photo_id, job_id).await;
+            }
+            let dto = RoutePhotoDto::from(inserted);
+            publish_to_route_members(
+                db,
+                realtime,
+                route_id,
+                origin_client_id,
+                &PhotoCreatedEventDto::new(route_id.to_string(), dto.clone()),
+            )
+            .await;
             realtime.notify_admins(EVENT_PHOTO_STORAGE_CHANGED);
-            Ok(RoutePhotoDto::from(inserted))
-        }
-        Ok(None) => {
-            realtime.notify_admins(EVENT_PHOTO_STORAGE_CHANGED);
-            Ok(RoutePhotoDto::from(inserted))
+            realtime.notify_admins(EVENT_DB_STATS_CHANGED);
+            Ok(dto)
         }
         Err(err) => {
             let _ = repo::delete(db, route_id, photo_id).await;

@@ -1,8 +1,14 @@
-use super::mapper::{require_access, require_edit_access};
-use crate::routes::{
-    dto::{CreateRoutePrintPayload, RoutePrintEntry, StudioConfigDto},
-    error::RouteError,
-    repo::{self, InsertPrintParams},
+use super::{
+    mapper::{require_access, require_edit_access},
+    notify_route_members_changed,
+};
+use crate::{
+    realtime::{EVENT_DB_STATS_CHANGED, RealtimeHub, RouteChangeKind},
+    routes::{
+        dto::{CreateRoutePrintPayload, RoutePrintEntry, StudioConfigDto},
+        error::RouteError,
+        repo::{self, InsertPrintParams},
+    },
 };
 use chrono::{DateTime, Utc};
 use sqlx::PgPool;
@@ -36,9 +42,11 @@ pub async fn list_route_prints(
 
 pub async fn create_route_print(
     db: &PgPool,
+    realtime: &RealtimeHub,
     route_id: Uuid,
     user_id: Uuid,
     payload: CreateRoutePrintPayload,
+    origin_client_id: Option<&str>,
 ) -> Result<RoutePrintEntry, RouteError> {
     require_edit_access(db, route_id, user_id).await?;
 
@@ -92,19 +100,42 @@ pub async fn create_route_print(
     .await?
     .ok_or(RouteError::NotFound("route_not_found"))?;
 
-    Ok(row_to_print(row))
+    let entry = row_to_print(row);
+    notify_route_members_changed(
+        db,
+        realtime,
+        route_id,
+        RouteChangeKind::Prints,
+        user_id,
+        origin_client_id,
+    )
+    .await;
+    realtime.notify_admins(EVENT_DB_STATS_CHANGED);
+    Ok(entry)
 }
 
 pub async fn delete_route_print(
     db: &PgPool,
+    realtime: &RealtimeHub,
     route_id: Uuid,
     print_id: Uuid,
     user_id: Uuid,
+    origin_client_id: Option<&str>,
 ) -> Result<(), RouteError> {
     require_edit_access(db, route_id, user_id).await?;
     if !repo::delete_print(db, route_id, print_id).await? {
         return Err(RouteError::NotFound("print_not_found"));
     }
+    notify_route_members_changed(
+        db,
+        realtime,
+        route_id,
+        RouteChangeKind::Prints,
+        user_id,
+        origin_client_id,
+    )
+    .await;
+    realtime.notify_admins(EVENT_DB_STATS_CHANGED);
     Ok(())
 }
 
@@ -114,10 +145,8 @@ pub async fn save_studio_config(
     user_id: Uuid,
     config: StudioConfigDto,
 ) -> Result<(), RouteError> {
-    require_edit_access(db, id, user_id).await?;
+    require_access(db, id, user_id).await?;
     let val = config.into_value();
-    if !repo::update_studio_config(db, id, &val).await? {
-        return Err(RouteError::NotFound("route_not_found"));
-    }
+    repo::upsert_studio_config(db, id, user_id, &val).await?;
     Ok(())
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { Button, Modal, Switch } from "@/shared/ui";
   import type { StudioPreset } from "../../model/presetConfig";
 
@@ -22,12 +23,24 @@
   let editIsDefault = $state(false);
   let editModalError = $state<string | null>(null);
 
+  let initializedForId: string | null = null;
+
   $effect(() => {
-    if (!open || !preset) return;
-    editName = preset.name;
-    editDescription = preset.description;
-    editIsDefault = preset.is_default;
-    editModalError = null;
+    const id = open && preset ? preset.id : null;
+    if (!id) {
+      initializedForId = null;
+      return;
+    }
+    if (initializedForId === id) return;
+    initializedForId = id;
+
+    untrack(() => {
+      if (!preset) return;
+      editName = preset.name;
+      editDescription = preset.description;
+      editIsDefault = preset.is_default;
+      editModalError = null;
+    });
   });
 
   async function handleSubmit(e: SubmitEvent) {

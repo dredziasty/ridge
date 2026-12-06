@@ -4,11 +4,15 @@ use super::{
         build_route_geojson, normalize_tags, parse_trip_date, require_access, require_edit_access,
         resolve_elevation_profile, row_to_saved_route, row_to_summary, validate_track_timestamps,
     },
+    notify_route_members_changed,
     thumbnail::build_route_thumbnail_path,
 };
 use crate::{
     dem::{DemService, DemSourceUsed, elevation},
-    realtime::{EVENT_PHOTO_STORAGE_CHANGED, RealtimeHub},
+    realtime::{
+        EVENT_ADMIN_USERS_CHANGED, EVENT_DB_STATS_CHANGED, EVENT_PHOTO_STORAGE_CHANGED,
+        EventAudience, RealtimeHub, RouteChangeKind, RouteRemovedEvent, RouteRemovedReason,
+    },
     routes::{
         dto::{RouteSummary, SavedRoute, UpdateRouteGeometryPayload, UpdateRoutePayload},
         error::RouteError,
@@ -22,9 +26,11 @@ use uuid::Uuid;
 pub async fn update_route_geometry(
     db: &PgPool,
     dem: &DemService,
+    realtime: &RealtimeHub,
     id: Uuid,
     user_id: Uuid,
     payload: UpdateRouteGeometryPayload,
+    origin_client_id: Option<&str>,
 ) -> Result<SavedRoute, RouteError> {
     if payload.route_coords.len() < 2 {
         return Err(RouteError::InvalidInput(
@@ -79,14 +85,26 @@ pub async fn update_route_geometry(
     .await?
     .ok_or(RouteError::NotFound("route_not_found"))?;
 
-    Ok(row_to_saved_route(updated))
+    let saved = row_to_saved_route(updated);
+    notify_route_members_changed(
+        db,
+        realtime,
+        id,
+        RouteChangeKind::Geometry,
+        user_id,
+        origin_client_id,
+    )
+    .await;
+    Ok(saved)
 }
 
 pub async fn refresh_route_elevation(
     db: &PgPool,
     dem: &DemService,
+    realtime: &RealtimeHub,
     id: Uuid,
     user_id: Uuid,
+    origin_client_id: Option<&str>,
 ) -> Result<(SavedRoute, DemSourceUsed), RouteError> {
     require_edit_access(db, id, user_id).await?;
 
@@ -128,7 +146,17 @@ pub async fn refresh_route_elevation(
         "Refreshed route elevation profile"
     );
 
-    Ok((row_to_saved_route(updated), result.source))
+    let saved = row_to_saved_route(updated);
+    notify_route_members_changed(
+        db,
+        realtime,
+        id,
+        RouteChangeKind::Elevation,
+        user_id,
+        origin_client_id,
+    )
+    .await;
+    Ok((saved, result.source))
 }
 
 pub async fn delete_route(
@@ -137,26 +165,41 @@ pub async fn delete_route(
     realtime: &RealtimeHub,
     id: Uuid,
     user_id: Uuid,
+    origin_client_id: Option<&str>,
 ) -> Result<(), RouteError> {
     let access = require_access(db, id, user_id).await?;
     if !access.can_delete() {
         return Err(RouteError::Forbidden("route_delete_owner_required"));
     }
+    let members = repo::find_route_member_ids(db, id)
+        .await
+        .unwrap_or_else(|_| vec![user_id]);
     if !repo::delete_owned(db, id, user_id).await? {
         return Err(RouteError::NotFound("route_not_found"));
     }
     if let Err(err) = photo_storage.delete_prefix(&route_prefix(id)).await {
         tracing::warn!(error = %err, route_id = %id, "Failed to clean up route photos directory");
     }
+    if !members.is_empty() {
+        realtime.publish_excluding(
+            EventAudience::Users(members),
+            origin_client_id,
+            &RouteRemovedEvent::new(id, RouteRemovedReason::Deleted, user_id),
+        );
+    }
     realtime.notify_admins(EVENT_PHOTO_STORAGE_CHANGED);
+    realtime.notify_admins(EVENT_ADMIN_USERS_CHANGED);
+    realtime.notify_admins(EVENT_DB_STATS_CHANGED);
     Ok(())
 }
 
 pub async fn update_route_meta(
     db: &PgPool,
+    realtime: &RealtimeHub,
     id: Uuid,
     user_id: Uuid,
     payload: UpdateRoutePayload,
+    origin_client_id: Option<&str>,
 ) -> Result<RouteSummary, RouteError> {
     require_edit_access(db, id, user_id).await?;
 
@@ -193,7 +236,17 @@ pub async fn update_route_meta(
     .await?
     .ok_or(RouteError::NotFound("route_not_found"))?;
 
-    Ok(row_to_summary(row))
+    let summary = row_to_summary(row);
+    notify_route_members_changed(
+        db,
+        realtime,
+        id,
+        RouteChangeKind::Meta,
+        user_id,
+        origin_client_id,
+    )
+    .await;
+    Ok(summary)
 }
 
 pub async fn claim_orphan_routes(
