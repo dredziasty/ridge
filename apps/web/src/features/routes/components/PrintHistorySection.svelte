@@ -8,7 +8,7 @@
     Trash2,
   } from "@lucide/svelte";
   import { subscribeRealtime } from "@/shared/api/realtimeClient";
-  import { Badge, Button } from "@/shared/ui";
+  import { Badge, Button, InputField } from "@/shared/ui";
   import type { StudioConfig } from "@/features/studio/model/studioTypes";
   import type { RoutePrintEntry } from "../api/routesApi";
   import { routeState } from "../state/routes.svelte";
@@ -154,12 +154,12 @@
       onsubmit={submitNewPrint}
       class="flex flex-col gap-2 rounded-md border border-line bg-elevated/60 p-2.5"
     >
-      <input
-        type="text"
+      <InputField
+        size="sm"
         bind:value={printLabel}
         placeholder="Opis (np. Magnes 110 mm PLA)..."
+        aria-label="Opis wydruku"
         required
-        class="h-8 rounded-sm border border-line bg-surface px-2 text-xs text-ink placeholder:text-ink-muted outline-none focus:border-accent"
       />
       <div class="grid grid-cols-2 gap-2">
         <select
@@ -169,18 +169,18 @@
           <option value="inlay">1 kolor (STL)</option>
           <option value="multicolor">Wielokolor (3MF)</option>
         </select>
-        <input
-          type="text"
+        <InputField
+          size="sm"
           bind:value={printDimensions}
           placeholder="Wymiary (np. 110×84 mm)"
-          class="h-8 rounded-sm border border-line bg-surface px-2 text-xs text-ink placeholder:text-ink-muted outline-none focus:border-accent"
+          aria-label="Wymiary wydruku"
         />
       </div>
-      <input
-        type="text"
+      <InputField
+        size="sm"
         bind:value={printNotes}
         placeholder="Notatka..."
-        class="h-8 rounded-sm border border-line bg-surface px-2 text-xs text-ink placeholder:text-ink-muted outline-none focus:border-accent"
+        aria-label="Notatka do wydruku"
       />
       {#if plannedForPrint}
         <label

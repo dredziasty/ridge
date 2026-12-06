@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { Check, Plus, Tag, X } from "@lucide/svelte";
-  import { Button, Switch } from "@/shared/ui";
+  import { Button, InputField, Switch } from "@/shared/ui";
   import type { RouteSummary } from "../api/routesApi";
   import { routeState, SUGGESTED_ROUTE_TAGS } from "../state/routes.svelte";
 
@@ -130,6 +130,19 @@
   }
 </script>
 
+{#snippet clearTripDate()}
+  <button
+    type="button"
+    disabled={isSavingMeta}
+    onclick={() => (tripDateInput = "")}
+    title="Wyczyść datę wycieczki"
+    aria-label="Wyczyść datę wycieczki"
+    class="flex h-6 w-6 items-center justify-center rounded-sm text-ink-muted transition-colors hover:bg-hover hover:text-ink cursor-pointer disabled:pointer-events-none disabled:opacity-40"
+  >
+    <X size={13} />
+  </button>
+{/snippet}
+
 <form onsubmit={saveMeta} class="flex flex-col gap-3">
   {#if !canEdit}
     <p
@@ -138,55 +151,23 @@
       Trasa tylko do odczytu.
     </p>
   {/if}
-  <label class="flex flex-col gap-1">
-    <span
-      class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
-    >
-      Nazwa trasy
-    </span>
-    <input
-      type="text"
-      bind:value={nameInput}
-      required
-      disabled={isSavingMeta || !canEdit}
-      class="h-9 w-full rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink outline-none focus:border-accent disabled:opacity-60"
-    />
-  </label>
+  <InputField
+    label="Nazwa trasy"
+    bind:value={nameInput}
+    required
+    disabled={isSavingMeta || !canEdit}
+  />
 
-  <label class="flex flex-col gap-1">
-    <span
-      class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
-    >
-      Data wycieczki
-    </span>
-    <div class="flex items-center gap-1.5">
-      <input
-        type="date"
-        bind:value={tripDateInput}
-        disabled={isSavingMeta || !canEdit}
-        class="h-8 flex-1 rounded-sm border border-line bg-elevated px-2.5 text-xs text-ink outline-none focus:border-accent disabled:opacity-60"
-      />
-      {#if canEdit && tripDateInput}
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          disabled={isSavingMeta}
-          onclick={() => (tripDateInput = "")}
-          title="Wyczyść datę wycieczki"
-        >
-          <X size={13} />
-        </Button>
-      {/if}
-    </div>
-  </label>
+  <InputField
+    label="Data wycieczki"
+    type="date"
+    bind:value={tripDateInput}
+    disabled={isSavingMeta || !canEdit}
+    trailing={canEdit && tripDateInput ? clearTripDate : undefined}
+  />
 
   <div class="flex flex-col gap-1.5">
-    <span
-      class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
-    >
-      Tagi
-    </span>
+    <span class="text-xs font-medium text-ink-secondary">Tagi</span>
     <div class="flex flex-wrap gap-1.5">
       {#each tags as tag (tag)}
         <span
@@ -209,14 +190,15 @@
     </div>
 
     {#if canEdit}
-      <div class="flex gap-1.5">
-        <input
-          type="text"
+      <div class="flex items-center gap-1.5">
+        <InputField
+          size="sm"
           bind:value={tagDraft}
           onkeydown={handleTagKeyDown}
           placeholder="Dodaj tag (np. Tatry, KGP)..."
+          aria-label="Dodaj tag"
           maxlength={32}
-          class="h-8 flex-1 rounded-sm border border-line bg-elevated px-2.5 text-xs text-ink placeholder:text-ink-muted outline-none focus:border-accent"
+          class="min-w-0 flex-1"
         />
         <Button
           type="button"

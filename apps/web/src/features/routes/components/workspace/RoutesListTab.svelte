@@ -8,7 +8,7 @@
     Tag,
     Upload,
   } from "@lucide/svelte";
-  import { Button } from "@/shared/ui";
+  import { Button, InputField } from "@/shared/ui";
   import type { RouteSummary } from "../../api/routesApi";
   import {
     routeState,
@@ -160,18 +160,16 @@
 {/if}
 
 {#if routeState.savedRoutes.length > 3}
-  <div class="relative">
-    <Search
-      size={14}
-      class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-ink-muted"
-    />
-    <input
-      type="text"
-      bind:value={routeState.searchQuery}
-      placeholder="Szukaj trasy lub tagu..."
-      class="h-8 w-full rounded-sm border border-line bg-elevated/70 pr-2.5 pl-8 text-xs text-ink placeholder:text-ink-muted outline-none focus:border-accent"
-    />
-  </div>
+  <InputField
+    size="sm"
+    bind:value={routeState.searchQuery}
+    placeholder="Szukaj trasy lub tagu..."
+    aria-label="Szukaj trasy lub tagu"
+  >
+    {#snippet leading()}
+      <Search size={14} />
+    {/snippet}
+  </InputField>
 {/if}
 
 {#if routeState.savedRoutes.length > 1 || routeState.hasSharedRoutes}

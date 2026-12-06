@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { Button, Modal, Switch } from "@/shared/ui";
+  import { Button, InputField, Modal, Switch } from "@/shared/ui";
   import type { PresetConfig } from "../../model/presetConfig";
   import { summarizePresetConfig } from "./presetSummary";
 
@@ -77,28 +77,20 @@
     onsubmit={handleSubmit}
     class="flex flex-col gap-3.5"
   >
-    <label class="flex flex-col gap-1">
-      <span class="text-xs font-medium text-ink-secondary">Nazwa</span>
-      <input
-        type="text"
-        bind:value={newName}
-        maxlength="64"
-        required
-        placeholder="np. Tatry 110 mm"
-        class="h-9 w-full rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink placeholder:text-ink-muted outline-none focus:border-accent"
-      />
-    </label>
+    <InputField
+      label="Nazwa"
+      bind:value={newName}
+      maxlength={64}
+      required
+      placeholder="np. Tatry 110 mm"
+    />
 
-    <label class="flex flex-col gap-1">
-      <span class="text-xs font-medium text-ink-secondary">Opis</span>
-      <input
-        type="text"
-        bind:value={newDescription}
-        maxlength="160"
-        placeholder="np. Heksagon z magnesem"
-        class="h-9 w-full rounded-sm border border-line bg-elevated px-2.5 text-[13px] text-ink placeholder:text-ink-muted outline-none focus:border-accent"
-      />
-    </label>
+    <InputField
+      label="Opis"
+      bind:value={newDescription}
+      maxlength={160}
+      placeholder="np. Heksagon z magnesem"
+    />
 
     <Switch label="Domyślny dla nowych tras" bind:checked={newIsDefault} />
 
