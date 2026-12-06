@@ -1,4 +1,8 @@
 import {
+  subscribeRealtime,
+  type RealtimeFrame,
+} from "@/shared/api/realtimeClient";
+import {
   createStudioPreset,
   deleteStudioPreset,
   listStudioPresets,
@@ -28,6 +32,30 @@ class PresetState {
   error = $state<string | null>(null);
 
   private inflightLoad: Promise<void> | null = null;
+  private refreshTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    subscribeRealtime((frame) => this.handleRealtimeFrame(frame));
+  }
+
+  private handleRealtimeFrame(frame: RealtimeFrame) {
+    if (!this.loaded) return;
+    if (frame.type === "presets_changed") {
+      if (this.refreshTimer !== null) clearTimeout(this.refreshTimer);
+      this.refreshTimer = setTimeout(() => {
+        this.refreshTimer = null;
+        void this.loadPresets(true, true);
+      }, 250);
+      return;
+    }
+    if (frame.type === "reconnected" || frame.type === "resync") {
+      if (this.refreshTimer !== null) {
+        clearTimeout(this.refreshTimer);
+        this.refreshTimer = null;
+      }
+      void this.loadPresets(true, true);
+    }
+  }
 
   defaultPreset = $derived(
     this.presets.find((p) => !p.is_system && p.is_default) ??
@@ -36,6 +64,10 @@ class PresetState {
   );
 
   reset() {
+    if (this.refreshTimer !== null) {
+      clearTimeout(this.refreshTimer);
+      this.refreshTimer = null;
+    }
     this.presets = [];
     this.loaded = false;
     this.isLoading = false;
@@ -49,25 +81,29 @@ class PresetState {
     return this.presets.find((p) => p.id === id) ?? null;
   }
 
-  async loadPresets(force = false): Promise<void> {
+  async loadPresets(force = false, silent = false): Promise<void> {
     if (this.loaded && !force) return;
     if (this.inflightLoad && !force) return this.inflightLoad;
 
-    this.isLoading = true;
-    this.error = null;
+    if (!silent) {
+      this.isLoading = true;
+      this.error = null;
+    }
 
     const task = (async () => {
       try {
         const list = await listStudioPresets();
         this.presets = sortPresets(list);
       } catch (err) {
-        this.error =
-          err instanceof Error
-            ? err.message
-            : "Nie udało się pobrać presetów";
+        if (!silent) {
+          this.error =
+            err instanceof Error
+              ? err.message
+              : "Nie udało się pobrać presetów";
+        }
       } finally {
         this.loaded = true;
-        this.isLoading = false;
+        if (!silent) this.isLoading = false;
         this.inflightLoad = null;
       }
     })();

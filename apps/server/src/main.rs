@@ -14,7 +14,9 @@ mod state;
 mod storage;
 mod tiles;
 
-use auth::{AuthConfig, AuthState, OidcClient, OnAdminLoginHook};
+use auth::{
+    AuthConfig, AuthLifecycleEvent, AuthLifecycleHook, AuthState, OidcClient, OnAdminLoginHook,
+};
 use axum::{
     Router,
     extract::Request,
@@ -25,7 +27,9 @@ use axum::{
 use dem::{DemConfig, DemService};
 use jobs::{JobConfig, JobQueue, JobRunner};
 use photos::{PhotoConfig, PhotoProcessJobHandler, PhotoProcessor};
-use realtime::RealtimeHub;
+use realtime::{
+    EVENT_ADMIN_USERS_CHANGED, EVENT_DB_STATS_CHANGED, RealtimeHub, SessionRevokedReason,
+};
 use ridge_cache::{CacheConfig, TieredTileCache};
 use ridge_core::RidgeCore;
 use routes::ExportConcurrencyLimiter;
@@ -125,11 +129,28 @@ async fn main() {
         })
     });
 
+    let realtime_for_auth = Arc::clone(&realtime);
+    let on_auth_lifecycle: AuthLifecycleHook = Arc::new(move |event| match event {
+        AuthLifecycleEvent::UserLoggedIn => {
+            realtime_for_auth.notify_admins(EVENT_ADMIN_USERS_CHANGED);
+            realtime_for_auth.notify_admins(EVENT_DB_STATS_CHANGED);
+        }
+        AuthLifecycleEvent::UserLoggedOut => {
+            realtime_for_auth.notify_admins(EVENT_ADMIN_USERS_CHANGED);
+        }
+        AuthLifecycleEvent::BackchannelLogout { user_id } => {
+            realtime_for_auth
+                .revoke_user_sessions(user_id, SessionRevokedReason::BackchannelLogout);
+            realtime_for_auth.notify_admins(EVENT_ADMIN_USERS_CHANGED);
+        }
+    });
+
     let auth_state = AuthState {
         db: db.clone(),
         config: auth_config,
         oidc,
         on_admin_login: Some(on_admin_login),
+        on_lifecycle: Some(on_auth_lifecycle),
     };
 
     let cache_for_shutdown = Arc::clone(&tile_cache);

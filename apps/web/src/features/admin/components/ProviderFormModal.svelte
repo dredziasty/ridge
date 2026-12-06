@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { Plus, Save } from "@lucide/svelte";
   import {
     DEFAULT_PROVIDER_MAX_ZOOM,
@@ -30,28 +31,38 @@
   const isEdit = $derived(editingProvider !== null);
   const formId = "provider-form-modal";
 
+  let wasOpen = false;
+
   $effect(() => {
-    if (!open) return;
-    error = "";
-    if (editingProvider) {
-      id = editingProvider.id;
-      name = editingProvider.name;
-      group = editingProvider.group;
-      kind = editingProvider.kind === "vector" ? "vector" : "raster";
-      url = editingProvider.url;
-      tileSize = editingProvider.tile_size === 512 ? 512 : 256;
-      maxZoom = editingProvider.max_zoom;
-      attribution = editingProvider.attribution;
-    } else {
-      id = "";
-      name = "";
-      group = "Własne";
-      kind = "raster";
-      url = "";
-      tileSize = 256;
-      maxZoom = DEFAULT_PROVIDER_MAX_ZOOM;
-      attribution = "";
+    if (!open) {
+      wasOpen = false;
+      return;
     }
+    if (wasOpen) return;
+    wasOpen = true;
+
+    untrack(() => {
+      error = "";
+      if (editingProvider) {
+        id = editingProvider.id;
+        name = editingProvider.name;
+        group = editingProvider.group;
+        kind = editingProvider.kind === "vector" ? "vector" : "raster";
+        url = editingProvider.url;
+        tileSize = editingProvider.tile_size === 512 ? 512 : 256;
+        maxZoom = editingProvider.max_zoom;
+        attribution = editingProvider.attribution;
+      } else {
+        id = "";
+        name = "";
+        group = "Własne";
+        kind = "raster";
+        url = "";
+        tileSize = 256;
+        maxZoom = DEFAULT_PROVIDER_MAX_ZOOM;
+        attribution = "";
+      }
+    });
   });
 
   async function handleSubmit(e: SubmitEvent) {

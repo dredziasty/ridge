@@ -41,6 +41,8 @@ export type {
 };
 
 const PHOTO_STATS_WS_DEBOUNCE_MS = 400;
+const ADMIN_FAST_WS_DEBOUNCE_MS = 300;
+const DB_STATS_WS_DEBOUNCE_MS = 1500;
 
 class AdminState {
   cacheStats = $state<CacheStats | null>(null);
@@ -57,16 +59,22 @@ class AdminState {
   usersError = $state<string | null>(null);
 
   private photoStatsGeneration = 0;
+  private dbStatsGeneration = 0;
+  private usersGeneration = 0;
 
   reset() {
     this.photoStatsGeneration += 1;
+    this.dbStatsGeneration += 1;
+    this.usersGeneration += 1;
     this.cacheStats = null;
     this.dbStats = null;
+    this.dbStatsLoading = false;
     this.dbStatsError = null;
     this.photoStats = null;
     this.photoStatsLoading = false;
     this.photoStatsError = null;
     this.users = [];
+    this.usersLoading = false;
     this.usersError = null;
   }
 
@@ -78,17 +86,28 @@ class AdminState {
     }
   }
 
-  async loadDbStats() {
-    this.dbStatsLoading = true;
-    this.dbStatsError = null;
+  async loadDbStats(silent = false) {
+    const gen = ++this.dbStatsGeneration;
+    if (!silent || !this.dbStats) {
+      this.dbStatsLoading = true;
+      this.dbStatsError = null;
+    }
     try {
-      this.dbStats = await fetchAdminDbStats();
+      const next = await fetchAdminDbStats();
+      if (this.dbStatsGeneration !== gen) return;
+      this.dbStats = next;
+      this.dbStatsError = null;
     } catch (err) {
+      if (this.dbStatsGeneration !== gen) return;
       console.error("Błąd pobierania statystyk PostgreSQL:", err);
-      this.dbStatsError =
-        err instanceof Error ? err.message : "Błąd pobierania statystyk";
+      if (!silent || !this.dbStats) {
+        this.dbStatsError =
+          err instanceof Error ? err.message : "Błąd pobierania statystyk";
+      }
     } finally {
-      this.dbStatsLoading = false;
+      if (this.dbStatsGeneration === gen) {
+        this.dbStatsLoading = false;
+      }
     }
   }
 
@@ -118,53 +137,88 @@ class AdminState {
     }
   }
 
-  subscribePhotoStatsLive(): () => void {
-    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  subscribeAdminLive(): () => void {
+    const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
-    const scheduleRefresh = () => {
-      if (debounceTimer !== null) {
-        clearTimeout(debounceTimer);
-      }
-      debounceTimer = setTimeout(() => {
-        debounceTimer = null;
-        void this.loadPhotoStats(true);
-      }, PHOTO_STATS_WS_DEBOUNCE_MS);
+    const schedule = (key: string, delayMs: number, fn: () => void) => {
+      const existing = timers.get(key);
+      if (existing !== undefined) clearTimeout(existing);
+      timers.set(
+        key,
+        setTimeout(() => {
+          timers.delete(key);
+          fn();
+        }, delayMs),
+      );
+    };
+
+    const clearAll = () => {
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
     };
 
     const unsubscribe = subscribeRealtime((frame: RealtimeFrame) => {
       if (frame.type === "photo_storage_changed") {
-        scheduleRefresh();
+        schedule("photos", PHOTO_STATS_WS_DEBOUNCE_MS, () => {
+          void this.loadPhotoStats(true);
+        });
+        return;
+      }
+      if (frame.type === "admin_users_changed") {
+        schedule("users", ADMIN_FAST_WS_DEBOUNCE_MS, () => {
+          void this.loadUsers(true);
+        });
+        return;
+      }
+      if (frame.type === "tile_cache_changed") {
+        schedule("cache", ADMIN_FAST_WS_DEBOUNCE_MS, () => {
+          void this.loadCacheStats();
+        });
+        return;
+      }
+      if (frame.type === "db_stats_changed") {
+        schedule("db", DB_STATS_WS_DEBOUNCE_MS, () => {
+          void this.loadDbStats(true);
+        });
         return;
       }
       if (frame.type === "reconnected" || frame.type === "resync") {
-        if (debounceTimer !== null) {
-          clearTimeout(debounceTimer);
-          debounceTimer = null;
-        }
+        clearAll();
         void this.loadPhotoStats(true);
+        void this.loadUsers(true);
+        void this.loadCacheStats();
+        void this.loadDbStats(true);
       }
     });
 
     return () => {
       unsubscribe();
-      if (debounceTimer !== null) {
-        clearTimeout(debounceTimer);
-        debounceTimer = null;
-      }
+      clearAll();
     };
   }
 
-  async loadUsers() {
-    this.usersLoading = true;
-    this.usersError = null;
+  async loadUsers(silent = false) {
+    const gen = ++this.usersGeneration;
+    if (!silent || this.users.length === 0) {
+      this.usersLoading = true;
+      this.usersError = null;
+    }
     try {
-      this.users = await listAdminUsers();
+      const next = await listAdminUsers();
+      if (this.usersGeneration !== gen) return;
+      this.users = next;
+      this.usersError = null;
     } catch (err) {
+      if (this.usersGeneration !== gen) return;
       console.error("Błąd pobierania listy użytkowników:", err);
-      this.usersError =
-        err instanceof Error ? err.message : "Błąd pobierania użytkowników";
+      if (!silent || this.users.length === 0) {
+        this.usersError =
+          err instanceof Error ? err.message : "Błąd pobierania użytkowników";
+      }
     } finally {
-      this.usersLoading = false;
+      if (this.usersGeneration === gen) {
+        this.usersLoading = false;
+      }
     }
   }
 

@@ -1,3 +1,7 @@
+import {
+  subscribeRealtime,
+  type RealtimeFrame,
+} from "@/shared/api/realtimeClient";
 import type {
   BasemapProvider,
   MapConfig,
@@ -63,6 +67,43 @@ class MapState {
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private saveAbort: AbortController | null = null;
   private recentLoadedForUserId: string | null = null;
+  private mapConfigRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private recentRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    subscribeRealtime((frame) => this.handleRealtimeFrame(frame));
+  }
+
+  private handleRealtimeFrame(frame: RealtimeFrame) {
+    if (!this.hydratedForUserId) return;
+
+    if (frame.type === "map_config_changed") {
+      if (this.mapConfigRefreshTimer !== null) {
+        clearTimeout(this.mapConfigRefreshTimer);
+      }
+      this.mapConfigRefreshTimer = setTimeout(() => {
+        this.mapConfigRefreshTimer = null;
+        void this.loadMapConfig();
+      }, 250);
+      return;
+    }
+
+    if (frame.type === "recent_places_changed") {
+      if (this.recentRefreshTimer !== null) {
+        clearTimeout(this.recentRefreshTimer);
+      }
+      this.recentRefreshTimer = setTimeout(() => {
+        this.recentRefreshTimer = null;
+        void this.refreshRecentSearches();
+      }, 250);
+      return;
+    }
+
+    if (frame.type === "reconnected" || frame.type === "resync") {
+      void this.loadMapConfig();
+      void this.refreshRecentSearches();
+    }
+  }
 
   registerCameraActions(actions: MapCameraActions | null) {
     this.cameraActions = actions;
@@ -175,9 +216,19 @@ class MapState {
   async loadRecentSearches(userId: string) {
     if (this.recentLoadedForUserId === userId) return;
     this.recentLoadedForUserId = userId;
-    const items = await listRecentPlaces();
-    if (this.recentLoadedForUserId === userId) {
-      this.recentSearches = items.slice(0, MAX_RECENT_SEARCHES);
+    await this.refreshRecentSearches();
+  }
+
+  async refreshRecentSearches() {
+    const userId = this.recentLoadedForUserId ?? this.hydratedForUserId;
+    if (!userId) return;
+    try {
+      const items = await listRecentPlaces();
+      if (this.hydratedForUserId === userId) {
+        this.recentSearches = items.slice(0, MAX_RECENT_SEARCHES);
+      }
+    } catch (err) {
+      console.error("Błąd odświeżania ostatnich wyszukiwań:", err);
     }
   }
 
@@ -207,6 +258,14 @@ class MapState {
     if (this.saveTimer !== null) {
       clearTimeout(this.saveTimer);
       this.saveTimer = null;
+    }
+    if (this.mapConfigRefreshTimer !== null) {
+      clearTimeout(this.mapConfigRefreshTimer);
+      this.mapConfigRefreshTimer = null;
+    }
+    if (this.recentRefreshTimer !== null) {
+      clearTimeout(this.recentRefreshTimer);
+      this.recentRefreshTimer = null;
     }
     this.saveAbort?.abort();
     this.saveAbort = null;

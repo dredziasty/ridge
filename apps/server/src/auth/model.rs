@@ -7,6 +7,15 @@ use uuid::Uuid;
 pub type OnAdminLoginHook =
     Arc<dyn Fn(Uuid, String) -> Pin<Box<dyn Future<Output = ()> + Send>> + Send + Sync>;
 
+#[derive(Debug, Clone, Copy)]
+pub enum AuthLifecycleEvent {
+    UserLoggedIn,
+    UserLoggedOut,
+    BackchannelLogout { user_id: Uuid },
+}
+
+pub type AuthLifecycleHook = Arc<dyn Fn(AuthLifecycleEvent) + Send + Sync>;
+
 fn default_true() -> bool {
     true
 }

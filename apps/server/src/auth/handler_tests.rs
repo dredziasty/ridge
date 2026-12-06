@@ -51,6 +51,7 @@ async fn spawn_auth_test_server(issuer_url: String) -> String {
         config,
         oidc,
         on_admin_login: None,
+        on_lifecycle: None,
     };
 
     let app = public_router::<AuthState>().with_state(state);

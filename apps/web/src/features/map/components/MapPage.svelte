@@ -27,6 +27,12 @@
     });
   });
 
+  $effect(() => {
+    if (!routeState.canEditActiveRoute && photoState.pinningPhotoId !== null) {
+      photoState.cancelPinning();
+    }
+  });
+
   function openStudio() {
     const id = routeState.activeRouteId;
     if (!id) return;
@@ -208,20 +214,70 @@
     </div>
   {/if}
 
-  {#if routeState.actionError}
+  {#if routeState.remoteGeometryConflict || routeState.syncNotice || routeState.actionError}
     <div
-      role="alert"
-      class="pointer-events-auto absolute top-3 right-3 z-40 flex max-w-sm items-start gap-2 rounded-md border border-danger/40 bg-surface/95 px-3 py-2 text-xs text-danger shadow-panel backdrop-blur-md"
+      class="pointer-events-none absolute top-[60px] right-3 z-18 flex w-[min(22rem,calc(100vw-24px))] flex-col items-end gap-2"
     >
-      <span class="flex-1 leading-relaxed">{routeState.actionError}</span>
-      <button
-        type="button"
-        onclick={() => routeState.clearActionError()}
-        aria-label="Zamknij komunikat błędu"
-        class="shrink-0 cursor-pointer rounded-sm p-0.5 text-danger/80 hover:bg-danger-soft hover:text-danger"
-      >
-        <X size={14} />
-      </button>
+      {#if routeState.remoteGeometryConflict}
+        <div
+          role="status"
+          class="pointer-events-auto flex w-full flex-col gap-2 rounded-md border border-amber-500/45 bg-surface/95 px-3 py-2.5 text-xs text-ink shadow-panel backdrop-blur-md"
+        >
+          <span class="leading-relaxed">
+            Trasa została zmieniona w innej sesji. Twoje niezapisane zmiany są bezpieczne.
+          </span>
+          <div class="flex items-center justify-end gap-1.5">
+            <button
+              type="button"
+              onclick={() => void routeState.reloadConflictingRoute()}
+              class="cursor-pointer rounded-sm bg-accent px-2.5 py-1 text-[11px] font-semibold text-canvas hover:brightness-110"
+            >
+              Wczytaj nową wersję
+            </button>
+            <button
+              type="button"
+              onclick={() => routeState.dismissGeometryConflict()}
+              class="cursor-pointer rounded-sm border border-line bg-elevated px-2 py-1 text-[11px] text-ink-secondary hover:text-ink"
+            >
+              Zostaw moje
+            </button>
+          </div>
+        </div>
+      {/if}
+
+      {#if routeState.syncNotice}
+        <div
+          role="status"
+          class="pointer-events-auto flex w-full items-start gap-2 rounded-md border border-info/40 bg-surface/95 px-3 py-2 text-xs text-info shadow-panel backdrop-blur-md"
+        >
+          <span class="flex-1 leading-relaxed">{routeState.syncNotice}</span>
+          <button
+            type="button"
+            onclick={() => routeState.dismissSyncNotice()}
+            aria-label="Zamknij powiadomienie synchronizacji"
+            class="shrink-0 cursor-pointer rounded-sm p-0.5 text-info/80 hover:bg-info-soft hover:text-info"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      {/if}
+
+      {#if routeState.actionError}
+        <div
+          role="alert"
+          class="pointer-events-auto flex w-full items-start gap-2 rounded-md border border-danger/40 bg-surface/95 px-3 py-2 text-xs text-danger shadow-panel backdrop-blur-md"
+        >
+          <span class="flex-1 leading-relaxed">{routeState.actionError}</span>
+          <button
+            type="button"
+            onclick={() => routeState.clearActionError()}
+            aria-label="Zamknij komunikat błędu"
+            class="shrink-0 cursor-pointer rounded-sm p-0.5 text-danger/80 hover:bg-danger-soft hover:text-danger"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      {/if}
     </div>
   {/if}
 

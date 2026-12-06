@@ -161,11 +161,12 @@
       </Popover>
     </div>
   </div>
+</div>
 
-  <!-- Własne kontrolki nawigacji: Zoom + / - / Kompas -->
-  <div
-    class="pointer-events-auto flex w-10 flex-col overflow-hidden rounded-md border border-line bg-glass shadow-panel backdrop-blur-md"
-  >
+<!-- Własne kontrolki nawigacji: Zoom + / - / Kompas (nad przyciskiem atrybucji) -->
+<div
+  class="pointer-events-auto absolute right-3 bottom-[60px] z-20 flex w-10 flex-col overflow-hidden rounded-md border border-line bg-glass shadow-panel backdrop-blur-md"
+>
     <button
       type="button"
       onclick={() => mapState.zoomIn()}
@@ -215,4 +216,3 @@
       </svg>
     </button>
   </div>
-</div>

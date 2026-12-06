@@ -8,6 +8,7 @@ use super::{
 use crate::{
     auth,
     photos::{self, PhotoConfig},
+    realtime::{EVENT_ADMIN_USERS_CHANGED, RealtimeHub, SessionRevokedReason},
     storage::PhotoStorage,
 };
 use sqlx::PgPool;
@@ -104,9 +105,11 @@ pub async fn list_users(db: &PgPool) -> Result<Vec<AdminUserDto>, AdminError> {
 
 pub async fn update_user_active(
     db: &PgPool,
+    realtime: &RealtimeHub,
     admin_id: Uuid,
     target_id: Uuid,
     is_active: bool,
+    origin_client_id: Option<&str>,
 ) -> Result<(), AdminError> {
     if target_id == admin_id && !is_active {
         return Err(AdminError::SelfDeactivation);
@@ -117,15 +120,26 @@ pub async fn update_user_active(
         return Err(AdminError::UserNotFound);
     }
 
+    if !is_active {
+        realtime.revoke_user_sessions(target_id, SessionRevokedReason::AccountDisabled);
+    }
+    realtime.notify_admins_excluding(origin_client_id, EVENT_ADMIN_USERS_CHANGED);
     Ok(())
 }
 
-pub async fn revoke_user_sessions(db: &PgPool, target_id: Uuid) -> Result<(), AdminError> {
+pub async fn revoke_user_sessions(
+    db: &PgPool,
+    realtime: &RealtimeHub,
+    target_id: Uuid,
+    origin_client_id: Option<&str>,
+) -> Result<(), AdminError> {
     let exists = repo::user_exists(db, target_id).await?;
     if !exists {
         return Err(AdminError::UserNotFound);
     }
 
     auth::service::revoke_all_user_sessions(db, target_id).await?;
+    realtime.revoke_user_sessions(target_id, SessionRevokedReason::Revoked);
+    realtime.notify_admins_excluding(origin_client_id, EVENT_ADMIN_USERS_CHANGED);
     Ok(())
 }

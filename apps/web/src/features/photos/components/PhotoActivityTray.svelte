@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import {
     AlertCircle,
     CheckCircle2,
@@ -35,7 +36,7 @@
       return;
     }
     const candidate = Math.max(doneUploads, processingCount);
-    if (candidate > processingBatchTotal) {
+    if (candidate > untrack(() => processingBatchTotal)) {
       processingBatchTotal = candidate;
     }
   });

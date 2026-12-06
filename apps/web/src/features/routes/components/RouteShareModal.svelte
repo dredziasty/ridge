@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { LoaderCircle, Trash2, UserPlus, Users } from "@lucide/svelte";
+  import { subscribeRealtime } from "@/shared/api/realtimeClient";
   import { Badge, Button, Modal } from "@/shared/ui";
   import type { PeerUser } from "@/features/auth/api/authApi";
   import type {
@@ -10,9 +12,11 @@
   import { routeState } from "../state/routes.svelte";
 
   let {
-    routeItem = $bindable<RouteSummary | null>(null),
+    routeItem,
+    onClose,
   }: {
     routeItem: RouteSummary | null;
+    onClose: () => void;
   } = $props();
 
   let peers = $state<PeerUser[]>([]);
@@ -30,44 +34,65 @@
   });
 
   $effect(() => {
-    const item = routeItem;
-    if (!item) {
+    const id = routeItem?.id ?? null;
+    if (!id) {
       loadedRouteId = null;
       error = null;
       return;
     }
-    if (loadedRouteId === item.id) return;
-    loadedRouteId = item.id;
-    selectedPermission = "editor";
-    void loadData(item.id);
+    if (loadedRouteId !== id) {
+      loadedRouteId = id;
+      selectedPermission = "editor";
+      void loadData(id);
+    }
+
+    return subscribeRealtime((frame) => {
+      if (
+        (frame.type === "route_changed" &&
+          frame.route_id === id &&
+          frame.kind === "shares") ||
+        frame.type === "admin_users_changed" ||
+        frame.type === "reconnected" ||
+        frame.type === "resync"
+      ) {
+        void loadData(id, true);
+      }
+    });
   });
 
   $effect(() => {
+    const peersNow = availablePeers;
+    const currentSelected = untrack(() => selectedUserId);
     if (
-      availablePeers.length > 0 &&
-      !availablePeers.some((p) => p.id === selectedUserId)
+      peersNow.length > 0 &&
+      !peersNow.some((p) => p.id === currentSelected)
     ) {
-      selectedUserId = availablePeers[0].id;
-    } else if (availablePeers.length === 0) {
+      selectedUserId = peersNow[0].id;
+    } else if (peersNow.length === 0 && currentSelected !== "") {
       selectedUserId = "";
     }
   });
 
-  async function loadData(routeId: string) {
-    isLoading = true;
-    error = null;
+  async function loadData(routeId: string, silent = false) {
+    if (!silent) {
+      isLoading = true;
+      error = null;
+    }
     try {
       const { peers: peerList, shares: shareList } =
         await routeState.loadShareDialogData(routeId);
+      if (loadedRouteId !== routeId) return;
       peers = peerList;
       shares = shareList;
     } catch (err) {
-      error =
-        err instanceof Error
-          ? err.message
-          : "Nie udało się pobrać listy udostępnień.";
+      if (!silent) {
+        error =
+          err instanceof Error
+            ? err.message
+            : "Nie udało się pobrać listy udostępnień.";
+      }
     } finally {
-      isLoading = false;
+      if (!silent) isLoading = false;
     }
   }
 
@@ -133,14 +158,15 @@
   open={routeItem !== null}
   title={routeItem ? `Udostępnij: ${routeItem.name}` : "Udostępnij trasę"}
   dismissible={!isSaving}
-  onClose={() => (routeItem = null)}
+  {onClose}
 >
   <div class="flex flex-col gap-4">
     <p class="m-0 text-xs leading-relaxed text-ink-muted">
       Udostępnij tę trasę znajomym mającym konto w Ridge. Z uprawnieniem
       <strong class="text-ink-secondary">Edycja i druk</strong> mogą wspólnie
-      edytować ślad, ustawienia Studia 3D i eksportować pliki (tylko właściciel
-      może usunąć oryginał).
+      edytować ślad, zdjęcia i dziennik wydruków — ustawienia Studia 3D każda
+      osoba zapisuje niezależnie dla siebie (tylko właściciel może usunąć
+      oryginał).
     </p>
 
     {#if isLoading}
@@ -279,7 +305,7 @@
     <Button
       size="sm"
       variant="secondary"
-      onclick={() => (routeItem = null)}
+      onclick={onClose}
       disabled={isSaving}
     >
       Zamknij

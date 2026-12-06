@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { getRouteParam, navigateTo } from "@/shared/navigation";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import type { ModelBoundsMm } from "../engine/scene";
@@ -9,6 +10,7 @@
   import { StudioConfigState } from "../state/studioConfig.svelte";
   import { studioExportState } from "../state/studioExport.svelte";
   import { StudioPrintPromptState } from "../state/studioPrintPrompt.svelte";
+  import { StudioRealtimeState } from "../state/studioRealtime.svelte";
   import { StudioTerrainState } from "../state/studioTerrain.svelte";
   import StlControlsPanel from "./StlControlsPanel.svelte";
   import StlPresetBar from "./StlPresetBar.svelte";
@@ -23,6 +25,11 @@
   const cfg = new StudioConfigState();
   const terrain = new StudioTerrainState();
   const printPrompt = new StudioPrintPromptState();
+  const studioSync = new StudioRealtimeState({
+    getRouteId: () => routeId,
+    cfg,
+    terrain,
+  });
 
   let viewportRef: StudioViewport | undefined = $state();
   let modelBounds = $state<ModelBoundsMm>({
@@ -143,6 +150,8 @@
     if (ok) showExportPrompt(cfg.mode);
   }
 
+  $effect(() => studioSync.bind());
+
   $effect(() => () => {
     cfg.dispose();
     printPrompt.dispose();
@@ -154,24 +163,38 @@
     }
   });
 
+  let requestedRouteId: string | null = null;
+
   $effect(() => {
-    if (!routeId) return;
-    if (routeState.savedRoutes.length === 0) {
-      void routeState.refreshSavedRoutes();
-    }
-    if (routeState.activeRouteId !== routeId) {
-      cfg.hydratedRouteId = null;
-      void routeState.loadSavedRoute(routeId);
-    }
+    const id = routeId;
+    if (!id || studioSync.isExiting) return;
+    if (requestedRouteId === id) return;
+    requestedRouteId = id;
+
+    untrack(() => {
+      if (routeState.savedRoutes.length === 0) {
+        void routeState.refreshSavedRoutes();
+      }
+      if (routeState.activeRouteId !== id) {
+        cfg.hydratedRouteId = null;
+        void routeState.loadSavedRoute(id);
+      }
+    });
   });
 
   $effect(() => {
-    if (!routeId || routeState.activeRouteId !== routeId) return;
-    if (cfg.hydratedRouteId === routeId) return;
-    const override = routeState.pendingStudioConfigOverride;
-    const saved = override ?? routeState.activeStudioConfig;
-    if (override) routeState.setPendingStudioConfigOverride(null);
-    cfg.hydrateForRoute(routeId, saved, routeInfo());
+    const id = routeId;
+    const activeId = routeState.activeRouteId;
+    const presetsLoaded = presetState.loaded;
+    void presetsLoaded;
+    if (!id || activeId !== id || cfg.hydratedRouteId === id) return;
+
+    untrack(() => {
+      const override = routeState.pendingStudioConfigOverride;
+      const saved = override ?? routeState.activeStudioConfig;
+      if (override) routeState.setPendingStudioConfigOverride(null);
+      cfg.hydrateForRoute(id, saved, routeInfo());
+    });
   });
 
   $effect(() => cfg.scheduleHistoryCommit(routeId, isDraggingSlider));
@@ -183,31 +206,7 @@
     if (topPeak) cfg.inlayOptions.peak_markers.points_geo = [topPeak];
   });
 
-  $effect(() => {
-    if (!routeId || cfg.hydratedRouteId !== routeId || isReadOnlyRoute) return;
-    const snap = cfg.snapshotStudioConfig();
-    const serialized = JSON.stringify(snap);
-    if (serialized === cfg.lastSavedJson) return;
-
-    const controller = new AbortController();
-    cfg.saveStatus = "saving";
-    const timer = setTimeout(async () => {
-      try {
-        await studioExportState.saveStudioConfig(routeId, snap, controller.signal);
-        if (!controller.signal.aborted) {
-          cfg.lastSavedJson = serialized;
-          cfg.saveStatus = "saved";
-        }
-      } catch {
-        if (!controller.signal.aborted) cfg.saveStatus = "idle";
-      }
-    }, 800);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  });
+  $effect(() => studioSync.scheduleAutosave(routeId));
 
   $effect(() => {
     const effectiveSquare =

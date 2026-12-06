@@ -3,7 +3,13 @@ use super::{
     error::AdminError,
     service,
 };
-use crate::{auth::AuthUser, error::ApiError, photos::PhotoConfig, storage::PhotoStorage};
+use crate::{
+    auth::AuthUser,
+    error::ApiError,
+    photos::PhotoConfig,
+    realtime::{ClientId, RealtimeHub},
+    storage::PhotoStorage,
+};
 use axum::{
     Extension, Json,
     extract::{Path, State},
@@ -57,18 +63,30 @@ pub async fn list_users(State(db): State<PgPool>) -> Result<Json<Vec<AdminUserDt
 
 pub async fn update_user_active(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
     admin: AuthUser,
+    client_id: ClientId,
     Path(target_id): Path<Uuid>,
     Json(payload): Json<UpdateAdminUserPayload>,
 ) -> Result<StatusCode, ApiError> {
-    service::update_user_active(&db, admin.id, target_id, payload.is_active).await?;
+    service::update_user_active(
+        &db,
+        realtime.as_ref(),
+        admin.id,
+        target_id,
+        payload.is_active,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
 pub async fn revoke_user_sessions(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
+    client_id: ClientId,
     Path(target_id): Path<Uuid>,
 ) -> Result<StatusCode, ApiError> {
-    service::revoke_user_sessions(&db, target_id).await?;
+    service::revoke_user_sessions(&db, realtime.as_ref(), target_id, client_id.as_deref()).await?;
     Ok(StatusCode::NO_CONTENT)
 }

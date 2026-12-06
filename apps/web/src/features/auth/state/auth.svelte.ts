@@ -1,4 +1,5 @@
 import { registerUnauthorizedHandler } from "@/shared/api/apiClient";
+import { subscribeRealtime } from "@/shared/api/realtimeClient";
 import { isKnownAppRoute } from "@/shared/navigation/appRoutes";
 import {
   buildSsoLoginUrl,
@@ -37,6 +38,19 @@ class AuthState {
       if (this.status === "authenticated") {
         this.clearLocalSession("Sesja wygasła. Zaloguj się ponownie przez SSO.");
       }
+    });
+
+    subscribeRealtime((frame) => {
+      if (frame.type !== "session_revoked" || this.status !== "authenticated") {
+        return;
+      }
+      const message =
+        frame.reason === "account_disabled"
+          ? AUTH_ERROR_MESSAGES.account_disabled
+          : frame.reason === "backchannel_logout"
+            ? "Wylogowano przez serwer SSO."
+            : "Twoja sesja została unieważniona. Zaloguj się ponownie przez SSO.";
+      this.clearLocalSession(message);
     });
   }
 

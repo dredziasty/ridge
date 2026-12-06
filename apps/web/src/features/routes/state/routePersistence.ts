@@ -105,15 +105,29 @@ export async function persistEditedRoute(
   }
 }
 
+export interface LoadRouteOptions {
+  fitBounds?: boolean;
+  preserveEditMode?: boolean;
+  silent?: boolean;
+}
+
 export async function loadRouteIntoEditor(
   deps: RoutePersistenceDeps,
   id: string,
-): Promise<void> {
+  options: LoadRouteOptions = {},
+): Promise<boolean> {
   const { editor, profile, setError } = deps;
+  const keepEditing =
+    Boolean(options.preserveEditMode) && editor.editingRouteId === id;
   try {
     const route = await getSavedRoute(id);
+    if (options.silent && editor.activeRouteId !== id) {
+      return false;
+    }
     editor.cancelRouting();
-    editor.clearEditSession();
+    if (!keepEditing) {
+      editor.clearEditSession();
+    }
     editor.isGpxTrack = route.source === "gpx";
     editor.waypoints = route.waypoints;
     editor.routeCoords = route.route_coords;
@@ -129,12 +143,21 @@ export async function loadRouteIntoEditor(
     editor.activeRouteOwnerName =
       route.owner_display_name || route.owner_username || "";
     editor.activeStudioConfig = route.studio_config ?? null;
-    mapState.triggerFitRoute();
+    if (keepEditing) {
+      editor.captureEditBaseline();
+    }
+    if (options.fitBounds !== false) {
+      mapState.triggerFitRoute();
+    }
+    return true;
   } catch (error) {
     console.error("Błąd wczytywania trasy:", error);
-    setError(
-      error instanceof Error ? error.message : "Nie udało się wczytać trasy",
-    );
+    if (!options.silent) {
+      setError(
+        error instanceof Error ? error.message : "Nie udało się wczytać trasy",
+      );
+    }
+    return false;
   }
 }
 

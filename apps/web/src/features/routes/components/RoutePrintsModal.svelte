@@ -6,10 +6,12 @@
   import RouteMetaSection from "./RouteMetaSection.svelte";
 
   let {
-    routeItem = $bindable<RouteSummary | null>(null),
+    routeItem,
+    onClose,
     onOpenStudioWithConfig,
   }: {
     routeItem: RouteSummary | null;
+    onClose: () => void;
     onOpenStudioWithConfig: (
       routeId: string,
       config?: StudioConfig | null,
@@ -27,7 +29,7 @@
   open={routeItem !== null}
   title="Szczegóły trasy i dziennik wydruków"
   dismissible={!isSavingMeta && !isSavingPrint}
-  onClose={() => (routeItem = null)}
+  {onClose}
 >
   {#if routeItem}
     <div class="flex flex-col gap-4">
@@ -36,7 +38,6 @@
         {canEdit}
         bind:plannedForPrint
         bind:isSavingMeta
-        onRouteUpdated={(updated) => (routeItem = updated)}
       />
 
       <PrintHistorySection
@@ -44,9 +45,8 @@
         {canEdit}
         bind:plannedForPrint
         bind:isSavingPrint
-        onRouteSynced={(updated) => (routeItem = updated)}
         onOpenStudioWithConfig={(id, cfg) => {
-          routeItem = null;
+          onClose();
           onOpenStudioWithConfig(id, cfg);
         }}
       />

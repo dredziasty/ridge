@@ -3,7 +3,12 @@ use super::{
     error::PresetError,
     service,
 };
-use crate::{auth::AuthUser, error::ApiError, routes::ExportConcurrencyLimiter};
+use crate::{
+    auth::AuthUser,
+    error::ApiError,
+    realtime::{ClientId, RealtimeHub},
+    routes::ExportConcurrencyLimiter,
+};
 use axum::{
     Extension, Json,
     extract::{Path, State},
@@ -61,29 +66,39 @@ pub async fn list_presets(
 
 pub async fn create_preset(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Json(payload): Json<CreatePresetPayload>,
 ) -> Result<(StatusCode, Json<StudioPresetDto>), ApiError> {
-    let created = service::create_preset(&db, &user, payload).await?;
+    let created =
+        service::create_preset(&db, realtime.as_ref(), &user, payload, client_id.as_deref())
+            .await?;
     Ok((StatusCode::CREATED, Json(created)))
 }
 
 pub async fn update_preset(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Path(id): Path<Uuid>,
     Json(payload): Json<UpdatePresetPayload>,
 ) -> Result<Json<StudioPresetDto>, ApiError> {
-    let updated = service::update_preset(&db, id, &user, payload).await?;
+    let updated =
+        service::update_preset(&db, realtime.as_ref(), id, &user, payload, client_id.as_deref())
+            .await?;
     Ok(Json(updated))
 }
 
 pub async fn delete_preset(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
     user: AuthUser,
+    client_id: ClientId,
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, ApiError> {
-    service::delete_preset(&db, id, &user).await?;
+    service::delete_preset(&db, realtime.as_ref(), id, &user, client_id.as_deref()).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

@@ -21,8 +21,10 @@ import {
   persistEditedRoute,
   persistNewRoute,
   refreshRouteElevation,
+  type LoadRouteOptions,
 } from "./routePersistence";
 import { RouteProfileState } from "./routeProfile.svelte";
+import { RouteRealtimeState } from "./routeRealtime.svelte";
 
 export {
   ROUTE_COLORS,
@@ -38,8 +40,19 @@ class RouteState {
   readonly profile = new RouteProfileState();
   readonly editor = new RouteEditorState(this.profile);
   readonly collection = new RouteCollectionState();
+  readonly realtime: RouteRealtimeState;
 
   actionError = $state<string | null>(null);
+
+  constructor() {
+    this.realtime = new RouteRealtimeState(this.persistenceDeps);
+  }
+
+  get syncNotice() { return this.realtime.syncNotice; }
+  get remoteGeometryConflict() { return this.realtime.remoteGeometryConflict; }
+  dismissSyncNotice() { this.realtime.dismissSyncNotice(); }
+  dismissGeometryConflict() { this.realtime.dismissGeometryConflict(); }
+  reloadConflictingRoute() { return this.realtime.reloadConflictingRoute(); }
 
   clearActionError() {
     this.actionError = null;
@@ -169,7 +182,10 @@ class RouteState {
   reverseRoute() { return this.editor.reverseRoute(); }
   makeOutAndBack() { return this.editor.makeOutAndBack(); }
   undoPoint() { return this.editor.undoPoint(); }
-  clearRoute() { this.editor.clearRoute(); }
+  clearRoute() {
+    this.realtime.dismissGeometryConflict();
+    this.editor.clearRoute();
+  }
   setPendingStudioConfigOverride(cfg: StudioConfig | null) {
     this.editor.pendingStudioConfigOverride = cfg;
   }
@@ -270,8 +286,10 @@ class RouteState {
   saveCurrentRoute(name: string) {
     return persistNewRoute(this.persistenceDeps, name);
   }
-  saveEditedRoute() {
-    return persistEditedRoute(this.persistenceDeps);
+  async saveEditedRoute() {
+    const ok = await persistEditedRoute(this.persistenceDeps);
+    if (ok) this.realtime.dismissGeometryConflict();
+    return ok;
   }
   async saveEditedAsCopy(name: string): Promise<boolean> {
     if (this.editor.routeCoords.length < 2 || this.editor.isRouting || this.editor.isSaving) {
@@ -283,14 +301,15 @@ class RouteState {
     mapState.isDrawing = false;
     return true;
   }
-  loadSavedRoute(id: string) {
-    return loadRouteIntoEditor(this.persistenceDeps, id);
+  loadSavedRoute(id: string, options?: LoadRouteOptions) {
+    return loadRouteIntoEditor(this.persistenceDeps, id, options);
   }
   refreshActiveRouteElevation() {
     return refreshRouteElevation(this.persistenceDeps);
   }
 
   resetForLogout() {
+    this.realtime.reset();
     this.editor.clearRoute();
     this.collection.reset();
     this.editor.pendingStudioConfigOverride = null;

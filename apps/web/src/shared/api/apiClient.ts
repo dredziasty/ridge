@@ -1,6 +1,16 @@
 export const API_URL =
   import.meta.env.VITE_ROUTING_API_URL ?? "http://127.0.0.1:3001";
 
+function createClientId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `c_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+}
+
+/** Ephemeral per-tab identifier sent via `X-Ridge-Client-Id` and `?client_id=` to suppress self-echoes. */
+export const CLIENT_ID = createClientId();
+
 /** Must stay in sync with `CACHE_NAME` in `public/sw.js`. */
 export const TILE_SW_CACHE_NAME = "ridge-tiles-v2";
 export const LEGACY_TILE_SW_CACHE_NAMES = ["ridge-tiles-v1"] as const;
@@ -39,6 +49,9 @@ export async function apiFetch(
   const headers = new Headers(init.headers);
   if (!headers.has("X-Requested-With")) {
     headers.set("X-Requested-With", "ridge");
+  }
+  if (!headers.has("X-Ridge-Client-Id")) {
+    headers.set("X-Ridge-Client-Id", CLIENT_ID);
   }
 
   const res = await fetch(url, {

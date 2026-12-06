@@ -13,7 +13,7 @@ pub mod state;
 
 pub use config::AuthConfig;
 pub use middleware::{AuthUser, require_admin, require_auth};
-pub use model::{CurrentUser, OnAdminLoginHook};
+pub use model::{AuthLifecycleEvent, AuthLifecycleHook, CurrentUser, OnAdminLoginHook};
 pub use oidc::OidcClient;
 pub use state::AuthState;
 

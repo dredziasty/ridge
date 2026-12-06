@@ -16,7 +16,6 @@ pub struct InsertRouteParams<'a> {
     pub descent_m: f64,
     pub elevation_profile: Option<&'a [ElevationSample]>,
     pub geojson: Value,
-    pub studio_config: Option<&'a Value>,
     pub tags: &'a [String],
     pub planned_for_print: bool,
     pub thumbnail_path: Option<&'a str>,
@@ -51,9 +50,9 @@ pub async fn insert(
     sqlx::query_as::<_, InsertedRouteRow>(
         "INSERT INTO routes (
              user_id, name, distance_m, ascent_m, descent_m, elevation_profile,
-             geojson, studio_config, tags, planned_for_print, thumbnail_path, trip_date
+             geojson, tags, planned_for_print, thumbnail_path, trip_date
          )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
          RETURNING id, created_at",
     )
     .bind(params.user_id)
@@ -63,7 +62,6 @@ pub async fn insert(
     .bind(params.descent_m)
     .bind(params.elevation_profile.map(SqlxJson))
     .bind(SqlxJson(params.geojson))
-    .bind(params.studio_config.map(SqlxJson))
     .bind(params.tags)
     .bind(params.planned_for_print)
     .bind(params.thumbnail_path)

@@ -6,7 +6,11 @@ use super::{
     error::TileError,
     service,
 };
-use crate::{error::ApiError, state::AppState};
+use crate::{
+    error::ApiError,
+    realtime::{ClientId, EVENT_TILE_CACHE_CHANGED, RealtimeHub},
+    state::AppState,
+};
 use axum::{
     Json,
     extract::{Path, Query, State},
@@ -120,8 +124,11 @@ pub async fn cache_stats(
 
 pub async fn clear_cache(
     State(cache): State<Arc<TieredTileCache>>,
+    State(realtime): State<Arc<RealtimeHub>>,
+    client_id: ClientId,
 ) -> Result<StatusCode, ApiError> {
     service::clear_cache(&cache).await?;
+    realtime.notify_admins_excluding(client_id.as_deref(), EVENT_TILE_CACHE_CHANGED);
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -132,34 +139,62 @@ pub async fn get_providers(State(db): State<PgPool>) -> Result<Json<MapConfig>, 
 
 pub async fn create_provider(
     State(state): State<AppState>,
+    client_id: ClientId,
     Json(dto): Json<CreateProviderDto>,
 ) -> Result<StatusCode, ApiError> {
-    service::create_provider(&state.db, &state.core, dto).await?;
+    service::create_provider(
+        &state.db,
+        &state.core,
+        state.realtime.as_ref(),
+        dto,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok(StatusCode::CREATED)
 }
 
 pub async fn update_provider(
     State(state): State<AppState>,
+    client_id: ClientId,
     Path(id): Path<String>,
     Json(dto): Json<UpdateProviderDto>,
 ) -> Result<Json<BasemapProvider>, ApiError> {
-    let updated = service::update_provider(&state.db, &state.core, &id, dto).await?;
+    let updated = service::update_provider(
+        &state.db,
+        &state.core,
+        state.realtime.as_ref(),
+        &id,
+        dto,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok(Json(updated))
 }
 
 pub async fn toggle_provider(
     State(db): State<PgPool>,
+    State(realtime): State<Arc<RealtimeHub>>,
+    client_id: ClientId,
     Path(id): Path<String>,
     Json(dto): Json<ToggleProviderDto>,
 ) -> Result<StatusCode, ApiError> {
-    service::toggle_provider(&db, &id, dto.enabled).await?;
+    service::toggle_provider(&db, realtime.as_ref(), &id, dto.enabled, client_id.as_deref())
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
 pub async fn delete_provider(
     State(state): State<AppState>,
+    client_id: ClientId,
     Path(id): Path<String>,
 ) -> Result<StatusCode, ApiError> {
-    service::delete_provider(&state.db, &state.core, &id).await?;
+    service::delete_provider(
+        &state.db,
+        &state.core,
+        state.realtime.as_ref(),
+        &id,
+        client_id.as_deref(),
+    )
+    .await?;
     Ok(StatusCode::NO_CONTENT)
 }

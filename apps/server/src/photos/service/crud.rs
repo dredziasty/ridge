@@ -1,17 +1,20 @@
-use super::{cleanup_keys, sanitize_filename, validate_coords};
+use super::{cleanup_keys, publish_to_route_members, sanitize_filename, validate_coords};
 use crate::{
     jobs::JobQueue,
     photos::{
         dto::{
-            MatchRoutePhotosPayload, MatchRoutePhotosResultDto, RoutePhotoCountDto, RoutePhotoDto,
-            UpdateRoutePhotoPayload,
+            MatchRoutePhotosPayload, MatchRoutePhotosResultDto, PhotoUpdatedEventDto,
+            RoutePhotoCountDto, RoutePhotoDto, UpdateRoutePhotoPayload,
         },
         error::PhotoError,
         matcher::{DEFAULT_EDGE_SNAP_SECS, DEFAULT_MAX_GAP_SECS, match_timestamp_to_track},
         repo::{self, UpdatePhotoParams},
         worker::PHOTO_PROCESS_JOB_KIND,
     },
-    realtime::{EVENT_PHOTO_STORAGE_CHANGED, RealtimeHub},
+    realtime::{
+        EVENT_DB_STATS_CHANGED, EVENT_PHOTO_STORAGE_CHANGED, PhotoDeletedEvent, PhotosMatchedEvent,
+        RealtimeHub,
+    },
     routes::{self, error::RouteError},
     storage::{PhotoStorage, StorageError},
 };
@@ -55,12 +58,22 @@ pub async fn list_route_photos(
     Ok(rows.into_iter().map(RoutePhotoDto::from).collect())
 }
 
+pub struct DeletePhotoDeps<'a> {
+    pub db: &'a PgPool,
+    pub storage: &'a dyn PhotoStorage,
+    pub job_queue: &'a JobQueue,
+    pub realtime: &'a RealtimeHub,
+    pub origin_client_id: Option<&'a str>,
+}
+
 pub async fn update_photo(
     db: &PgPool,
+    realtime: &RealtimeHub,
     route_id: Uuid,
     photo_id: Uuid,
     user_id: Uuid,
     payload: UpdateRoutePhotoPayload,
+    origin_client_id: Option<&str>,
 ) -> Result<RoutePhotoDto, PhotoError> {
     let access = routes::check_access(db, route_id, user_id).await?;
     if !access.can_edit() {
@@ -107,18 +120,31 @@ pub async fn update_photo(
     .await?
     .ok_or(PhotoError::NotFound)?;
 
-    Ok(RoutePhotoDto::from(updated))
+    let dto = RoutePhotoDto::from(updated);
+    publish_to_route_members(
+        db,
+        realtime,
+        route_id,
+        origin_client_id,
+        &PhotoUpdatedEventDto::new(route_id.to_string(), dto.clone()),
+    )
+    .await;
+    Ok(dto)
 }
 
 pub async fn delete_photo(
-    db: &PgPool,
-    storage: &dyn PhotoStorage,
-    job_queue: &JobQueue,
-    realtime: &RealtimeHub,
+    deps: DeletePhotoDeps<'_>,
     route_id: Uuid,
     photo_id: Uuid,
     user_id: Uuid,
 ) -> Result<(), PhotoError> {
+    let DeletePhotoDeps {
+        db,
+        storage,
+        job_queue,
+        realtime,
+        origin_client_id,
+    } = deps;
     let access = routes::check_access(db, route_id, user_id).await?;
     if !access.can_edit() {
         return Err(RouteError::Forbidden("route_read_only").into());
@@ -137,15 +163,26 @@ pub async fn delete_photo(
         keys.push(orig);
     }
     cleanup_keys(storage, &keys).await;
+    publish_to_route_members(
+        db,
+        realtime,
+        route_id,
+        origin_client_id,
+        &PhotoDeletedEvent::new(route_id, photo_id),
+    )
+    .await;
     realtime.notify_admins(EVENT_PHOTO_STORAGE_CHANGED);
+    realtime.notify_admins(EVENT_DB_STATS_CHANGED);
     Ok(())
 }
 
 pub async fn rematch_route_photos(
     db: &PgPool,
+    realtime: &RealtimeHub,
     route_id: Uuid,
     user_id: Uuid,
     payload: MatchRoutePhotosPayload,
+    origin_client_id: Option<&str>,
 ) -> Result<MatchRoutePhotosResultDto, PhotoError> {
     let track = routes::get_track_for_matching(db, route_id, user_id).await?;
     if !track.access.can_edit() {
@@ -188,6 +225,16 @@ pub async fn rematch_route_photos(
     }
 
     let refreshed = repo::list_by_route(db, route_id).await?;
+    if matched_count > 0 {
+        publish_to_route_members(
+            db,
+            realtime,
+            route_id,
+            origin_client_id,
+            &PhotosMatchedEvent::new(route_id, matched_count),
+        )
+        .await;
+    }
     Ok(MatchRoutePhotosResultDto {
         matched_count,
         photos: refreshed.into_iter().map(RoutePhotoDto::from).collect(),

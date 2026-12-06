@@ -95,27 +95,7 @@
   </div>
 
   <div class="flex items-center gap-2">
-    {#if isReadOnlyRoute}
-      <span
-        class="hidden items-center gap-1 rounded-sm border border-info/35 bg-info-soft px-2 py-0.5 text-[11px] font-medium text-info sm:inline-flex"
-        title="Trasa udostępniona tylko do podglądu i eksportu — zmiany nie nadpisują oryginału"
-      >
-        <Eye size={12} />
-        <span>Podgląd · tylko odczyt</span>
-      </span>
-      <Button
-        size="sm"
-        variant="secondary"
-        onclick={onCopyViewerRoute}
-        disabled={isCopyingRoute || isExporting}
-        title="Utwórz własną kopię tej trasy, aby zapisywać zmiany"
-      >
-        <Copy size={13} />
-        <span class="hidden sm:inline">
-          {isCopyingRoute ? "Kopiowanie..." : "Skopiuj do moich"}
-        </span>
-      </Button>
-    {:else if saveStatus === "saving"}
+    {#if saveStatus === "saving"}
       <span
         class="hidden items-center gap-1 text-[11px] text-ink-muted sm:inline-flex"
       >
@@ -129,6 +109,28 @@
         <Check size={12} />
         <span>Zapisano</span>
       </span>
+    {/if}
+
+    {#if isReadOnlyRoute}
+      <span
+        class="hidden items-center gap-1 rounded-sm border border-info/35 bg-info-soft px-2 py-0.5 text-[11px] font-medium text-info sm:inline-flex"
+        title="Trasa udostępniona tylko do podglądu — Twoje ustawienia Studia 3D zapisują się wyłącznie na Twoim koncie"
+      >
+        <Eye size={12} />
+        <span>Podgląd · własne ustawienia</span>
+      </span>
+      <Button
+        size="sm"
+        variant="secondary"
+        onclick={onCopyViewerRoute}
+        disabled={isCopyingRoute || isExporting}
+        title="Utwórz własną kopię tej trasy, aby edytować ślad i dziennik wydruków"
+      >
+        <Copy size={13} />
+        <span class="hidden sm:inline">
+          {isCopyingRoute ? "Kopiowanie..." : "Skopiuj do moich"}
+        </span>
+      </Button>
     {/if}
 
     <div class="flex items-center gap-0.5">

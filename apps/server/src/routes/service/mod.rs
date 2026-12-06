@@ -23,3 +23,22 @@ pub use mutations::{
 };
 pub use prints::{create_route_print, delete_route_print, list_route_prints, save_studio_config};
 pub use shares::{delete_route_share, leave_shared_route, list_route_shares, upsert_route_share};
+
+pub(super) async fn notify_route_members_changed(
+    db: &sqlx::PgPool,
+    realtime: &crate::realtime::RealtimeHub,
+    route_id: uuid::Uuid,
+    kind: crate::realtime::RouteChangeKind,
+    actor_user_id: uuid::Uuid,
+    origin_client_id: Option<&str>,
+) {
+    if let Ok(members) = super::repo::find_route_member_ids(db, route_id).await
+        && !members.is_empty()
+    {
+        realtime.publish_excluding(
+            crate::realtime::EventAudience::Users(members),
+            origin_client_id,
+            &crate::realtime::RouteChangedEvent::new(route_id, kind, actor_user_id),
+        );
+    }
+}

@@ -8,6 +8,7 @@ use super::{
     normalize::normalize_query,
     repo::{self, UpsertRecentPlaceParams},
 };
+use crate::realtime::{EVENT_RECENT_PLACES_CHANGED, RealtimeHub};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -80,8 +81,10 @@ pub async fn list_recent_places(db: &PgPool, user_id: Uuid) -> Result<Vec<PlaceD
 
 pub async fn record_recent_place(
     db: &PgPool,
+    realtime: &RealtimeHub,
     user_id: Uuid,
     payload: RecordRecentPlacePayload,
+    origin_client_id: Option<&str>,
 ) -> Result<(), PlaceError> {
     let place = sanitize_recent_place(payload)?;
     let params = UpsertRecentPlaceParams {
@@ -96,23 +99,37 @@ pub async fn record_recent_place(
         max_recent: MAX_RECENT_PLACES,
     };
     repo::upsert_recent_place_and_trim(db, &params).await?;
+    realtime.notify_users_excluding(vec![user_id], origin_client_id, EVENT_RECENT_PLACES_CHANGED);
     Ok(())
 }
 
 pub async fn delete_recent_place(
     db: &PgPool,
+    realtime: &RealtimeHub,
     user_id: Uuid,
     place_id: &str,
+    origin_client_id: Option<&str>,
 ) -> Result<(), PlaceError> {
     let trimmed = place_id.trim();
     if !trimmed.is_empty() {
         repo::delete_recent_place(db, user_id, trimmed).await?;
+        realtime.notify_users_excluding(
+            vec![user_id],
+            origin_client_id,
+            EVENT_RECENT_PLACES_CHANGED,
+        );
     }
     Ok(())
 }
 
-pub async fn clear_recent_places(db: &PgPool, user_id: Uuid) -> Result<(), PlaceError> {
+pub async fn clear_recent_places(
+    db: &PgPool,
+    realtime: &RealtimeHub,
+    user_id: Uuid,
+    origin_client_id: Option<&str>,
+) -> Result<(), PlaceError> {
     repo::clear_recent_places(db, user_id).await?;
+    realtime.notify_users_excluding(vec![user_id], origin_client_id, EVENT_RECENT_PLACES_CHANGED);
     Ok(())
 }
 

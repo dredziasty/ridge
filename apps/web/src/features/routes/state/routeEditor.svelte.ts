@@ -89,14 +89,7 @@ export class RouteEditorState {
     this.profile.trimRangeM = null;
   }
 
-  beginEditingSavedRoute() {
-    if (
-      !this.activeRouteId ||
-      !this.canEditActiveRoute ||
-      this.editingRouteId === this.activeRouteId
-    ) {
-      return;
-    }
+  captureEditBaseline() {
     this.editBaseline = {
       waypoints: this.waypoints.map((wp) => [wp[0], wp[1]] as [number, number]),
       routeCoords: this.routeCoords.map((c) => [c[0], c[1]] as [number, number]),
@@ -108,8 +101,19 @@ export class RouteEditorState {
       isGpxTrack: this.isGpxTrack,
       trackTimestamps: this.trackTimestamps ? [...this.trackTimestamps] : null,
     };
-    this.editingRouteId = this.activeRouteId;
     this.isEditDirty = false;
+  }
+
+  beginEditingSavedRoute() {
+    if (
+      !this.activeRouteId ||
+      !this.canEditActiveRoute ||
+      this.editingRouteId === this.activeRouteId
+    ) {
+      return;
+    }
+    this.captureEditBaseline();
+    this.editingRouteId = this.activeRouteId;
   }
 
   cancelEditingSavedRoute() {

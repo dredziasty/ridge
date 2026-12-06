@@ -9,6 +9,7 @@ use super::{
     },
     error::AuthError,
     middleware::AuthUser,
+    model::AuthLifecycleEvent,
     service::{self, CallbackOutcome, CallbackParams, OIDC_TX_TTL_SECS, StartLoginOutcome},
     state::AuthState,
 };
@@ -154,6 +155,9 @@ pub async fn callback(
             redirect_found(&format!("/?auth_error={code}"), h)
         }
         CallbackOutcome::Completed(completed) => {
+            if let Some(hook) = auth.on_lifecycle.as_ref() {
+                hook(AuthLifecycleEvent::UserLoggedIn);
+            }
             let session_cookie = build_cookie(
                 auth.config.session_cookie_name(),
                 &completed.session_token,
@@ -179,6 +183,9 @@ pub async fn logout(
     check_csrf_headers(&headers, &auth.config)?;
     let raw_token = extract_cookie(&headers, auth.config.session_cookie_name());
     let end_session_url = service::logout(&auth.db, &auth.oidc, raw_token.as_deref()).await?;
+    if let Some(hook) = auth.on_lifecycle.as_ref() {
+        hook(AuthLifecycleEvent::UserLoggedOut);
+    }
 
     let secure = is_request_secure(&headers, &auth.config);
     let clear_session = build_clear_cookie(auth.config.session_cookie_name(), secure, "/")?;
@@ -200,7 +207,10 @@ pub async fn backchannel_logout(
     State(auth): State<AuthState>,
     Form(form): Form<BackchannelLogoutForm>,
 ) -> Result<Response, ApiError> {
-    service::backchannel_logout(&auth.db, &auth.oidc, &form.logout_token).await?;
+    let user_id = service::backchannel_logout(&auth.db, &auth.oidc, &form.logout_token).await?;
+    if let (Some(uid), Some(hook)) = (user_id, auth.on_lifecycle.as_ref()) {
+        hook(AuthLifecycleEvent::BackchannelLogout { user_id: uid });
+    }
 
     let mut headers = HeaderMap::new();
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));

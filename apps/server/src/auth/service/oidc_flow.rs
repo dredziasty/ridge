@@ -8,6 +8,7 @@ use super::super::{
 };
 use chrono::{Duration, Utc};
 use sqlx::PgPool;
+use uuid::Uuid;
 
 pub const OIDC_TX_TTL_SECS: i64 = 600;
 
@@ -268,14 +269,14 @@ pub async fn backchannel_logout(
     db: &PgPool,
     oidc: &OidcClient,
     logout_token: &str,
-) -> Result<u64, AuthError> {
+) -> Result<Option<Uuid>, AuthError> {
     let (issuer, subject) = oidc.verify_logout_token(logout_token).await?;
-    let deleted = repo::delete_sessions_by_oidc_subject(db, &issuer, &subject).await?;
+    let (user_id, deleted) = repo::delete_sessions_by_oidc_subject(db, &issuer, &subject).await?;
 
     tracing::info!(
         oidc_subject = %subject,
         revoked_sessions = deleted,
         "Processed OIDC back-channel logout"
     );
-    Ok(deleted)
+    Ok(user_id)
 }

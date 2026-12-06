@@ -7,9 +7,10 @@
     Printer,
     Trash2,
   } from "@lucide/svelte";
+  import { subscribeRealtime } from "@/shared/api/realtimeClient";
   import { Badge, Button } from "@/shared/ui";
   import type { StudioConfig } from "@/features/studio/model/studioTypes";
-  import type { RoutePrintEntry, RouteSummary } from "../api/routesApi";
+  import type { RoutePrintEntry } from "../api/routesApi";
   import { routeState } from "../state/routes.svelte";
 
   let {
@@ -17,14 +18,12 @@
     canEdit,
     plannedForPrint = $bindable(false),
     isSavingPrint = $bindable(false),
-    onRouteSynced,
     onOpenStudioWithConfig,
   }: {
     routeId: string;
     canEdit: boolean;
     plannedForPrint: boolean;
     isSavingPrint: boolean;
-    onRouteSynced: (updated: RouteSummary) => void;
     onOpenStudioWithConfig: (
       routeId: string,
       config?: StudioConfig | null,
@@ -43,26 +42,40 @@
   let loadedId: string | null = null;
 
   $effect(() => {
-    if (loadedId === routeId) return;
-    loadedId = routeId;
-    showAddPrint = false;
-    printLabel = "";
-    printMode = "inlay";
-    printDimensions = "";
-    printNotes = "";
-    clearPlannedOnLog = true;
-    void refreshPrints(routeId);
+    const id = routeId;
+    if (loadedId !== id) {
+      loadedId = id;
+      showAddPrint = false;
+      printLabel = "";
+      printMode = "inlay";
+      printDimensions = "";
+      printNotes = "";
+      clearPlannedOnLog = true;
+      void refreshPrints(id);
+    }
+
+    return subscribeRealtime((frame) => {
+      if (
+        (frame.type === "route_changed" &&
+          frame.route_id === id &&
+          frame.kind === "prints") ||
+        frame.type === "reconnected" ||
+        frame.type === "resync"
+      ) {
+        void refreshPrints(id, true);
+      }
+    });
   });
 
-  async function refreshPrints(id: string) {
-    isLoadingPrints = true;
+  async function refreshPrints(id: string, silent = false) {
+    if (!silent) isLoadingPrints = true;
     try {
       prints = await routeState.fetchPrints(id);
     } catch (err) {
       console.error("Błąd pobierania dziennika wydruków:", err);
-      prints = [];
+      if (!silent) prints = [];
     } finally {
-      isLoadingPrints = false;
+      if (!silent) isLoadingPrints = false;
     }
   }
 
@@ -84,9 +97,7 @@
       printDimensions = "";
       printNotes = "";
       showAddPrint = false;
-      await refreshPrints(routeId);
-      const latest = routeState.savedRoutes.find((r) => r.id === routeId);
-      if (latest) onRouteSynced(latest);
+      await refreshPrints(routeId, true);
     } catch (err) {
       console.error("Błąd zapisu wydruku:", err);
     } finally {
@@ -100,8 +111,6 @@
     try {
       await routeState.deletePrintEntry(routeId, printId);
       prints = prints.filter((p) => p.id !== printId);
-      const latest = routeState.savedRoutes.find((r) => r.id === routeId);
-      if (latest) onRouteSynced(latest);
     } catch (err) {
       console.error("Błąd usuwania wydruku:", err);
     } finally {
