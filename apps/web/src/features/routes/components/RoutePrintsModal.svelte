@@ -27,12 +27,13 @@
 
 <Modal
   open={routeItem !== null}
-  title="Szczegóły trasy i dziennik wydruków"
+  title="Szczegóły i wydruki"
+  size="xl"
   dismissible={!isSavingMeta && !isSavingPrint}
   {onClose}
 >
   {#if routeItem}
-    <div class="flex flex-col gap-4">
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
       <RouteMetaSection
         {routeItem}
         {canEdit}
@@ -40,16 +41,20 @@
         bind:isSavingMeta
       />
 
-      <PrintHistorySection
-        routeId={routeItem.id}
-        {canEdit}
-        bind:plannedForPrint
-        bind:isSavingPrint
-        onOpenStudioWithConfig={(id, cfg) => {
-          onClose();
-          onOpenStudioWithConfig(id, cfg);
-        }}
-      />
+      <div
+        class="border-t border-line-subtle pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-6"
+      >
+        <PrintHistorySection
+          routeId={routeItem.id}
+          {canEdit}
+          bind:plannedForPrint
+          bind:isSavingPrint
+          onOpenStudioWithConfig={(id, cfg) => {
+            onClose();
+            onOpenStudioWithConfig(id, cfg);
+          }}
+        />
+      </div>
     </div>
   {/if}
 </Modal>

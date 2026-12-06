@@ -44,17 +44,12 @@
   async function handleRefreshElevation() {
     const used = await routeState.refreshActiveRouteElevation();
     if (!used) return;
-    refreshNote =
-      used === "gugik"
-        ? "GUGiK 1 m"
-        : used === "hybrid"
-          ? "GUGiK + Terrarium"
-          : "Terrarium";
+    refreshNote = "Zaktualizowano";
     if (refreshNoteTimer !== null) clearTimeout(refreshNoteTimer);
     refreshNoteTimer = setTimeout(() => {
       refreshNote = null;
       refreshNoteTimer = null;
-    }, 4500);
+    }, 3500);
   }
 
   let profile = $derived(routeState.elevationProfile);
@@ -133,7 +128,7 @@
     aria-label="Profil wysokościowy trasy"
     class={[
       "pointer-events-none absolute right-[60px] z-15 transition-all duration-200",
-      mapState.isDrawing ? "bottom-[68px]" : "bottom-3",
+      mapState.isDrawing && panelCollapsed ? "bottom-[68px]" : "bottom-3",
       panelCollapsed ? "left-3" : "left-3 md:left-[356px]",
     ]}
   >
@@ -227,7 +222,7 @@
                 </span>
               {/if}
               {#if routeState.estimatedMinutes !== null}
-                <span class="inline-flex items-center gap-1 font-mono tabular-nums" title="Szacowany czas przejścia (Naismith)">
+                <span class="inline-flex items-center gap-1 font-mono tabular-nums" title="Szacowany czas przejścia">
                   <Clock size={12} class="text-ink-muted" />
                   {formatDuration(routeState.estimatedMinutes)}
                 </span>
@@ -272,22 +267,22 @@
                   type="button"
                   onclick={handleRefreshElevation}
                   disabled={routeState.isRefreshingElevation}
-                  title="Przelicz i zapisz profil wysokościowy z GUGiK NMT 1 m (z fallbackiem na Terrarium)"
+                  title="Przelicz i zapisz profil wysokościowy"
                   class="inline-flex h-6 items-center gap-1 rounded-sm border border-line-subtle bg-elevated/70 px-2 text-[11px] font-medium text-ink-secondary hover:border-accent/50 hover:text-ink disabled:opacity-60 cursor-pointer"
                 >
                   <RefreshCw size={12} class={["text-accent", routeState.isRefreshingElevation && "animate-spin"]} />
                   <span>
                     {#if routeState.isRefreshingElevation}
-                      NMT...
+                      Przeliczanie...
                     {:else if refreshNote}
                       ✓ {refreshNote}
                     {:else}
-                      Odśwież NMT
+                      Odśwież wysokość
                     {/if}
                   </span>
                 </button>
               {/if}
-              {#if routeState.routeCoords.length >= 2 && totalDistM >= 40}
+              {#if routeState.routeCoords.length >= 2 && totalDistM >= 40 && (!routeState.activeRouteId || routeState.canEditActiveRoute)}
                 <button
                   type="button"
                   onclick={toggleTrimMode}

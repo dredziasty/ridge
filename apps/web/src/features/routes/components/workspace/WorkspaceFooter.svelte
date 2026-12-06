@@ -1,64 +1,50 @@
 <script lang="ts">
-  import { Box, Download, PenLine, Printer, Share2, X } from "@lucide/svelte";
+  import { Box, X } from "@lucide/svelte";
   import { formatDuration } from "@/shared/geo/elevation";
   import { preloadRoute } from "@/shared/navigation";
-  import { ActionMenu, Button, type ActionMenuItem } from "@/shared/ui";
+  import { ActionMenu, Button } from "@/shared/ui";
   import { formatTripDate } from "@/features/photos/model/photoTypes";
+  import type { RouteSummary } from "../../api/routesApi";
+  import { buildRouteMenuItems } from "../../lib/routeMenuItems";
   import { routeState } from "../../state/routes.svelte";
 
   let {
     compact = false,
+    copying = false,
     onOpenStudio,
     onEditActive,
     onShareActive,
     onOpenDetailsActive,
+    onRequestDelete,
+    onRequestLeave,
+    onCopyRoute,
   }: {
     compact?: boolean;
+    copying?: boolean;
     onOpenStudio: () => void;
     onEditActive: () => void;
     onShareActive: () => void;
     onOpenDetailsActive: () => void;
+    onRequestDelete: (item: RouteSummary) => void;
+    onRequestLeave: (item: RouteSummary) => void;
+    onCopyRoute: (item: RouteSummary) => void;
   } = $props();
 
-  let activeRouteFooterMenuItems = $derived.by<ActionMenuItem[]>(() => {
-    const items: ActionMenuItem[] = [];
+  let item = $derived(routeState.activeRouteSummary);
 
-    if (routeState.canEditActiveRoute) {
-      items.push({
-        id: "edit",
-        label: routeState.isEditingSaved
-          ? "Edycja przebiegu (aktywna)"
-          : "Edytuj przebieg trasy",
-        icon: PenLine,
-        tone: routeState.isEditingSaved ? "accent" : "default",
-        onclick: onEditActive,
-      });
-    }
-
-    if (routeState.activeRouteAccessRole === "owner") {
-      items.push({
-        id: "share",
-        label: "Udostępnij znajomym",
-        icon: Share2,
-        onclick: onShareActive,
-      });
-    }
-
-    items.push({
-      id: "gpx",
-      label: "Eksportuj do GPX",
-      icon: Download,
-      onclick: () => routeState.exportCurrentGpx(),
+  let menuItems = $derived.by(() => {
+    if (!item) return [];
+    return buildRouteMenuItems(item, {
+      isEditingActive: routeState.isEditingSaved,
+      copying,
+      onEdit: onEditActive,
+      onOpenDetails: onOpenDetailsActive,
+      onOpenShare: onShareActive,
+      onExportGpx: () => routeState.exportCurrentGpx(),
+      onRequestDelete: () => onRequestDelete(item),
+      onCopyRoute: () => onCopyRoute(item),
+      onRequestLeave: () => onRequestLeave(item),
     });
-
-    items.push({
-      id: "prints",
-      label: "Tagi i dziennik wydruków",
-      icon: Printer,
-      onclick: onOpenDetailsActive,
-    });
-
-    return items;
   });
 </script>
 
@@ -88,9 +74,9 @@
       </div>
       <div class="flex shrink-0 items-center gap-0.5">
         <ActionMenu
-          items={activeRouteFooterMenuItems}
+          items={menuItems}
           preferredSide="top"
-          label="Więcej akcji dla wybranej trasy"
+          label="Akcje dla wybranej trasy"
           triggerClass="h-7 w-7"
         />
         <button
@@ -113,6 +99,6 @@
     onpointerenter={() => void preloadRoute("/studio/:id")}
   >
     <Box size={15} />
-    <span>Podgląd 3D i eksport magnesu</span>
+    <span>Studio 3D</span>
   </Button>
 </footer>

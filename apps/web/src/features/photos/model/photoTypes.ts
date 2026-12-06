@@ -77,10 +77,26 @@ export function formatTripDate(ymd: string | null | undefined): string {
   return `${parts[2]}.${parts[1]}.${parts[0]}`;
 }
 
+export function formatPolishPlural(
+  n: number,
+  one: string,
+  few: string,
+  many: string,
+): string {
+  const abs = Math.abs(n);
+  const mod10 = abs % 10;
+  const mod100 = abs % 100;
+  if (abs === 1) return `${n} ${one}`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${n} ${few}`;
+  }
+  return `${n} ${many}`;
+}
+
 export function locationSourceLabel(source: PhotoLocationSource): string {
   switch (source) {
     case "exif":
-      return "EXIF GPS";
+      return "GPS ze zdjęcia";
     case "gpx_time":
       return "Dopasowano z GPX";
     case "manual":

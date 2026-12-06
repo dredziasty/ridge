@@ -25,7 +25,9 @@
     if (!open) return;
 
     const handlePointerDown = (e: PointerEvent) => {
-      if (rootEl && !rootEl.contains(e.target as Node)) {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[role="menu"]')) return;
+      if (rootEl && !rootEl.contains(target)) {
         open = false;
       }
     };

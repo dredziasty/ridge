@@ -1,5 +1,5 @@
 export const ROUTE_COLORS = [
-  { label: "Neonowy róż (Hot Pink)", value: "#ff00aa" },
+  { label: "Neonowy róż", value: "#ff00aa" },
   { label: "Radioaktywna limonka", value: "#39ff14" },
   { label: "Neonowy cyjan", value: "#00f5ff" },
   { label: "Wściekły pomarańcz", value: "#ff5500" },

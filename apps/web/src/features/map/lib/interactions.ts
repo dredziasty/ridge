@@ -25,9 +25,10 @@ function buildRoutePopupNode(props: Record<string, unknown>): HTMLDivElement {
   title.style.cssText = "font-weight:600;margin-bottom:2px;";
   title.textContent = String(props.name ?? "");
 
+  const printCount = Number(props.print_count);
   const statusBadge =
-    Number(props.print_count) > 0
-      ? `Wydrukowano ×${props.print_count}`
+    printCount > 0
+      ? `Wydrukowano${printCount > 1 ? ` ×${printCount}` : ""}`
       : props.planned_for_print === true || props.planned_for_print === "true"
         ? "Do wydruku"
         : "";

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Check, Plus, Save, Star } from "@lucide/svelte";
+  import { Check, Plus, Save } from "@lucide/svelte";
   import { Button } from "@/shared/ui";
   import type { PresetConfig, StudioPreset } from "../model/presetConfig";
   import PresetConfirmDeleteModal from "./presets/PresetConfirmDeleteModal.svelte";
@@ -55,7 +55,7 @@
   let confirmDeleteOpen = $state(false);
   let confirmDeletePreset = $state<StudioPreset | null>(null);
 
-  let editablePresets = $derived(presets.filter((p) => p.can_edit));
+  let hasEditablePresets = $derived(presets.some((p) => p.can_edit));
 
   function flashSaved() {
     justSaved = true;
@@ -71,22 +71,19 @@
     saveModalOpen = true;
   }
 
-  function openEditModal(preset: StudioPreset, e: MouseEvent) {
-    e.stopPropagation();
+  function openEditModal(preset: StudioPreset) {
     dropdownOpen = false;
     editingPreset = preset;
     editModalOpen = true;
   }
 
-  function openOverwriteConfirm(preset: StudioPreset, e: MouseEvent) {
-    e.stopPropagation();
+  function openOverwriteConfirm(preset: StudioPreset) {
     dropdownOpen = false;
     confirmOverwritePreset = preset;
     confirmOverwriteOpen = true;
   }
 
-  function openDeleteConfirm(preset: StudioPreset, e: MouseEvent) {
-    e.stopPropagation();
+  function openDeleteConfirm(preset: StudioPreset) {
     dropdownOpen = false;
     confirmDeletePreset = preset;
     confirmDeleteOpen = true;
@@ -102,8 +99,7 @@
     }
   }
 
-  async function handleSetDefault(preset: StudioPreset, e: MouseEvent) {
-    e.stopPropagation();
+  async function handleSetDefault(preset: StudioPreset) {
     if (preset.is_default || isSaving) return;
     try {
       await onUpdatePresetMeta(preset.id, { is_default: true });
@@ -129,19 +125,12 @@
     <span
       class="text-[10px] font-semibold uppercase tracking-wider text-ink-muted"
     >
-      Preset ustawień
+      Preset
     </span>
     {#if justSaved}
       <span class="inline-flex items-center gap-1 text-[11px] font-medium text-success">
         <Check size={12} />
-        <span>Zapisano preset</span>
-      </span>
-    {:else if activePreset && isDirty}
-      <span class="text-[10px] font-medium text-accent">Zmieniono</span>
-    {:else if activePreset?.is_default}
-      <span class="inline-flex items-center gap-1 text-[10px] text-ink-muted">
-        <Star size={10} class="fill-accent text-accent" />
-        <span>Domyślny</span>
+        <span>Zapisano</span>
       </span>
     {/if}
   </div>
@@ -155,7 +144,6 @@
       {isLoading}
       {isSaving}
       onSelectPreset={handleSelectPreset}
-      onOpenNewModal={openSaveModal}
       onOpenOverwriteConfirm={openOverwriteConfirm}
       onOpenEditModal={openEditModal}
       onSetDefault={handleSetDefault}
@@ -168,7 +156,7 @@
         variant="primary"
         onclick={handleQuickOverwrite}
         disabled={isSaving}
-        title={`Zaktualizuj preset „${activePreset.name}” bieżącymi ustawieniami`}
+        title={`Zaktualizuj preset „${activePreset.name}”`}
         class="h-8 shrink-0 px-2.5 text-xs"
       >
         <Save size={13} />
@@ -183,7 +171,7 @@
         : "secondary"}
       onclick={openSaveModal}
       disabled={isSaving}
-      title="Zapisz bieżące ustawienia jako nowy preset lub nadpisz istniejący"
+      title="Zapisz jako nowy preset"
       class="h-8 shrink-0 px-2 text-xs"
     >
       <Plus size={13} />
@@ -204,12 +192,10 @@
 
 <PresetSaveModal
   bind:open={saveModalOpen}
-  {editablePresets}
-  {activePreset}
+  defaultIsDefault={!hasEditablePresets}
   {currentConfig}
   {isSaving}
   {onCreatePreset}
-  {onOverwritePreset}
   onSaved={flashSaved}
 />
 

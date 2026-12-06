@@ -52,12 +52,7 @@
     Części w podglądzie
   </span>
 
-  <Switch
-    label={mode === "inlay"
-      ? "Mapa (baza z rowkiem)"
-      : "Mapa 3MF (Ziemia / Skały / Woda)"}
-    bind:checked={showBase}
-  />
+  <Switch label="Mapa" bind:checked={showBase} />
 
   {#if mode === "inlay"}
     <div class="pl-0.5">
@@ -66,10 +61,7 @@
   {/if}
 
   <div class="flex flex-col gap-3 border-t border-line-subtle pt-3">
-    <Switch
-      label="Trasa (wyjmowana wkładka STL)"
-      bind:checked={showInsert}
-    />
+    <Switch label="Trasa" bind:checked={showInsert} />
     <div class="pl-0.5">
       <ColorSwatches
         bind:value={insertColor}
@@ -86,17 +78,17 @@
       <span
         class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
       >
-        Warstwy kolorów (AMS / 3MF)
+        Warstwy kolorów
       </span>
       {#if hasOsmWater && colorOptions.enable_water}
-        <Badge tone="success">OSM Woda</Badge>
+        <Badge tone="success">Woda z mapy</Badge>
       {/if}
     </div>
 
     <div
       class="flex items-center justify-between rounded-sm border border-line-subtle bg-elevated/45 px-3 py-2"
     >
-      <span class="text-[13px] text-ink">Ziemia / Baza</span>
+      <span class="text-[13px] text-ink">Teren</span>
       <input
         type="color"
         bind:value={palette.terrain}
@@ -136,7 +128,7 @@
     <div
       class="flex items-center justify-between rounded-sm border border-line-subtle bg-elevated/45 px-3 py-2"
     >
-      <span class="text-[13px] text-ink">Napis (tabliczka 3MF)</span>
+      <span class="text-[13px] text-ink">Napis</span>
       <input
         type="color"
         bind:value={palette.label}
@@ -173,7 +165,7 @@
 
     {#if colorOptions.enable_water && !hasOsmWater}
       <SliderField
-        label="Woda w dolinach (DEM)"
+        label="Woda w dolinach"
         bind:value={colorOptions.water_level_pct}
         min={0}
         max={25}

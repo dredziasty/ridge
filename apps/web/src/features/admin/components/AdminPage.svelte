@@ -95,7 +95,9 @@
       >
         <Settings size={15} />
       </div>
-      <h1 class="m-0 text-sm font-semibold text-ink">Ridge · Panel Admina</h1>
+      <h1 class="m-0 text-sm font-semibold text-ink">
+        Ridge · Panel administratora
+      </h1>
     </div>
 
     <UserMenu />
@@ -114,7 +116,7 @@
         Brak uprawnień administratora
       </h2>
       <p class="m-0 text-xs leading-relaxed text-ink-muted">
-        Ten panel wymaga przynależności do grupy administratorów w serwerze SSO.
+        Wymagana rola administratora.
       </p>
       <Button variant="primary" onclick={() => navigateTo("/")}>
         <ArrowLeft size={14} />

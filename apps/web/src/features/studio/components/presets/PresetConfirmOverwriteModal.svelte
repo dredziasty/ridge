@@ -42,14 +42,13 @@
 <Modal bind:open title="Nadpisać preset?">
   <div class="flex flex-col gap-2.5">
     <p class="m-0">
-      Czy na pewno chcesz zastąpić zapisane parametry presetu
-      <strong class="text-ink">„{preset?.name ?? ""}”</strong>
-      bieżącymi ustawieniami ze Studia?
+      Zastąpić preset <strong class="text-ink">„{preset?.name ?? ""}”</strong>
+      bieżącymi ustawieniami?
     </p>
     <div
       class="rounded-sm border border-line-subtle bg-elevated/45 px-2.5 py-1.5 font-mono text-[11px] text-ink-secondary"
     >
-      Nowe ustawienia: {summarizePresetConfig(currentConfig)}
+      {summarizePresetConfig(currentConfig)}
     </div>
     {#if error}
       <p

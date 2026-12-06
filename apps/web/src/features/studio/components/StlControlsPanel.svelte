@@ -84,8 +84,8 @@
 
   const inspectorTabs = [
     { value: "shape", label: "Bryła" },
-    { value: "inlay", label: "Wkładka" },
-    { value: "label", label: "Napis" },
+    { value: "inlay", label: "Montaż" },
+    { value: "label", label: "Napisy" },
     { value: "colors", label: "Kolory" },
   ] as const;
 

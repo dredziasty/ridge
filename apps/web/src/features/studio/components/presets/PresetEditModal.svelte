@@ -75,7 +75,7 @@
     class="flex flex-col gap-3.5"
   >
     <label class="flex flex-col gap-1">
-      <span class="text-xs font-medium text-ink-secondary">Nazwa presetu</span>
+      <span class="text-xs font-medium text-ink-secondary">Nazwa</span>
       <input
         type="text"
         bind:value={editName}
@@ -86,9 +86,7 @@
     </label>
 
     <label class="flex flex-col gap-1">
-      <span class="text-xs font-medium text-ink-secondary"
-        >Opis (opcjonalnie)</span
-      >
+      <span class="text-xs font-medium text-ink-secondary">Opis</span>
       <input
         type="text"
         bind:value={editDescription}
@@ -99,7 +97,6 @@
 
     <Switch
       label="Domyślny dla nowych tras"
-      description="Ładowany automatycznie dla tras bez własnej konfiguracji Studia"
       bind:checked={editIsDefault}
     />
 
@@ -128,7 +125,7 @@
       form="studio-preset-edit-form"
       disabled={isSaving}
     >
-      {isSaving ? "Zapisywanie..." : "Zapisz zmiany"}
+      {isSaving ? "Zapisywanie..." : "Zapisz"}
     </Button>
   {/snippet}
 </Modal>

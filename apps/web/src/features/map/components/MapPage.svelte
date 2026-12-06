@@ -33,6 +33,13 @@
     }
   });
 
+  $effect(() => {
+    const shouldDraw =
+      activeTab === "plan" &&
+      (!routeState.activeRouteId || routeState.isEditingSaved);
+    mapState.isDrawing = shouldDraw;
+  });
+
   function openStudio() {
     const id = routeState.activeRouteId;
     if (!id) return;
@@ -46,7 +53,6 @@
       routeName = importedName;
       activeTab = "plan";
       panelCollapsed = false;
-      mapState.isDrawing = false;
     }
   }
 
@@ -66,16 +72,16 @@
         photoState.cancelPinning();
         return;
       }
-      if (mapState.isDrawing) {
-        mapState.isDrawing = false;
-        return;
-      }
       if (routeState.trimRangeM !== null) {
         routeState.cancelTrim();
         return;
       }
       if (routeState.isEditingSaved) {
         routeState.cancelEditingSavedRoute();
+        return;
+      }
+      if (activeTab === "plan" && panelCollapsed) {
+        panelCollapsed = false;
         return;
       }
       if (routeState.activeRouteId !== null) {
@@ -181,7 +187,10 @@
       {/snippet}
     </MapControls>
     <ElevationProfileBar {panelCollapsed} />
-    <DrawDock />
+    <DrawDock
+      visible={panelCollapsed}
+      onDone={() => (panelCollapsed = false)}
+    />
     <PhotoLightboxModal />
 
     {#if photoState.pinningPhoto}
@@ -210,7 +219,7 @@
     <div
       class="flex h-full w-full items-center justify-center text-sm text-ink-muted"
     >
-      Ładowanie konfiguracji mapy...
+      Ładowanie mapy...
     </div>
   {/if}
 

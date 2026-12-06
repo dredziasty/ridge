@@ -22,11 +22,11 @@
   <Printer size={14} class="shrink-0 text-accent" />
   {#if prompt.saved}
     <span class="font-medium text-emerald-400">
-      Zapisano w dzienniku wydruków!
+      Zapisano w dzienniku wydruków
     </span>
   {:else}
     <span class="max-w-[240px] truncate sm:max-w-none">
-      Wyeksportowano model — dodać wpis do dziennika wydruków?
+      Dodać wpis do dziennika wydruków?
     </span>
     <Button
       size="sm"
@@ -36,7 +36,7 @@
       class="h-7 px-2.5 text-[11px]"
     >
       <Check size={12} />
-      <span>{isLogging ? "Zapis..." : "Zapisz jako wydruk"}</span>
+      <span>{isLogging ? "Zapis..." : "Zapisz"}</span>
     </Button>
   {/if}
   <button

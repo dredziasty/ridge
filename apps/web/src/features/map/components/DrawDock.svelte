@@ -9,9 +9,17 @@
   import { Button } from "@/shared/ui";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import { mapState } from "../state/map.svelte";
+
+  let {
+    visible = false,
+    onDone,
+  }: {
+    visible?: boolean;
+    onDone?: () => void;
+  } = $props();
 </script>
 
-{#if mapState.isDrawing}
+{#if mapState.isDrawing && visible}
   <div
     class="pointer-events-auto absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-md border border-accent/40 bg-glass px-3 py-1.5 shadow-popover backdrop-blur-md"
   >
@@ -71,8 +79,8 @@
     <Button
       size="sm"
       variant="primary"
-      onclick={() => (mapState.isDrawing = false)}
-      title="Zakończ rysowanie (Esc)"
+      onclick={() => (onDone ? onDone() : (mapState.isDrawing = false))}
+      title="Pokaż panel zapisu"
     >
       <Check size={14} />
       <span>Gotowe</span>
