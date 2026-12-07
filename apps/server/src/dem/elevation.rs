@@ -10,6 +10,7 @@ use ridge_core::{routes::ElevationSample, routing::engine::haversine_m};
 use std::collections::{HashMap, HashSet};
 
 const SAMPLE_STEP_M: f64 = 25.0;
+const ENDPOINT_DEDUP_EPS_M: f64 = 1e-3;
 const PROFILE_BORDER_SMOOTH_RADIUS: usize = 2;
 
 pub struct ElevationProfileResult {
@@ -43,9 +44,11 @@ pub async fn profile_for_with_mode(
     coordinates: &[[f32; 2]],
     source_override: Option<DemSourceMode>,
 ) -> Option<ElevationProfileResult> {
-    let &first = coordinates.first()?;
+    if coordinates.is_empty() {
+        return None;
+    }
 
-    match sample_route(dem, first, coordinates, source_override).await {
+    match sample_route(dem, coordinates, source_override).await {
         Ok(result) => Some(result),
         Err(error) => {
             tracing::warn!(error = %error, "Route elevation profile unavailable");
@@ -54,45 +57,73 @@ pub async fn profile_for_with_mode(
     }
 }
 
-async fn sample_route(
-    dem: &DemService,
-    first: [f32; 2],
+/// Resamples a polyline at uniform arc-length intervals (`step_m`), always preserving
+/// the exact start and end coordinates regardless of OSM vertex density.
+pub(crate) fn resample_route_points(
     coordinates: &[[f32; 2]],
-    source_override: Option<DemSourceMode>,
-) -> Result<ElevationProfileResult, DemError> {
+    step_m: f64,
+) -> Result<(Vec<f64>, Vec<(f64, f64)>), DemError> {
+    let Some(&first) = coordinates.first() else {
+        return Ok((Vec::new(), Vec::new()));
+    };
+
     let mut distances_m: Vec<f64> = Vec::new();
     let mut points: Vec<(f64, f64)> = Vec::new();
 
-    let mut distance_m = 0.0;
     let first_lon = f64::from(first[0]);
     let first_lat = f64::from(first[1]);
     validate_lon_lat(first_lon, first_lat)?;
-    distances_m.push(distance_m);
+    distances_m.push(0.0);
     points.push((first_lon, first_lat));
+
+    let mut cumulative_m = 0.0;
+    let mut next_sample_m = step_m;
+    let mut last_valid_coord = (first_lon, first_lat);
 
     for pair in coordinates.windows(2) {
         let start = pair[0];
         let end = pair[1];
-        let length_m = f64::from(haversine_m(start, end));
-        if length_m == 0.0 {
+        let [lon_start, lat_start] = start.map(f64::from);
+        let [lon_end, lat_end] = end.map(f64::from);
+        validate_lon_lat(lon_end, lat_end)?;
+        last_valid_coord = (lon_end, lat_end);
+
+        let seg_len = f64::from(haversine_m(start, end));
+        if seg_len == 0.0 {
             continue;
         }
 
-        let steps = (length_m / SAMPLE_STEP_M).ceil() as usize;
-        let [lon_start, lat_start] = start.map(f64::from);
-        let [lon_end, lat_end] = end.map(f64::from);
-
-        for step in 1..=steps {
-            let fraction = step as f64 / steps as f64;
+        let seg_end_m = cumulative_m + seg_len;
+        while next_sample_m < seg_end_m - ENDPOINT_DEDUP_EPS_M {
+            let fraction = (next_sample_m - cumulative_m) / seg_len;
             let lon = lon_start + (lon_end - lon_start) * fraction;
             let lat = lat_start + (lat_end - lat_start) * fraction;
             validate_lon_lat(lon, lat)?;
-            distances_m.push(distance_m + length_m * fraction);
+            distances_m.push(next_sample_m);
             points.push((lon, lat));
+            next_sample_m += step_m;
         }
 
-        distance_m += length_m;
+        cumulative_m = seg_end_m;
     }
+
+    if cumulative_m > ENDPOINT_DEDUP_EPS_M {
+        let last_emitted_m = distances_m.last().copied().unwrap_or(0.0);
+        if cumulative_m - last_emitted_m > ENDPOINT_DEDUP_EPS_M {
+            distances_m.push(cumulative_m);
+            points.push(last_valid_coord);
+        }
+    }
+
+    Ok((distances_m, points))
+}
+
+async fn sample_route(
+    dem: &DemService,
+    coordinates: &[[f32; 2]],
+    source_override: Option<DemSourceMode>,
+) -> Result<ElevationProfileResult, DemError> {
+    let (distances_m, points) = resample_route_points(coordinates, SAMPLE_STEP_M)?;
 
     let mode = dem.effective_mode(source_override);
     let any_in_poland = points
@@ -161,3 +192,7 @@ fn validate_lon_lat(lon: f64, lat: f64) -> Result<(), DemError> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "elevation_tests.rs"]
+mod tests;
