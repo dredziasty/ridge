@@ -9,7 +9,7 @@ Checks invariants derived from the architectural audit and AGENTS.md:
   4. Cross-domain repo imports (e.g. pub mod repo / importing another domain's repo)
   5. DB entities (#[derive(FromRow)]) combined with serde Serialize/Deserialize
   6. Direct fetch()/apiFetch() in .svelte components or *.svelte.ts stores, and alert() in stores
-  7. Pure UI boundary violation (imports out of ui/ into features/state/api/router)
+  7. Pure UI boundary violation (imports out of ui/ into features/state/api/router) & raw <button> outside shared/ui primitives
   8. Known dead template files (Counter.svelte, starter assets, ridge-core/src/map/camera.rs)
   9. Production file size budgets (>350 LOC in apps/*, >450 LOC in crates/*; excluding test files & wasm)
  10. Raw sqlx::Error exposure in apps/server/src/error.rs HTTP 500 body
@@ -417,6 +417,26 @@ def check_entities_and_error_leaks() -> list[str]:
 # 6. Frontend transport/UI purity & dead files
 # ---------------------------------------------------------------------------
 
+ALLOWED_RAW_BUTTON_UI_FILES = {
+    "apps/web/src/shared/ui/Button.svelte",
+    "apps/web/src/shared/ui/Pressable.svelte",
+    "apps/web/src/shared/ui/Chip.svelte",
+    "apps/web/src/shared/ui/Switch.svelte",
+    "apps/web/src/shared/ui/SegmentedControl.svelte",
+    "apps/web/src/shared/ui/ColorSwatches.svelte",
+    "apps/web/src/shared/ui/ActionMenu.svelte",
+}
+RAW_BUTTON_RE = re.compile(r"<button(?:\s|>|/)")
+
+
+def strip_html_comments_preserve_lines(text: str) -> str:
+    return re.sub(
+        r"<!--[\s\S]*?-->",
+        lambda m: re.sub(r"[^\n]", " ", m.group(0)),
+        text,
+    )
+
+
 def check_web_rules() -> list[str]:
     violations: list[str] = []
     web_src = ROOT / "apps/web/src"
@@ -453,6 +473,15 @@ def check_web_rules() -> list[str]:
                     tgt = resolve_web_import(full, spec)
                     if tgt and "/ui/" not in tgt:
                         violations.append(f"{rel}: pure UI module imports non-UI `{tgt}`")
+
+            # Raw <button> forbidden outside dedicated shared/ui interactive primitives
+            if f.endswith(".svelte") and rel not in ALLOWED_RAW_BUTTON_UI_FILES:
+                clean_txt = strip_html_comments_preserve_lines(txt)
+                for lineno, line in enumerate(clean_txt.splitlines(), 1):
+                    if RAW_BUTTON_RE.search(line):
+                        violations.append(
+                            f"{rel}:{lineno}: raw `<button>` outside shared/ui primitives (use Button, Pressable, Chip, or SegmentedControl)"
+                        )
 
     return violations
 

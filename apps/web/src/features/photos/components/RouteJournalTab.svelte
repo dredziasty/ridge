@@ -9,6 +9,7 @@
     Trash2,
     X,
   } from "@lucide/svelte";
+  import { Button, Pressable } from "@/shared/ui";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import {
     formatPhotoDateTime,
@@ -97,14 +98,15 @@
         class="flex items-start gap-2 rounded-md border border-danger/40 bg-danger-soft px-2.5 py-2 text-xs text-danger"
       >
         <span class="flex-1">{photoState.error}</span>
-        <button
-          type="button"
+        <Button
+          variant="danger-ghost"
+          size="icon-xs"
           onclick={() => photoState.clearError()}
           aria-label="Zamknij błąd"
-          class="shrink-0 cursor-pointer"
+          class="text-danger"
         >
           <X size={13} />
-        </button>
+        </Button>
       </div>
     {/if}
 
@@ -174,13 +176,12 @@
               }}
             >
               {#if photo.status === "ready" && photo.thumb_url}
-                <button
-                  type="button"
+                <Pressable
                   onclick={() => photoState.openLightbox(photo.id)}
                   title={formatPhotoDateTime(photo.taken_at) ||
                     photo.original_filename ||
                     "Otwórz zdjęcie"}
-                  class="h-full w-full cursor-pointer border-0 bg-transparent p-0"
+                  class="h-full w-full border-0 bg-transparent p-0"
                 >
                   <img
                     src={photo.thumb_url}
@@ -189,7 +190,7 @@
                     decoding="async"
                     class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
                   />
-                </button>
+                </Pressable>
               {:else if photo.status === "failed"}
                 <div
                   title={photo.processing_error || "Błąd przetwarzania zdjęcia"}
@@ -201,15 +202,16 @@
                   </span>
                 </div>
                 {#if canEdit}
-                  <button
-                    type="button"
+                  <Button
+                    variant="danger-ghost"
+                    size="icon-xs"
                     onclick={() => void photoState.deletePhoto(photo.id)}
                     title="Usuń nieudane zdjęcie"
                     aria-label="Usuń nieudane zdjęcie"
-                    class="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-xs bg-canvas/85 text-danger hover:bg-danger hover:text-white cursor-pointer"
+                    class="absolute top-1 right-1 bg-canvas/85 text-danger hover:bg-danger hover:text-white"
                   >
                     <Trash2 size={10} />
-                  </button>
+                  </Button>
                 {/if}
               {:else}
                 <div
@@ -230,18 +232,20 @@
                     <MapPin size={10} />
                   </span>
                 {:else if canEdit}
-                  <button
-                    type="button"
+                  <Button
+                    variant="glass"
+                    size="icon-xs"
+                    rounded="full"
                     onclick={(e) => {
                       e.stopPropagation();
                       photoState.startPinning(photo.id);
                     }}
                     title="Brak lokalizacji — kliknij, aby przypiąć na mapie"
                     aria-label="Przypnij zdjęcie na mapie"
-                    class="absolute right-1 bottom-1 flex h-5 w-5 items-center justify-center rounded-full bg-amber-500/90 text-slate-950 shadow-xs transition-transform hover:scale-110 cursor-pointer"
+                    class="absolute right-1 bottom-1 border-warning/60 bg-warning/90 text-canvas shadow-xs transition-transform hover:scale-110 hover:bg-warning"
                   >
                     <MapPinOff size={10} />
-                  </button>
+                  </Button>
                 {/if}
               {/if}
             </div>

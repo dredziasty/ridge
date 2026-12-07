@@ -2,11 +2,22 @@
   import type { Snippet } from "svelte";
   import { Layers, LoaderCircle, Maximize2, Minus, Plus } from "@lucide/svelte";
   import type { BasemapProvider } from "@/shared/geo/mapTypes";
-  import { Popover, SliderField, Switch } from "@/shared/ui";
+  import {
+    Button,
+    Popover,
+    SegmentedControl,
+    SliderField,
+    Switch,
+  } from "@/shared/ui";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import { mapState } from "../state/map.svelte";
 
   let { toolbarExtra }: { toolbarExtra?: Snippet } = $props();
+
+  const mapModeOptions = [
+    { value: "2d", label: "2D" },
+    { value: "3d", label: "3D" },
+  ] as const;
 
   let layersOpen = $state(false);
 
@@ -28,34 +39,15 @@
   <!-- Górny wiersz: opcjonalny status w tle + 2D/3D + Warstwy -->
   <div class="flex items-center gap-2">
     {@render toolbarExtra?.()}
-    <div
-      class="pointer-events-auto inline-flex h-10 items-center gap-0.5 rounded-md border border-line bg-glass p-1 shadow-panel backdrop-blur-md"
-    >
-      <button
-        type="button"
-        onclick={() => mapState.setIs3D(false)}
-        class={[
-          "h-full rounded-[6px] px-2.5 text-xs font-semibold transition-colors cursor-pointer",
-          !mapState.is3D
-            ? "bg-accent text-white shadow-xs"
-            : "text-ink-muted hover:text-ink",
-        ]}
-      >
-        2D
-      </button>
-      <button
-        type="button"
-        onclick={() => mapState.setIs3D(true)}
-        class={[
-          "h-full rounded-[6px] px-2.5 text-xs font-semibold transition-colors cursor-pointer",
-          mapState.is3D
-            ? "bg-accent text-white shadow-xs"
-            : "text-ink-muted hover:text-ink",
-        ]}
-      >
-        3D
-      </button>
-    </div>
+    <SegmentedControl
+      value={mapState.is3D ? "3d" : "2d"}
+      options={mapModeOptions}
+      variant="glass"
+      size="md"
+      fullWidth={false}
+      onchange={(v) => mapState.setIs3D(v === "3d")}
+      class="pointer-events-auto"
+    />
 
     <div class="pointer-events-auto">
       <Popover
@@ -65,20 +57,16 @@
         panelClass="w-76"
       >
         {#snippet trigger()}
-          <button
-            type="button"
+          <Button
+            variant="glass"
+            size="lg"
+            active={layersOpen}
             onclick={() => (layersOpen = !layersOpen)}
             aria-expanded={layersOpen}
-            class={[
-              "inline-flex h-10 items-center gap-2 rounded-md border px-3 text-xs font-medium shadow-panel backdrop-blur-md transition-colors cursor-pointer",
-              layersOpen
-                ? "border-accent/50 bg-accent-soft text-accent"
-                : "border-line bg-glass text-ink hover:bg-elevated",
-            ]}
           >
             <Layers size={15} />
             <span>Warstwy</span>
-          </button>
+          </Button>
         {/snippet}
 
         <div class="flex flex-col gap-3.5">
@@ -162,19 +150,20 @@
                 />
               </div>
               {#if routeState.showAllRoutesOnMap}
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="icon-xs"
                   onclick={() => routeState.triggerFitAllRoutes()}
                   title="Dopasuj widok do wszystkich tras"
                   aria-label="Dopasuj widok do wszystkich tras"
-                  class="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-line-subtle bg-elevated/60 text-ink-muted hover:border-line hover:text-ink cursor-pointer"
+                  class="border-line-subtle bg-elevated/60 text-ink-muted"
                 >
                   {#if routeState.isLoadingGeometries}
                     <LoaderCircle size={12} class="animate-spin" />
                   {:else}
                     <Maximize2 size={12} />
                   {/if}
-                </button>
+                </Button>
               {/if}
             </div>
           </div>
@@ -188,52 +177,58 @@
 <div
   class="pointer-events-auto absolute right-3 bottom-[60px] z-20 flex w-10 flex-col overflow-hidden rounded-md border border-line bg-glass shadow-panel backdrop-blur-md"
 >
-    <button
-      type="button"
-      onclick={() => mapState.zoomIn()}
-      title="Przybliż"
-      aria-label="Przybliż mapę"
-      class="flex h-9 w-full items-center justify-center text-ink-secondary transition-colors hover:bg-elevated hover:text-ink cursor-pointer"
+  <Button
+    variant="ghost"
+    size="icon"
+    rounded="none"
+    onclick={() => mapState.zoomIn()}
+    title="Przybliż"
+    aria-label="Przybliż mapę"
+    class="w-full border-0"
+  >
+    <Plus size={16} />
+  </Button>
+
+  <div class="h-px w-full bg-line-subtle"></div>
+
+  <Button
+    variant="ghost"
+    size="icon"
+    rounded="none"
+    onclick={() => mapState.zoomOut()}
+    title="Oddal"
+    aria-label="Oddal mapę"
+    class="w-full border-0"
+  >
+    <Minus size={16} />
+  </Button>
+
+  <div class="h-px w-full bg-line-subtle"></div>
+
+  <Button
+    variant="ghost"
+    size="icon"
+    rounded="none"
+    onclick={() => mapState.resetNorth()}
+    title="Ustaw północ u góry"
+    aria-label="Resetuj orientację mapy na północ"
+    class="w-full border-0"
+    style="perspective: 120px;"
+  >
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      style={`transform: rotateX(${mapState.pitch * 0.65}deg) rotateZ(${-mapState.bearing}deg);`}
+      class="transition-transform duration-75"
     >
-      <Plus size={16} />
-    </button>
-
-    <div class="h-px w-full bg-line-subtle"></div>
-
-    <button
-      type="button"
-      onclick={() => mapState.zoomOut()}
-      title="Oddal"
-      aria-label="Oddal mapę"
-      class="flex h-9 w-full items-center justify-center text-ink-secondary transition-colors hover:bg-elevated hover:text-ink cursor-pointer"
-    >
-      <Minus size={16} />
-    </button>
-
-    <div class="h-px w-full bg-line-subtle"></div>
-
-    <button
-      type="button"
-      onclick={() => mapState.resetNorth()}
-      title="Ustaw północ u góry"
-      aria-label="Resetuj orientację mapy na północ"
-      class="flex h-9 w-full items-center justify-center transition-colors hover:bg-elevated cursor-pointer"
-      style="perspective: 120px;"
-    >
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        style={`transform: rotateX(${mapState.pitch * 0.65}deg) rotateZ(${-mapState.bearing}deg);`}
-        class="transition-transform duration-75"
-      >
-        <!-- Północ (akcent) -->
-        <polygon points="12,3 16,12 12,10.5 8,12" fill="var(--color-accent)" />
-        <!-- Południe -->
-        <polygon
-          points="12,21 16,12 12,13.5 8,12"
-          fill="var(--color-ink-muted)"
-        />
-      </svg>
-    </button>
+      <!-- Północ (akcent) -->
+      <polygon points="12,3 16,12 12,10.5 8,12" fill="var(--color-accent)" />
+      <!-- Południe -->
+      <polygon
+        points="12,21 16,12 12,13.5 8,12"
+        fill="var(--color-ink-muted)"
+      />
+    </svg>
+  </Button>
   </div>

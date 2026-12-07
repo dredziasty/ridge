@@ -94,15 +94,16 @@
           Edycja: {routeState.activeRouteName ?? "Zapisana trasa"}
         </span>
       </div>
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon-xs"
         onclick={() => routeState.cancelEditingSavedRoute()}
         title="Anuluj edycję"
         aria-label="Anuluj edycję"
-        class="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-elevated hover:text-ink cursor-pointer"
+        class="text-ink-muted"
       >
         <X size={13} />
-      </button>
+      </Button>
     </div>
   {/if}
 

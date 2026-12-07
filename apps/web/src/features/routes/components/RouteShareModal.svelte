@@ -266,16 +266,16 @@
                     <option value="viewer" class="bg-surface">Podgląd i druk</option>
                   </select>
 
-                  <button
-                    type="button"
+                  <Button
+                    variant="danger-ghost"
+                    size="icon-sm"
                     onclick={() => void handleRemoveShare(entry.user_id)}
                     disabled={isSaving}
                     title="Cofnij dostęp"
                     aria-label={`Cofnij dostęp dla ${entry.username}`}
-                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-ink-muted hover:bg-danger-soft hover:text-danger disabled:opacity-40"
                   >
                     <Trash2 size={13} />
-                  </button>
+                  </Button>
                 </div>
               </li>
             {/each}

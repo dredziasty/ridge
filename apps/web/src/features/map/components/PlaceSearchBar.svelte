@@ -14,6 +14,7 @@
     Waves,
     X,
   } from "@lucide/svelte";
+  import { Button } from "@/shared/ui";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import type { PlaceResult } from "../api/placesApi";
   import {
@@ -120,18 +121,19 @@
       {#if search.loading}
         <LoaderCircle size={13} class="animate-spin text-accent" />
       {:else if search.query}
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon-xs"
           onclick={() => {
             search.clearSearch();
             inputEl?.focus();
           }}
           title="Wyczyść"
           aria-label="Wyczyść wyszukiwanie"
-          class="flex h-6 w-6 items-center justify-center rounded-sm text-ink-muted hover:bg-elevated hover:text-ink cursor-pointer"
+          class="text-ink-muted"
         >
           <X size={13} />
-        </button>
+        </Button>
       {:else}
         <kbd
           class="hidden rounded-sm border border-line-subtle bg-elevated/80 px-1.5 py-0.5 font-mono text-[10px] text-ink-muted lg:inline"
@@ -156,16 +158,17 @@
             <Clock size={11} />
             <span>Ostatnie wyszukiwania</span>
           </span>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="xs"
             onclick={(e) => {
               e.stopPropagation();
               search.clearAllRecent();
             }}
-            class="rounded-sm px-1.5 py-0.5 text-[10px] font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink cursor-pointer"
+            class="h-5 px-1.5 text-[10px] text-ink-muted"
           >
             Wyczyść
-          </button>
+          </Button>
         </div>
       {/if}
 
@@ -239,28 +242,30 @@
                 </div>
 
                 <div class="flex shrink-0 items-center gap-0.5">
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
                     onclick={(e) => addPlaceAsWaypoint(place, e)}
                     title="Dodaj jako punkt trasy"
                     aria-label={`Dodaj ${place.name} jako punkt trasy`}
-                    class="flex h-6 w-6 items-center justify-center rounded-sm text-ink-muted hover:bg-accent-soft hover:text-accent cursor-pointer"
+                    class="text-ink-muted hover:bg-accent-soft hover:text-accent"
                   >
                     <Plus size={13} />
-                  </button>
+                  </Button>
                   {#if search.showingRecent}
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
                       onclick={(e) => {
                         e.stopPropagation();
                         search.removeRecent(place.id);
                       }}
                       title="Usuń z ostatnich"
                       aria-label={`Usuń ${place.name} z ostatnich wyszukiwań`}
-                      class="flex h-6 w-6 items-center justify-center rounded-sm text-ink-muted hover:bg-hover hover:text-ink cursor-pointer"
+                      class="text-ink-muted hover:bg-hover hover:text-ink"
                     >
                       <X size={12} />
-                    </button>
+                    </Button>
                   {/if}
                 </div>
               </div>

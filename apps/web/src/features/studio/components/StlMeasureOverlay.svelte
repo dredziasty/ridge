@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Ruler, Trash2, X } from "@lucide/svelte";
+  import { Button } from "@/shared/ui";
   import type {
     MeasurementSummary,
     ProbeReadout,
@@ -94,26 +95,28 @@
 
       <div class="flex items-center gap-1">
         {#if measurements.length > 0}
-          <button
-            type="button"
+          <Button
+            variant="danger-ghost"
+            size="xs"
             onclick={onClearMeasurements}
             title="Wyczyść wszystkie pomiary"
-            class="inline-flex h-6 items-center gap-1 rounded-sm px-1.5 text-[11px] text-ink-muted hover:bg-danger-soft hover:text-danger cursor-pointer"
+            class="px-1.5"
           >
             <Trash2 size={12} />
             <span>Wyczyść</span>
-          </button>
+          </Button>
         {/if}
         {#if measureMode}
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon-xs"
             onclick={onCloseMeasureMode}
             title="Zakończ tryb miarki (Esc)"
             aria-label="Zakończ tryb miarki"
-            class="flex h-6 w-6 items-center justify-center rounded-sm text-ink-muted hover:bg-elevated hover:text-ink cursor-pointer"
+            class="text-ink-muted"
           >
             <X size={13} />
-          </button>
+          </Button>
         {/if}
       </div>
     </header>
@@ -157,15 +160,15 @@
               </div>
             </div>
 
-            <button
-              type="button"
+            <Button
+              variant="danger-ghost"
+              size="icon-xs"
               onclick={() => onRemoveMeasurement(m.id)}
               title="Usuń pomiar"
               aria-label={`Usuń pomiar #${idx + 1}`}
-              class="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-danger-soft hover:text-danger cursor-pointer"
             >
               <X size={12} />
-            </button>
+            </Button>
           </li>
         {/each}
       </ul>

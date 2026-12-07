@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Component } from "svelte";
   import { EllipsisVertical } from "@lucide/svelte";
+  import Button from "./Button.svelte";
 
   export interface ActionMenuItem {
     id: string;
@@ -127,25 +128,24 @@
   });
 </script>
 
-<button
-  bind:this={triggerEl}
-  type="button"
+<Button
+  bind:ref={triggerEl}
+  variant="ghost"
+  size="icon-sm"
   onclick={toggle}
   title={label}
   aria-label={label}
   aria-haspopup="menu"
   aria-expanded={open}
   class={[
-    "inline-flex shrink-0 items-center justify-center rounded-sm transition-colors cursor-pointer",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60",
     open
       ? "bg-elevated text-ink"
       : "text-ink-muted hover:bg-hover hover:text-ink",
     triggerClass,
-  ]}
+  ].filter(Boolean).join(" ")}
 >
   <EllipsisVertical size={14} />
-</button>
+</Button>
 
 {#if open}
   <div

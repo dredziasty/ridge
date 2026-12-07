@@ -9,6 +9,7 @@
     ZoomIn,
     ZoomOut,
   } from "@lucide/svelte";
+  import { Button } from "@/shared/ui";
 
   const MIN_SCALE = 1;
   const MAX_SCALE = 5;
@@ -245,24 +246,24 @@
   />
 
   {#if totalCount > 1}
-    <button
-      type="button"
+    <Button
+      variant="glass" size="icon-lg" rounded="full"
       onclick={onPrev}
       aria-label="Poprzednie zdjęcie"
       title="Poprzednie zdjęcie (←)"
-      class="absolute top-1/2 left-3 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-glass text-ink shadow-md transition-colors hover:bg-elevated cursor-pointer"
+      class="absolute top-1/2 left-3 -translate-y-1/2"
     >
       <ChevronLeft size={20} />
-    </button>
-    <button
-      type="button"
+    </Button>
+    <Button
+      variant="glass" size="icon-lg" rounded="full"
       onclick={onNext}
       aria-label="Następne zdjęcie"
       title="Następne zdjęcie (→)"
-      class="absolute top-1/2 right-3 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-glass text-ink shadow-md transition-colors hover:bg-elevated cursor-pointer"
+      class="absolute top-1/2 right-3 -translate-y-1/2"
     >
       <ChevronRight size={20} />
-    </button>
+    </Button>
   {/if}
 
   <div
@@ -275,67 +276,57 @@
       <span class="h-4 w-px bg-line-subtle" aria-hidden="true"></span>
     {/if}
 
-    <button
-      type="button"
-      onclick={zoomOut}
-      disabled={!isZoomed}
-      title="Oddal (-)"
-      aria-label="Oddal zdjęcie"
-      class="flex h-7 w-7 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-elevated hover:text-ink disabled:opacity-35 cursor-pointer disabled:cursor-default"
+    <Button
+      variant="ghost" size="icon-sm" rounded="full"
+      onclick={zoomOut} disabled={!isZoomed}
+      title="Oddal (-)" aria-label="Oddal zdjęcie"
     >
       <ZoomOut size={14} />
-    </button>
+    </Button>
 
-    <button
-      type="button"
-      onclick={resetZoom}
-      disabled={!isZoomed}
-      title="Resetuj powiększenie (0)"
-      aria-label="Resetuj powiększenie"
-      class="min-w-11 rounded-full px-1.5 py-0.5 text-center font-mono text-[11px] tabular-nums transition-colors hover:bg-elevated disabled:hover:bg-transparent cursor-pointer disabled:cursor-default"
+    <Button
+      variant="ghost" size="xs" rounded="full"
+      onclick={resetZoom} disabled={!isZoomed}
+      title="Resetuj powiększenie (0)" aria-label="Resetuj powiększenie"
+      class="min-w-11 px-1.5 font-mono tabular-nums"
     >
       {zoomPercent}%
-    </button>
+    </Button>
 
-    <button
-      type="button"
-      onclick={zoomIn}
-      disabled={scale >= MAX_SCALE - 0.01}
-      title="Przybliż (+)"
-      aria-label="Przybliż zdjęcie"
-      class="flex h-7 w-7 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-elevated hover:text-ink disabled:opacity-35 cursor-pointer disabled:cursor-default"
+    <Button
+      variant="ghost" size="icon-sm" rounded="full"
+      onclick={zoomIn} disabled={scale >= MAX_SCALE - 0.01}
+      title="Przybliż (+)" aria-label="Przybliż zdjęcie"
     >
       <ZoomIn size={14} />
-    </button>
+    </Button>
 
     <span class="h-4 w-px bg-line-subtle" aria-hidden="true"></span>
 
-    <button
-      type="button"
+    <Button
+      variant="ghost" size="icon-sm" rounded="full"
       onclick={onToggleInfoPanel}
       title={showInfoPanel ? "Ukryj panel informacji (I)" : "Pokaż panel informacji (I)"}
       aria-label={showInfoPanel ? "Ukryj panel informacji" : "Pokaż panel informacji"}
-      class="flex h-7 w-7 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-elevated hover:text-ink cursor-pointer"
     >
       {#if showInfoPanel}
         <PanelRightClose size={14} />
       {:else}
         <PanelRightOpen size={14} />
       {/if}
-    </button>
+    </Button>
 
-    <button
-      type="button"
+    <Button
+      variant="ghost" size="icon-sm" rounded="full"
       onclick={onToggleFullscreen}
       title={isFullscreen ? "Wyjdź z pełnego ekranu (F)" : "Pełny ekran (F)"}
       aria-label={isFullscreen ? "Wyjdź z pełnego ekranu" : "Pełny ekran"}
-      class="flex h-7 w-7 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-elevated hover:text-ink cursor-pointer"
     >
       {#if isFullscreen}
         <Minimize2 size={14} />
       {:else}
         <Maximize2 size={14} />
       {/if}
-    </button>
+    </Button>
   </div>
 </div>

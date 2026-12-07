@@ -23,13 +23,14 @@
       <Clock size={12} class="text-accent" />
       <span>Dopasowanie do śladu GPX</span>
     </span>
-    <button
-      type="button"
+    <Button
+      variant="ghost"
+      size="xs"
       onclick={() => (showOffsetControls = !showOffsetControls)}
-      class="text-[10px] text-ink-muted hover:text-ink cursor-pointer"
+      class="h-5 px-1.5 text-[10px] text-ink-muted"
     >
       {showOffsetControls ? "Ukryj korektę" : "Korekta czasu"}
-    </button>
+    </Button>
   </div>
 
   {#if showOffsetControls}

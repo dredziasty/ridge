@@ -134,10 +134,11 @@
   >
     {#if minimized && !trimRange}
       <div class="flex justify-end">
-        <button
-          type="button"
+        <Button
+          variant="glass"
+          size="lg"
           onclick={() => (minimized = false)}
-          class="pointer-events-auto inline-flex h-10 items-center gap-2.5 rounded-md border border-line bg-glass px-3 text-xs text-ink shadow-panel backdrop-blur-md transition-colors hover:bg-elevated cursor-pointer"
+          class="pointer-events-auto gap-2.5 font-normal"
         >
           <Activity size={14} class="text-accent" />
           <span class="font-medium">Profil wysokości</span>
@@ -157,7 +158,7 @@
             </span>
           {/if}
           <ChevronUp size={14} class="text-ink-muted" />
-        </button>
+        </Button>
       </div>
     {:else}
       <div
@@ -237,38 +238,36 @@
 
           <div class="flex items-center gap-1.5">
             {#if trimRange}
-              <Button size="sm" variant="ghost" onclick={() => routeState.cancelTrim()} class="h-6 px-2 text-[11px]">
+              <Button size="xs" variant="ghost" onclick={() => routeState.cancelTrim()}>
                 <X size={12} />
                 <span>Anuluj</span>
               </Button>
-              <Button size="sm" variant="primary" disabled={!trimIsModified} onclick={() => routeState.applyTrim()} class="h-6 px-2 text-[11px]">
+              <Button size="xs" variant="primary" disabled={!trimIsModified} onclick={() => routeState.applyTrim()}>
                 <Check size={12} />
                 <span>Zastosuj</span>
               </Button>
             {:else}
               {#if routeLegs.length > 2}
-                <button
-                  type="button"
+                <Button
+                  size="xs"
+                  variant="secondary"
+                  active={showLegs}
                   onclick={() => (showLegs = !showLegs)}
                   title="Pokaż etapy i czasy przejścia między punktami"
-                  class={[
-                    "inline-flex h-6 items-center gap-1 rounded-sm border px-2 text-[11px] font-medium cursor-pointer transition-colors",
-                    showLegs
-                      ? "border-accent/60 bg-accent-soft text-accent"
-                      : "border-line-subtle bg-elevated/70 text-ink-secondary hover:border-accent/50 hover:text-ink",
-                  ]}
+                  class={!showLegs ? "border-line-subtle bg-elevated/70 text-ink-secondary hover:border-accent/50" : undefined}
                 >
                   <ListTree size={12} />
                   <span>Etapy ({routeLegs.length - 1})</span>
-                </button>
+                </Button>
               {/if}
               {#if routeState.activeRouteId && routeState.canEditActiveRoute && !routeState.isEditingSaved}
-                <button
-                  type="button"
+                <Button
+                  size="xs"
+                  variant="secondary"
                   onclick={handleRefreshElevation}
                   disabled={routeState.isRefreshingElevation}
                   title="Przelicz i zapisz profil wysokościowy"
-                  class="inline-flex h-6 items-center gap-1 rounded-sm border border-line-subtle bg-elevated/70 px-2 text-[11px] font-medium text-ink-secondary hover:border-accent/50 hover:text-ink disabled:opacity-60 cursor-pointer"
+                  class="border-line-subtle bg-elevated/70 text-ink-secondary hover:border-accent/50"
                 >
                   <RefreshCw size={12} class={["text-accent", routeState.isRefreshingElevation && "animate-spin"]} />
                   <span>
@@ -280,28 +279,30 @@
                       Odśwież wysokość
                     {/if}
                   </span>
-                </button>
+                </Button>
               {/if}
               {#if routeState.routeCoords.length >= 2 && totalDistM >= 40 && (!routeState.activeRouteId || routeState.canEditActiveRoute)}
-                <button
-                  type="button"
+                <Button
+                  size="xs"
+                  variant="secondary"
                   onclick={toggleTrimMode}
                   title="Przytnij początek i koniec śladu"
-                  class="inline-flex h-6 items-center gap-1 rounded-sm border border-line-subtle bg-elevated/70 px-2 text-[11px] font-medium text-ink-secondary hover:border-accent/50 hover:text-ink cursor-pointer"
+                  class="border-line-subtle bg-elevated/70 text-ink-secondary hover:border-accent/50"
                 >
                   <Scissors size={12} class="text-accent" />
                   <span>Przytnij</span>
-                </button>
+                </Button>
               {/if}
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 onclick={() => (minimized = true)}
                 title="Zwiń profil wysokości"
                 aria-label="Zwiń profil wysokości"
-                class="flex h-6 w-6 items-center justify-center rounded-sm text-ink-muted hover:bg-elevated hover:text-ink cursor-pointer"
+                class="text-ink-muted"
               >
                 <ChevronDown size={14} />
-              </button>
+              </Button>
             {/if}
           </div>
         </div>

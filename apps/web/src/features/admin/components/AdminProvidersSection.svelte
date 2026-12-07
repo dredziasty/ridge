@@ -96,24 +96,25 @@
             ariaLabel={`Włącz lub wyłącz mapę ${item.name}`}
             onchange={(next) => void handleToggleProvider(item.id, next)}
           />
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon-sm"
             title="Edytuj mapę"
             aria-label={`Edytuj mapę ${item.name}`}
             onclick={() => openEditProvider(item)}
-            class="flex h-7 w-7 items-center justify-center rounded-sm text-ink-muted hover:bg-elevated hover:text-ink cursor-pointer"
+            class="text-ink-muted"
           >
             <Pencil size={14} />
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="danger-ghost"
+            size="icon-sm"
             title="Usuń mapę"
             aria-label={`Usuń mapę ${item.name}`}
             onclick={() => void handleRemoveProvider(item.id)}
-            class="flex h-7 w-7 items-center justify-center rounded-sm text-ink-muted hover:bg-danger-soft hover:text-danger cursor-pointer"
           >
             <Trash2 size={14} />
-          </button>
+          </Button>
         </div>
       </li>
     {/each}

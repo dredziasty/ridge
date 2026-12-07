@@ -3,7 +3,9 @@
   import {
     Badge,
     Button,
+    Chip,
     InputField,
+    Pressable,
     SegmentedControl,
     SliderField,
     Switch,
@@ -61,11 +63,10 @@
       Napis 3D
     </span>
     <Button
-      size="sm"
+      size="xs"
       variant="ghost"
       onclick={onFillLabelFromRoute}
       title="Wstaw nazwę trasy oraz dystans i przewyższenie"
-      class="h-6 px-2 text-[11px]"
     >
       <Sparkles size={12} />
       <span>Z trasy</span>
@@ -85,18 +86,15 @@
         </span>
         <div class="flex flex-wrap gap-1.5">
           {#each peakSuggestions as place (place.id)}
-            <button
-              type="button"
+            <Chip
+              size="sm"
+              rounded="full"
+              active={place.on_route}
               onclick={() => onApplyPlaceLabel(place)}
               title={place.on_route
                 ? "Użyj jako tytułu"
                 : `${Math.round(place.distance_to_route_m)} m od trasy`}
-              class={[
-                "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-1 text-[11px] transition-colors",
-                place.on_route
-                  ? "border-accent/35 bg-accent-soft/70 text-ink hover:bg-accent-soft"
-                  : "border-line-subtle bg-elevated/60 text-ink-secondary hover:border-line hover:text-ink",
-              ]}
+              class={place.on_route ? "text-ink" : "bg-elevated/60"}
             >
               {#if place.kind === "hut"}
                 <Home size={11} class="shrink-0 text-accent" />
@@ -109,7 +107,7 @@
                   {place.elevation_m} m
                 </span>
               {/if}
-            </button>
+            </Chip>
           {/each}
         </div>
       </div>
@@ -238,11 +236,10 @@
         <div class="flex max-h-48 flex-col gap-1 overflow-y-auto pr-0.5">
           {#each routePlaces as place (place.id)}
             {@const active = selectedPeakIds.has(place.id)}
-            <button
-              type="button"
+            <Pressable
               onclick={() => onTogglePeakMarker(place)}
               class={[
-                "flex cursor-pointer items-center justify-between gap-2 rounded-sm border px-2.5 py-1.5 text-left text-xs transition-colors",
+                "flex items-center justify-between gap-2 rounded-sm border px-2.5 py-1.5 text-left text-xs",
                 active
                   ? "border-accent/50 bg-accent-soft/75 text-ink"
                   : "border-line-subtle bg-elevated/45 text-ink-secondary hover:border-line hover:text-ink",
@@ -280,7 +277,7 @@
                   <Check size={11} />
                 </span>
               </span>
-            </button>
+            </Pressable>
           {/each}
         </div>
       </div>

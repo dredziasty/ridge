@@ -5,7 +5,14 @@
     Scissors,
     SlidersHorizontal,
   } from "@lucide/svelte";
-  import { Badge, Popover, SliderField } from "@/shared/ui";
+  import {
+    Badge,
+    Button,
+    Popover,
+    Pressable,
+    SegmentedControl,
+    SliderField,
+  } from "@/shared/ui";
   import {
     BUILD_PLATE_PRESETS,
     type BuildPlatePresetId,
@@ -52,6 +59,23 @@
     { id: "side", label: "Bok", key: "4", title: "Widok z boku (4)" },
   ];
 
+  const projectionOptions: readonly {
+    value: CameraProjection;
+    label: string;
+    title: string;
+  }[] = [
+    {
+      value: "perspective",
+      label: "Persp",
+      title: "Przełącz projekcję kamery (O)",
+    },
+    {
+      value: "orthographic",
+      label: "Orto",
+      title: "Przełącz projekcję kamery (O)",
+    },
+  ];
+
   const clipAxisOptions: readonly { value: ClipAxis; label: string }[] = [
     { value: "off", label: "Wył." },
     { value: "z", label: "Z" },
@@ -76,35 +100,14 @@
 >
   <!-- Row 1: Persp / Orto + Plan / Przekrój popover -->
   <div class="flex items-center gap-2">
-    <div
-      class="pointer-events-auto inline-flex items-center gap-0.5 rounded-md border border-line bg-glass p-0.5 shadow-panel backdrop-blur-md"
-      title="Przełącz projekcję kamery (O)"
-    >
-      <button
-        type="button"
-        onclick={() => (projection = "perspective")}
-        class={[
-          "h-8 rounded-[5px] px-2.5 text-xs font-semibold transition-colors cursor-pointer",
-          projection === "perspective"
-            ? "bg-accent text-white shadow-xs"
-            : "text-ink-muted hover:text-ink",
-        ]}
-      >
-        Persp
-      </button>
-      <button
-        type="button"
-        onclick={() => (projection = "orthographic")}
-        class={[
-          "h-8 rounded-[5px] px-2.5 text-xs font-semibold transition-colors cursor-pointer",
-          projection === "orthographic"
-            ? "bg-accent text-white shadow-xs"
-            : "text-ink-muted hover:text-ink",
-        ]}
-      >
-        Orto
-      </button>
-    </div>
+    <SegmentedControl
+      bind:value={projection}
+      options={projectionOptions}
+      variant="glass"
+      size="sm"
+      fullWidth={false}
+      class="pointer-events-auto"
+    />
 
     <div class="pointer-events-auto">
       <Popover
@@ -114,18 +117,15 @@
         panelClass="w-72"
       >
         {#snippet trigger()}
-          <button
-            type="button"
+          <Button
+            variant="glass"
+            size="md"
+            active={fitsBuildPlate && (planOpen || clipAxis !== "off")}
             onclick={() => (planOpen = !planOpen)}
             aria-expanded={planOpen}
-            class={[
-              "inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-medium shadow-panel backdrop-blur-md transition-colors cursor-pointer",
-              !fitsBuildPlate
-                ? "border-danger/60 bg-danger-soft text-danger"
-                : planOpen || clipAxis !== "off"
-                  ? "border-accent/50 bg-accent-soft text-accent"
-                  : "border-line bg-glass text-ink hover:bg-elevated",
-            ]}
+            class={!fitsBuildPlate
+              ? "border-danger/60 bg-danger-soft text-danger hover:bg-danger-soft"
+              : undefined}
           >
             {#if !fitsBuildPlate}
               <AlertTriangle size={14} />
@@ -135,7 +135,7 @@
               <SlidersHorizontal size={14} />
             {/if}
             <span>Stół i przekrój</span>
-          </button>
+          </Button>
         {/snippet}
 
         <div class="flex flex-col gap-3.5">
@@ -149,11 +149,10 @@
             <div class="flex flex-col gap-1">
               {#each BUILD_PLATE_PRESETS as preset (preset.id)}
                 {@const active = buildPlate === preset.id}
-                <button
-                  type="button"
+                <Pressable
                   onclick={() => (buildPlate = preset.id)}
                   class={[
-                    "flex items-center justify-between rounded-sm border px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer",
+                    "flex items-center justify-between rounded-sm border px-2.5 py-1.5 text-left text-xs",
                     active
                       ? "border-accent/50 bg-accent-soft/70 text-ink"
                       : "border-line-subtle bg-elevated/45 text-ink-secondary hover:bg-elevated hover:text-ink",
@@ -165,7 +164,7 @@
                   <span class="text-[11px] text-ink-muted">
                     {preset.subtitle}
                   </span>
-                </button>
+                </Pressable>
               {/each}
             </div>
           </div>
@@ -186,28 +185,12 @@
               {/if}
             </div>
 
-            <div
-              role="tablist"
-              class="grid grid-cols-4 gap-0.5 rounded-sm border border-line-subtle bg-canvas/80 p-0.5"
-            >
-              {#each clipAxisOptions as opt (opt.value)}
-                {@const active = clipAxis === opt.value}
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onclick={() => handleClipAxisChange(opt.value)}
-                  class={[
-                    "h-7 rounded-[5px] text-xs font-medium transition-colors cursor-pointer",
-                    active
-                      ? "border border-line bg-elevated text-ink shadow-xs"
-                      : "border border-transparent text-ink-muted hover:text-ink",
-                  ]}
-                >
-                  {opt.label}
-                </button>
-              {/each}
-            </div>
+            <SegmentedControl
+              value={clipAxis}
+              options={clipAxisOptions}
+              size="sm"
+              onchange={handleClipAxisChange}
+            />
 
             {#if clipAxis !== "off"}
               <SliderField
@@ -232,14 +215,15 @@
     class="pointer-events-auto inline-flex items-center gap-0.5 rounded-md border border-line bg-glass p-0.5 shadow-panel backdrop-blur-md"
   >
     {#each viewPresets as v (v.id)}
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="xs"
         onclick={() => onSelectView(v.id)}
         title={v.title}
-        class="h-7 rounded-[5px] px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink cursor-pointer"
+        class="h-7 px-2"
       >
         {v.label}
-      </button>
+      </Button>
     {/each}
   </div>
 

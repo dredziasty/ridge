@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { Check, Plus, Tag, X } from "@lucide/svelte";
-  import { Button, InputField, Switch } from "@/shared/ui";
+  import { Button, Chip, InputField, Pressable, Switch } from "@/shared/ui";
   import type { RouteSummary } from "../api/routesApi";
   import { routeState, SUGGESTED_ROUTE_TAGS } from "../state/routes.svelte";
 
@@ -131,16 +131,17 @@
 </script>
 
 {#snippet clearTripDate()}
-  <button
-    type="button"
+  <Button
+    variant="ghost"
+    size="icon-xs"
     disabled={isSavingMeta}
     onclick={() => (tripDateInput = "")}
     title="Wyczyść datę wycieczki"
     aria-label="Wyczyść datę wycieczki"
-    class="flex h-6 w-6 items-center justify-center rounded-sm text-ink-muted transition-colors hover:bg-hover hover:text-ink cursor-pointer disabled:pointer-events-none disabled:opacity-40"
+    class="text-ink-muted hover:bg-hover"
   >
     <X size={13} />
-  </button>
+  </Button>
 {/snippet}
 
 <form onsubmit={saveMeta} class="flex flex-col gap-3">
@@ -176,14 +177,13 @@
           <Tag size={10} />
           <span>{tag}</span>
           {#if canEdit}
-            <button
-              type="button"
+            <Pressable
               onclick={() => removeTag(tag)}
               aria-label={`Usuń tag ${tag}`}
-              class="ml-0.5 rounded-xs hover:text-ink cursor-pointer"
+              class="ml-0.5 inline-flex items-center justify-center rounded-xs hover:text-ink"
             >
               <X size={11} />
-            </button>
+            </Pressable>
           {/if}
         </span>
       {/each}
@@ -215,13 +215,13 @@
       {#if suggestionTags.length > 0}
         <div class="flex flex-wrap gap-1 pt-0.5">
           {#each suggestionTags.slice(0, 8) as sugg (sugg)}
-            <button
-              type="button"
+            <Chip
+              size="xs"
               onclick={() => addTag(sugg)}
-              class="rounded-sm border border-line-subtle bg-elevated/60 px-1.5 py-0.5 text-[10px] text-ink-muted hover:border-line hover:text-ink cursor-pointer"
+              class="bg-elevated/60 text-ink-muted"
             >
               + {sugg}
-            </button>
+            </Chip>
           {/each}
         </div>
       {/if}

@@ -9,6 +9,7 @@
     createRasterStyle,
   } from "@/shared/geo/mapStyles";
   import { createTileTransformRequest } from "@/shared/geo/trailsAsset";
+  import { Button } from "@/shared/ui";
   import { mapState } from "@/features/map/state/map.svelte";
   import { buildCropFootprint } from "../engine/cropFootprint";
   import {
@@ -214,28 +215,32 @@
       >
         <Compass size={12} />
       </div>
-      <button
-        type="button"
+      <Button
+        variant="glass"
+        size="icon-xs"
+        rounded="sm"
         onclick={() => fitToFootprint(true)}
         title="Dopasuj widok do kadru"
         aria-label="Dopasuj widok do kadru"
-        class="flex h-6 w-6 items-center justify-center rounded-sm border border-line bg-glass/90 text-ink-secondary backdrop-blur-sm hover:bg-elevated hover:text-ink cursor-pointer"
+        class="bg-glass/90 text-ink-secondary shadow-none backdrop-blur-sm"
       >
         <Crosshair size={12} />
-      </button>
-      <button
-        type="button"
+      </Button>
+      <Button
+        variant="glass"
+        size="icon-xs"
+        rounded="sm"
         onclick={() => (expanded = !expanded)}
         title={expanded ? "Zmniejsz mini-mapę" : "Powiększ mini-mapę"}
         aria-label={expanded ? "Zmniejsz mini-mapę" : "Powiększ mini-mapę"}
-        class="flex h-6 w-6 items-center justify-center rounded-sm border border-line bg-glass/90 text-ink-secondary backdrop-blur-sm hover:bg-elevated hover:text-ink cursor-pointer"
+        class="bg-glass/90 text-ink-secondary shadow-none backdrop-blur-sm"
       >
         {#if expanded}
           <Minimize2 size={12} />
         {:else}
           <Maximize2 size={12} />
         {/if}
-      </button>
+      </Button>
     </div>
 
     {#if !mapState.mapConfig}

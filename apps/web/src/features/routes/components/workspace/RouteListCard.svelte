@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Box, Calendar, Camera, Printer, Users } from "@lucide/svelte";
   import { preloadRoute } from "@/shared/navigation";
-  import { ActionMenu } from "@/shared/ui";
+  import { ActionMenu, Button, Chip, Pressable } from "@/shared/ui";
   import { mapState } from "@/features/map/state/map.svelte";
   import { formatTripDate } from "@/features/photos/model/photoTypes";
   import { photoState } from "@/features/photos/state/photos.svelte";
@@ -61,8 +61,7 @@
   ]}
 >
   <div class="flex items-center gap-1.5">
-    <button
-      type="button"
+    <Pressable
       aria-pressed={isActive}
       title={item.name}
       onclick={() => {
@@ -73,7 +72,7 @@
           void routeState.loadSavedRoute(item.id);
         }
       }}
-      class="flex min-w-0 flex-1 items-center gap-2.5 bg-transparent p-0 text-left cursor-pointer"
+      class="flex min-w-0 flex-1 items-center gap-2.5 rounded-sm bg-transparent p-0 text-left"
     >
       <RouteThumbnail path={item.thumbnail_path} active={isActive} />
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -92,19 +91,20 @@
           {/if}
         </span>
       </span>
-    </button>
+    </Pressable>
 
     <div class="flex shrink-0 items-center gap-0.5">
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon-sm"
         title="Otwórz w Studio 3D"
         aria-label={`Otwórz ${item.name} w Studio 3D`}
         onclick={onOpenStudio}
         onpointerenter={() => void preloadRoute("/studio/:id")}
-        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-hover hover:text-accent cursor-pointer"
+        class="text-ink-muted hover:bg-hover hover:text-accent"
       >
         <Box size={15} />
-      </button>
+      </Button>
 
       <ActionMenu
         items={menuItems}
@@ -147,57 +147,57 @@
           </span>
         </span>
       {:else if item.shared_with_count > 0}
-        <button
-          type="button"
+        <Chip
+          tone="info"
+          size="xs"
           onclick={onOpenShare}
           title="Zarządzaj udostępnieniem"
-          class="inline-flex h-5 items-center gap-1 rounded-sm border border-info/35 bg-info-soft px-1.5 text-[10px] leading-none font-medium text-info hover:brightness-110 cursor-pointer"
         >
           <Users size={9} />
           <span>Wspólna ({item.shared_with_count})</span>
-        </button>
+        </Chip>
       {/if}
       {#if (item.print_count ?? 0) > 0}
-        <button
-          type="button"
+        <Chip
+          tone="success"
+          size="xs"
           onclick={onOpenDetails}
           title="Otwórz dziennik wydruków"
-          class="inline-flex h-5 items-center gap-1 rounded-sm border border-emerald-500/35 bg-emerald-500/15 px-1.5 text-[10px] leading-none font-medium text-emerald-400 hover:bg-emerald-500/25 cursor-pointer"
         >
           <Printer size={10} />
           <span>
             Wydrukowano{item.print_count > 1 ? ` ×${item.print_count}` : ""}
           </span>
-        </button>
+        </Chip>
       {/if}
       {#if item.planned_for_print}
         {#if item.access_role !== "viewer"}
-          <button
-            type="button"
+          <Chip
+            tone="warning"
+            size="xs"
             onclick={() => void routeState.togglePlannedForPrint(item.id)}
             title="Odznacz „Do wydruku”"
-            class="inline-flex h-5 items-center gap-1 rounded-sm border border-amber-500/35 bg-amber-500/15 px-1.5 text-[10px] leading-none font-medium text-amber-300 hover:bg-amber-500/25 cursor-pointer"
           >
             <span>Do wydruku</span>
-          </button>
+          </Chip>
         {:else}
           <span
-            class="inline-flex h-5 items-center gap-1 rounded-sm border border-amber-500/35 bg-amber-500/15 px-1.5 text-[10px] leading-none font-medium text-amber-300"
+            class="inline-flex h-5 items-center gap-1 rounded-sm border border-warning/35 bg-warning-soft px-1.5 text-[10px] leading-none font-medium text-warning"
           >
             Do wydruku
           </span>
         {/if}
       {/if}
       {#each (item.tags ?? []).slice(0, 3) as tag (tag)}
-        <button
-          type="button"
+        <Chip
+          size="xs"
+          active={routeState.selectedTagFilter === tag}
           onclick={() =>
             (routeState.selectedTagFilter =
               routeState.selectedTagFilter === tag ? null : tag)}
-          class="inline-flex h-5 items-center rounded-sm border border-line-subtle bg-surface/65 px-1.5 text-[10px] leading-none text-ink-secondary hover:border-line hover:text-ink cursor-pointer"
         >
           {tag}
-        </button>
+        </Chip>
       {/each}
       {#if (item.tags?.length ?? 0) > 3}
         <span class="text-[10px] text-ink-muted">

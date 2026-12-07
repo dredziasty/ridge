@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { X } from "@lucide/svelte";
+  import Button from "./Button.svelte";
 
   let {
     open = $bindable(false),
@@ -78,14 +79,15 @@
       >
         <h3 class="m-0 text-sm font-semibold text-ink">{title}</h3>
         {#if dismissible}
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon-sm"
             onclick={close}
             aria-label="Zamknij"
-            class="flex h-7 w-7 items-center justify-center rounded-sm text-ink-muted hover:bg-elevated hover:text-ink cursor-pointer"
+            class="text-ink-muted"
           >
             <X size={16} />
-          </button>
+          </Button>
         {/if}
       </header>
 

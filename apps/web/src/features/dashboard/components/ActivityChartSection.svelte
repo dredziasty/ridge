@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Calendar, ChartColumn } from "@lucide/svelte";
-  import { Badge, SegmentedControl } from "@/shared/ui";
+  import { Badge, Pressable, SegmentedControl } from "@/shared/ui";
   import {
     formatInteger,
     formatKm,
@@ -139,8 +139,7 @@
           {@const isPeak = val > 0 && val === maxVal}
           {@const isHovered = hoveredKey === bucket.key}
           {@const isClickable = granularity === "year" && Boolean(onSelectYear)}
-          <button
-            type="button"
+          <Pressable
             disabled={!isClickable}
             onclick={() => handleBucketClick(bucket)}
             onpointerenter={() => (hoveredKey = bucket.key)}
@@ -156,7 +155,7 @@
               : `${bucket.label}: ${formatKm(bucket.distance_km)}, ${formatSignedAscent(bucket.ascent_m)}`}
             aria-label={`${bucket.label}: ${formatKm(bucket.distance_km)}, ${formatSignedAscent(bucket.ascent_m)}, ${formatTripsCount(bucket.trip_count)}`}
             class={[
-              "group flex h-full flex-col items-center justify-end gap-1.5 rounded-sm px-0.5 outline-none focus-visible:ring-1 focus-visible:ring-accent",
+              "group flex h-full flex-col items-center justify-end gap-1.5 rounded-sm px-0.5",
               isClickable ? "cursor-pointer" : "cursor-default",
             ]}
           >
@@ -196,7 +195,7 @@
             >
               {bucket.label}
             </span>
-          </button>
+          </Pressable>
         {/each}
       </div>
     </div>

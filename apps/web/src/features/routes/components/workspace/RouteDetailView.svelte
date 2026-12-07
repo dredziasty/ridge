@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ArrowLeft, Calendar, Printer, Tag, Users } from "@lucide/svelte";
   import { formatDuration } from "@/shared/geo/elevation";
-  import { ActionMenu } from "@/shared/ui";
+  import { ActionMenu, Button, Chip } from "@/shared/ui";
   import RouteJournalTab from "@/features/photos/components/RouteJournalTab.svelte";
   import { formatTripDate } from "@/features/photos/model/photoTypes";
   import type { RouteSummary } from "../../api/routesApi";
@@ -49,14 +49,15 @@
 <div class="flex flex-col gap-3">
   <!-- Pasek powrotu i menu akcji -->
   <div class="flex items-center justify-between gap-2">
-    <button
-      type="button"
+    <Button
+      variant="ghost"
+      size="sm"
       onclick={onBack}
-      class="inline-flex h-7 items-center gap-1.5 rounded-sm px-1.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink cursor-pointer"
+      class="px-1.5"
     >
       <ArrowLeft size={14} />
       <span>Wszystkie trasy</span>
-    </button>
+    </Button>
 
     <ActionMenu
       items={menuItems}
@@ -91,15 +92,15 @@
     {#if item && (item.trip_date || item.access_role !== "owner" || item.shared_with_count > 0 || item.print_count > 0 || item.planned_for_print || item.tags.length > 0)}
       <div class="flex flex-wrap items-center gap-1 pt-0.5">
         {#if item.trip_date}
-          <button
-            type="button"
+          <Chip
+            size="xs"
             onclick={() => onOpenDetails(item)}
             title="Data wycieczki"
-            class="inline-flex h-5 items-center gap-1 rounded-sm border border-line-subtle bg-surface/65 px-1.5 font-mono text-[10px] leading-none text-ink-secondary tabular-nums hover:border-line hover:text-ink cursor-pointer"
+            class="font-mono tabular-nums"
           >
             <Calendar size={9} class="text-ink-muted" />
             <span>{formatTripDate(item.trip_date)}</span>
-          </button>
+          </Chip>
         {/if}
         {#if item.access_role !== "owner"}
           <span
@@ -112,40 +113,32 @@
             </span>
           </span>
         {:else if item.shared_with_count > 0}
-          <button
-            type="button"
-            onclick={() => onOpenShare(item)}
-            class="inline-flex h-5 items-center gap-1 rounded-sm border border-info/35 bg-info-soft px-1.5 text-[10px] leading-none font-medium text-info hover:brightness-110 cursor-pointer"
-          >
+          <Chip tone="info" size="xs" onclick={() => onOpenShare(item)}>
             <Users size={9} />
             <span>Wspólna ({item.shared_with_count})</span>
-          </button>
+          </Chip>
         {/if}
         {#if item.print_count > 0}
-          <button
-            type="button"
-            onclick={() => onOpenDetails(item)}
-            class="inline-flex h-5 items-center gap-1 rounded-sm border border-emerald-500/35 bg-emerald-500/15 px-1.5 text-[10px] leading-none font-medium text-emerald-400 hover:bg-emerald-500/25 cursor-pointer"
-          >
+          <Chip tone="success" size="xs" onclick={() => onOpenDetails(item)}>
             <Printer size={10} />
             <span>
               Wydrukowano{item.print_count > 1 ? ` ×${item.print_count}` : ""}
             </span>
-          </button>
+          </Chip>
         {/if}
         {#if item.planned_for_print}
           {#if routeState.canEditActiveRoute}
-            <button
-              type="button"
+            <Chip
+              tone="warning"
+              size="xs"
               onclick={() => void routeState.togglePlannedForPrint(item.id)}
               title="Odznacz „Do wydruku”"
-              class="inline-flex h-5 items-center rounded-sm border border-amber-500/35 bg-amber-500/15 px-1.5 text-[10px] leading-none font-medium text-amber-300 hover:bg-amber-500/25 cursor-pointer"
             >
               Do wydruku
-            </button>
+            </Chip>
           {:else}
             <span
-              class="inline-flex h-5 items-center rounded-sm border border-amber-500/35 bg-amber-500/15 px-1.5 text-[10px] leading-none font-medium text-amber-300"
+              class="inline-flex h-5 items-center rounded-sm border border-warning/35 bg-warning-soft px-1.5 text-[10px] leading-none font-medium text-warning"
             >
               Do wydruku
             </span>

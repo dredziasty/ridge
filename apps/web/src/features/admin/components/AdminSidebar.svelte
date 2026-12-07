@@ -1,5 +1,6 @@
 <script lang="ts">
   import { HardDrive, Map, Users } from "@lucide/svelte";
+  import { Pressable } from "@/shared/ui";
   import type { AdminSectionId } from "../model/photoStorageStats";
 
   interface Props {
@@ -48,12 +49,11 @@
     {#each items as item (item.id)}
       {@const Icon = item.icon}
       {@const isActive = activeSection === item.id}
-      <button
-        type="button"
+      <Pressable
         aria-current={isActive ? "page" : undefined}
         onclick={() => onSelect(item.id)}
         class={[
-          "flex shrink-0 items-center justify-between gap-2.5 rounded-md border px-3 py-2 text-left text-[13px] font-medium transition-colors cursor-pointer lg:w-full",
+          "flex shrink-0 items-center justify-between gap-2.5 rounded-md border px-3 py-2 text-left text-[13px] font-medium lg:w-full",
           isActive
             ? "border-accent/30 bg-accent-soft text-accent"
             : "border-transparent text-ink-secondary hover:bg-elevated hover:text-ink",
@@ -75,7 +75,7 @@
             {item.meta}
           </span>
         {/if}
-      </button>
+      </Pressable>
     {/each}
   </nav>
 </aside>
