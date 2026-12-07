@@ -39,3 +39,6 @@ web/src/lib/wasm/
 .serena
 .env
 /apps/web/.svelte-check/
+
+.gemini
+**/.impeccable/config.local.json
