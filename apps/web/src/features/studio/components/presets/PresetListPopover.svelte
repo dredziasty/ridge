@@ -11,7 +11,9 @@
   import {
     ActionMenu,
     Badge,
+    Button,
     Popover,
+    Pressable,
     type ActionMenuItem,
   } from "@/shared/ui";
   import type { StudioPreset } from "../../model/presetConfig";
@@ -93,14 +95,16 @@
   class="min-w-0 flex-1"
 >
   {#snippet trigger()}
-    <button
-      type="button"
+    <Button
+      variant="secondary"
+      size="sm"
+      fullWidth
       onclick={() => (open = !open)}
       aria-expanded={open}
       title={activePreset
         ? `${activePreset.name}${activePreset.description ? ` — ${activePreset.description}` : ""}`
         : "Wybierz preset"}
-      class="flex h-8 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-sm border border-line bg-elevated px-2.5 text-left text-xs text-ink transition-colors hover:border-line-strong hover:bg-elevated/80"
+      class="h-8 min-w-0 justify-between text-left"
     >
       <span class="flex min-w-0 items-center gap-1.5">
         <Bookmark size={13} class="shrink-0 text-ink-muted" />
@@ -121,7 +125,7 @@
           open ? "rotate-180" : "",
         ]}
       />
-    </button>
+    </Button>
   {/snippet}
 
   <div class="flex flex-col gap-1.5">
@@ -156,10 +160,9 @@
                 : "border-transparent hover:border-line-subtle hover:bg-elevated/70",
             ]}
           >
-            <button
-              type="button"
+            <Pressable
               onclick={() => onSelectPreset(preset)}
-              class="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5 text-left"
+              class="flex min-w-0 flex-1 flex-col gap-0.5 rounded-sm text-left"
             >
               <div class="flex items-center gap-1.5">
                 <span class="truncate text-xs font-medium text-ink">
@@ -196,7 +199,7 @@
                   {preset.description}
                 </span>
               {/if}
-            </button>
+            </Pressable>
 
             {#if preset.can_edit}
               <ActionMenu

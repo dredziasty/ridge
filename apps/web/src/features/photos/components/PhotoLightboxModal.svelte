@@ -8,7 +8,7 @@
     Trash2,
     X,
   } from "@lucide/svelte";
-  import { Button } from "@/shared/ui";
+  import { Button, Pressable } from "@/shared/ui";
   import { mapState } from "@/features/map/state/map.svelte";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import {
@@ -140,12 +140,11 @@
     aria-label={photo.original_filename || "Podgląd zdjęcia"}
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-2 backdrop-blur-sm md:p-4"
   >
-    <button
-      type="button"
+    <Pressable
       aria-label="Zamknij podgląd"
       onclick={() => photoState.closeLightbox()}
       class="absolute inset-0 cursor-default border-0 bg-transparent"
-    ></button>
+    />
 
     <div
       bind:this={modalEl}
@@ -174,15 +173,17 @@
       />
 
       {#if !showInfoPanel}
-        <button
-          type="button"
+        <Button
+          variant="glass"
+          size="icon"
+          rounded="full"
           onclick={() => photoState.closeLightbox()}
           aria-label="Zamknij podgląd"
           title="Zamknij (Esc)"
-          class="absolute top-3 right-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-glass text-ink shadow-md transition-colors hover:bg-elevated cursor-pointer"
+          class="absolute top-3 right-3 z-20"
         >
           <X size={16} />
-        </button>
+        </Button>
       {/if}
 
       {#if showInfoPanel}
@@ -201,15 +202,16 @@
                 {/if}
               </p>
             </div>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon-sm"
               onclick={() => photoState.closeLightbox()}
               aria-label="Zamknij"
               title="Zamknij (Esc)"
-              class="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-elevated hover:text-ink cursor-pointer"
+              class="text-ink-muted"
             >
               <X size={15} />
-            </button>
+            </Button>
           </div>
 
           <div class="flex flex-col gap-1.5 rounded-md border border-line-subtle bg-elevated/45 p-2.5 text-xs">
@@ -254,7 +256,7 @@
                 </Button>
                 {#if photo.lon !== null}
                   <Button
-                    size="sm"
+                    size="icon-sm"
                     variant="ghost"
                     onclick={() => void clearPin()}
                     title="Usuń przypięcie z mapy"
@@ -267,10 +269,12 @@
             {/if}
 
             {#if photo.original_url}
-              <a
+              <Button
                 href={photo.original_url}
                 download={photo.original_filename || undefined}
-                class="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-sm border border-line bg-elevated px-3 text-xs font-medium text-ink no-underline transition-colors hover:border-accent/60 hover:bg-hover"
+                size="sm"
+                variant="secondary"
+                fullWidth
               >
                 <Download size={13} />
                 <span>
@@ -279,13 +283,13 @@
                     ({formatBytesCompact(photo.original_size_bytes)})
                   {/if}
                 </span>
-              </a>
+              </Button>
             {/if}
 
             {#if canEdit}
               <Button
                 size="sm"
-                variant={confirmDelete ? "danger" : "ghost"}
+                variant={confirmDelete ? "danger" : "danger-ghost"}
                 fullWidth
                 disabled={isDeleting}
                 onclick={() => void handleDelete()}

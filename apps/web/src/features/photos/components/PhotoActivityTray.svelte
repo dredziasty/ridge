@@ -10,7 +10,7 @@
     Upload,
     X,
   } from "@lucide/svelte";
-  import { Popover } from "@/shared/ui";
+  import { Button, Popover, Pressable } from "@/shared/ui";
   import { formatPolishPlural } from "../model/photoTypes";
   import { photoState } from "../state/photos.svelte";
 
@@ -137,12 +137,11 @@
                 : "border-line bg-glass text-ink",
             ]}
           >
-            <button
-              type="button"
+            <Pressable
               onclick={() => (expanded = !expanded)}
               aria-expanded={expanded}
               title={summaryText}
-              class="inline-flex h-full items-center gap-2 px-3 text-xs font-medium transition-colors hover:bg-elevated/70 cursor-pointer"
+              class="inline-flex h-full items-center gap-2 px-3 text-xs font-medium hover:bg-elevated/70"
             >
               {@render statusIcon()}
               <span class="hidden max-w-[180px] truncate tabular-nums sm:inline">
@@ -163,19 +162,21 @@
                   expanded && "rotate-180",
                 ]}
               />
-            </button>
+            </Pressable>
 
             {#if !isBusy}
               <span class="h-4 w-px bg-line-subtle" aria-hidden="true"></span>
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                rounded="none"
                 onclick={dismissFinished}
                 title="Zamknij"
                 aria-label="Zamknij powiadomienie wysyłania"
-                class="flex h-full w-8 items-center justify-center text-ink-muted transition-colors hover:bg-elevated/70 hover:text-ink cursor-pointer"
+                class="h-full w-8 border-0 text-ink-muted hover:bg-elevated/70"
               >
                 <X size={13} />
-              </button>
+              </Button>
             {/if}
 
             {@render progressLine()}
@@ -192,13 +193,14 @@
                 {processingDone}/{processingTotal} gotowe
               </span>
             {:else if !isBusy}
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="xs"
                 onclick={dismissFinished}
-                class="text-[11px] text-ink-muted hover:text-ink cursor-pointer"
+                class="h-5 px-1.5 text-ink-muted"
               >
                 Wyczyść
-              </button>
+              </Button>
             {/if}
           </div>
 
@@ -225,26 +227,28 @@
                 </div>
 
                 {#if item.status === "error"}
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
                     onclick={() => photoState.retryUpload(item.localId)}
                     title="Ponów wysyłanie"
                     aria-label={`Ponów ${item.filename}`}
-                    class="flex h-5 w-5 shrink-0 items-center justify-center rounded-xs text-ink-muted hover:bg-surface hover:text-ink cursor-pointer"
+                    class="text-ink-muted hover:bg-surface"
                   >
                     <RotateCw size={11} />
-                  </button>
+                  </Button>
                 {/if}
                 {#if item.status === "done" || item.status === "error"}
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
                     onclick={() => photoState.dismissUploadItem(item.localId)}
                     title="Ukryj"
                     aria-label={`Ukryj ${item.filename}`}
-                    class="flex h-5 w-5 shrink-0 items-center justify-center rounded-xs text-ink-muted hover:bg-surface hover:text-ink cursor-pointer"
+                    class="text-ink-muted hover:bg-surface"
                   >
                     <X size={11} />
-                  </button>
+                  </Button>
                 {/if}
               </li>
             {/each}

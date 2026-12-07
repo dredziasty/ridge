@@ -39,12 +39,13 @@
       <span>{isLogging ? "Zapis..." : "Zapisz"}</span>
     </Button>
   {/if}
-  <button
-    type="button"
+  <Button
+    variant="ghost"
+    size="icon-xs"
     onclick={onDismiss}
     aria-label="Zamknij"
-    class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm text-ink-muted hover:bg-elevated hover:text-ink"
+    class="text-ink-muted"
   >
     <X size={13} />
-  </button>
+  </Button>
 </div>

@@ -270,25 +270,28 @@
 
           <div class="flex shrink-0 items-center gap-1">
             {#if entry.studio_config}
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 title="Otwórz tę konfigurację w Studiu 3D"
+                aria-label="Otwórz tę konfigurację w Studiu 3D"
                 onclick={() => onOpenStudioWithConfig(routeId, entry.studio_config)}
-                class="flex h-7 w-7 items-center justify-center rounded-sm text-ink-muted hover:bg-hover hover:text-accent cursor-pointer"
+                class="text-ink-muted hover:bg-hover hover:text-accent"
               >
                 <Box size={14} />
-              </button>
+              </Button>
             {/if}
             {#if canEdit}
-              <button
-                type="button"
+              <Button
+                variant="danger-ghost"
+                size="icon-sm"
                 title="Usuń wpis wydruku"
+                aria-label="Usuń wpis wydruku"
                 disabled={deletingPrintId === entry.id}
                 onclick={() => void removePrint(entry.id)}
-                class="flex h-7 w-7 items-center justify-center rounded-sm text-ink-muted hover:bg-danger-soft hover:text-danger cursor-pointer"
               >
                 <Trash2 size={13} />
-              </button>
+              </Button>
             {/if}
           </div>
         </li>

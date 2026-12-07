@@ -7,7 +7,7 @@
     Maximize2,
     Ruler,
   } from "@lucide/svelte";
-  import { Badge, Button, SliderField } from "@/shared/ui";
+  import { Badge, Button, Chip, SliderField } from "@/shared/ui";
   import { evaluateDfmAlerts, type DfmAlert } from "../engine/dfm";
   import type { PreviewHudStats } from "../engine/scene";
   import {
@@ -102,26 +102,24 @@
       >
         <div class="flex flex-wrap items-center gap-1.5">
           {#each dfmAlerts as alert (alert.id)}
-            <button
-              type="button"
+            <Chip
+              tone={alertTone(alert.severity)}
+              size="sm"
+              rounded="full"
+              active={activeAlertId === alert.id}
               onclick={() => toggleAlert(alert.id)}
               aria-expanded={activeAlertId === alert.id}
-              class={[
-                "cursor-pointer rounded-full transition-transform hover:scale-[1.02] focus:outline-none",
-                activeAlertId === alert.id && "ring-1 ring-ink/40",
-              ]}
+              class="transition-transform hover:scale-[1.02]"
             >
-              <Badge tone={alertTone(alert.severity)}>
-                {#if alert.severity === "error"}
-                  <AlertCircle size={11} />
-                {:else if alert.severity === "warning"}
-                  <AlertTriangle size={11} />
-                {:else}
-                  <Info size={11} />
-                {/if}
-                <span>{alert.badge}</span>
-              </Badge>
-            </button>
+              {#if alert.severity === "error"}
+                <AlertCircle size={11} />
+              {:else if alert.severity === "warning"}
+                <AlertTriangle size={11} />
+              {:else}
+                <Info size={11} />
+              {/if}
+              <span>{alert.badge}</span>
+            </Chip>
           {/each}
         </div>
 

@@ -7,6 +7,7 @@
     TrendingUp,
     Trophy,
   } from "@lucide/svelte";
+  import { Pressable } from "@/shared/ui";
   import {
     formatInteger,
     formatKm,
@@ -89,11 +90,10 @@
       {#if item.record}
         {@const rec = item.record}
         {@const isOpening = openingRouteId === rec.route_id}
-        <button
-          type="button"
+        <Pressable
           onclick={() => onOpenRoute(rec.route_id)}
           disabled={openingRouteId !== null}
-          class="group flex flex-col gap-2 rounded-md border border-line-subtle bg-elevated/55 p-3.5 text-left transition-colors hover:border-accent/50 hover:bg-elevated cursor-pointer disabled:opacity-60"
+          class="group flex flex-col gap-2 rounded-md border border-line-subtle bg-elevated/55 p-3.5 text-left hover:border-accent/50 hover:bg-elevated disabled:opacity-60"
         >
           <div class="flex items-center justify-between gap-2">
             <span
@@ -135,7 +135,7 @@
               </span>
             {/if}
           </div>
-        </button>
+        </Pressable>
       {:else}
         <div
           class="flex flex-col gap-2 rounded-md border border-line-subtle bg-elevated/30 p-3.5"

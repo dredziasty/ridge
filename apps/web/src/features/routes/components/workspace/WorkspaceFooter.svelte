@@ -79,15 +79,15 @@
           label="Akcje dla wybranej trasy"
           triggerClass="h-7 w-7"
         />
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon-sm"
           onclick={() => routeState.clearRoute()}
           title="Odznacz trasę (Esc)"
           aria-label="Odznacz trasę"
-          class="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-ink-secondary hover:bg-elevated hover:text-ink cursor-pointer"
         >
           <X size={14} />
-        </button>
+        </Button>
       </div>
     </div>
   {/if}

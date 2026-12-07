@@ -35,6 +35,7 @@ apps/web/src/
 1. **`shared/ui/` must remain 100% pure:**
    - May import only `svelte`, `@lucide/svelte`, and sibling files inside `shared/ui/`.
    - **FORBIDDEN:** importing anything from `features/`, `shared/api/`, `shared/geo/`, `shared/navigation/`, or `router.ts`.
+   - **FORBIDDEN:** raw `<button>` elements outside the allowlisted interactive primitives in `shared/ui/` (`Button`, `Pressable`, `Chip`, `Switch`, `SegmentedControl`, `ColorSwatches`, `ActionMenu`). Feature components and non-primitive UI wrappers (e.g. `Modal`) must compose `Button`, `Pressable`, `Chip`, or `SegmentedControl` instead (enforced by `just verify-arch`).
    - UI component styles (e.g. `.ridge-range` for `SliderField`) live in `shared/ui/tokens.css`, never in `src/app.css`.
 2. **Strict dependency direction (DAG):**
    ```text

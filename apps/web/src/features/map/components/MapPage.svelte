@@ -2,6 +2,7 @@
   import { untrack } from "svelte";
   import { MapPin, Mountain, PanelLeftOpen, Upload, X } from "@lucide/svelte";
   import { navigateTo } from "@/shared/navigation";
+  import { Button } from "@/shared/ui";
   import PhotoActivityTray from "@/features/photos/components/PhotoActivityTray.svelte";
   import PhotoLightboxModal from "@/features/photos/components/PhotoLightboxModal.svelte";
   import { photoState } from "@/features/photos/state/photos.svelte";
@@ -165,17 +166,18 @@
       class="pointer-events-none absolute top-3 left-3 z-20 flex items-start gap-2"
     >
       {#if panelCollapsed}
-        <button
-          type="button"
+        <Button
+          variant="glass"
+          size="lg"
           onclick={() => (panelCollapsed = false)}
           title="Rozwiń panel"
           aria-label="Rozwiń panel tras"
-          class="pointer-events-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-md border border-line bg-glass px-3 text-sm font-semibold text-ink shadow-panel backdrop-blur-md transition-colors hover:bg-elevated cursor-pointer"
+          class="pointer-events-auto shrink-0 text-sm font-semibold"
         >
           <Mountain size={16} class="text-accent" />
           <span>Ridge</span>
           <PanelLeftOpen size={15} class="text-ink-muted" />
-        </button>
+        </Button>
       {:else}
         <div class="hidden w-[336px] shrink-0 md:block" aria-hidden="true"></div>
       {/if}
@@ -205,14 +207,15 @@
           </strong>
           · Esc anuluje
         </span>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon-xs"
           onclick={() => photoState.cancelPinning()}
           aria-label="Anuluj przypinanie zdjęcia"
-          class="ml-1 flex h-5 w-5 items-center justify-center rounded-sm text-ink-muted hover:bg-elevated hover:text-ink cursor-pointer"
+          class="ml-1 text-ink-muted"
         >
           <X size={13} />
-        </button>
+        </Button>
       </div>
     {/if}
   {:else}
@@ -236,20 +239,20 @@
             Trasa została zmieniona w innej sesji. Twoje niezapisane zmiany są bezpieczne.
           </span>
           <div class="flex items-center justify-end gap-1.5">
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="xs"
               onclick={() => void routeState.reloadConflictingRoute()}
-              class="cursor-pointer rounded-sm bg-accent px-2.5 py-1 text-[11px] font-semibold text-canvas hover:brightness-110"
             >
               Wczytaj nową wersję
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="xs"
               onclick={() => routeState.dismissGeometryConflict()}
-              class="cursor-pointer rounded-sm border border-line bg-elevated px-2 py-1 text-[11px] text-ink-secondary hover:text-ink"
             >
               Zostaw moje
-            </button>
+            </Button>
           </div>
         </div>
       {/if}
@@ -260,14 +263,15 @@
           class="pointer-events-auto flex w-full items-start gap-2 rounded-md border border-info/40 bg-surface/95 px-3 py-2 text-xs text-info shadow-panel backdrop-blur-md"
         >
           <span class="flex-1 leading-relaxed">{routeState.syncNotice}</span>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon-xs"
             onclick={() => routeState.dismissSyncNotice()}
             aria-label="Zamknij powiadomienie synchronizacji"
-            class="shrink-0 cursor-pointer rounded-sm p-0.5 text-info/80 hover:bg-info-soft hover:text-info"
+            class="text-info/80 hover:bg-info-soft hover:text-info"
           >
             <X size={14} />
-          </button>
+          </Button>
         </div>
       {/if}
 
@@ -277,14 +281,15 @@
           class="pointer-events-auto flex w-full items-start gap-2 rounded-md border border-danger/40 bg-surface/95 px-3 py-2 text-xs text-danger shadow-panel backdrop-blur-md"
         >
           <span class="flex-1 leading-relaxed">{routeState.actionError}</span>
-          <button
-            type="button"
+          <Button
+            variant="danger-ghost"
+            size="icon-xs"
             onclick={() => routeState.clearActionError()}
             aria-label="Zamknij komunikat błędu"
-            class="shrink-0 cursor-pointer rounded-sm p-0.5 text-danger/80 hover:bg-danger-soft hover:text-danger"
+            class="text-danger/80"
           >
             <X size={14} />
-          </button>
+          </Button>
         </div>
       {/if}
     </div>

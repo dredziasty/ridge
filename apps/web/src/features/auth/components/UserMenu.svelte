@@ -54,15 +54,17 @@
       </div>
 
       <div class="flex flex-col gap-1">
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
+          fullWidth
           onclick={handleLogout}
           disabled={authState.isBusy}
-          class="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-xs text-ink-secondary transition-colors hover:bg-elevated hover:text-ink disabled:opacity-50"
+          class="justify-start px-2"
         >
           <LogOut size={13} />
           <span>Wyloguj</span>
-        </button>
+        </Button>
       </div>
     </div>
   </Popover>

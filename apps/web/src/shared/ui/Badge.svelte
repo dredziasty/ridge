@@ -1,17 +1,16 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-
-  type Tone = "neutral" | "accent" | "success" | "warning" | "info" | "danger";
+  import type { UiTone } from "./types";
 
   let {
     tone = "neutral",
     children,
   }: {
-    tone?: Tone;
+    tone?: UiTone;
     children?: Snippet;
   } = $props();
 
-  const toneClasses: Record<Tone, string> = {
+  const toneClasses: Record<UiTone, string> = {
     neutral: "bg-elevated text-ink-secondary border-line-subtle",
     accent: "bg-accent-soft text-accent border-accent/30",
     success: "bg-success-soft text-success border-success/30",

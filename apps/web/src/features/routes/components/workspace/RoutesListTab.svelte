@@ -8,7 +8,7 @@
     Tag,
     Upload,
   } from "@lucide/svelte";
-  import { Button, InputField } from "@/shared/ui";
+  import { Button, Chip, InputField, SegmentedControl } from "@/shared/ui";
   import type { RouteSummary } from "../../api/routesApi";
   import {
     routeState,
@@ -120,18 +120,13 @@
 {#if routeState.savedRoutes.length > 0}
   <div class="flex flex-wrap gap-1">
     {#each statusFilterOptions as opt (opt.value)}
-      <button
-        type="button"
+      <Chip
+        size="sm"
+        active={routeState.printStatusFilter === opt.value}
         onclick={() => (routeState.printStatusFilter = opt.value)}
-        class={[
-          "rounded-sm border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer",
-          routeState.printStatusFilter === opt.value
-            ? "border-accent/60 bg-accent-soft text-accent"
-            : "border-line-subtle bg-elevated/45 text-ink-muted hover:border-line hover:text-ink",
-        ]}
       >
         {opt.label}
-      </button>
+      </Chip>
     {/each}
   </div>
 
@@ -139,21 +134,16 @@
     <div class="flex flex-wrap items-center gap-1">
       {#each routeState.availableTags as item (item.tag)}
         {@const active = routeState.selectedTagFilter === item.tag}
-        <button
-          type="button"
+        <Chip
+          size="xs"
+          {active}
           onclick={() =>
             (routeState.selectedTagFilter = active ? null : item.tag)}
-          class={[
-            "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[10px] font-medium transition-colors cursor-pointer",
-            active
-              ? "border-accent/60 bg-accent-soft text-accent"
-              : "border-line-subtle bg-elevated/40 text-ink-muted hover:border-line hover:text-ink",
-          ]}
         >
           <Tag size={9} />
           <span>{item.tag}</span>
           <span class="font-mono opacity-70">{item.count}</span>
-        </button>
+        </Chip>
       {/each}
     </div>
   {/if}
@@ -196,44 +186,30 @@
     </div>
 
     <div class="flex items-center gap-1">
-      <div
-        role="group"
-        aria-label="Sortowanie tras"
-        class="inline-flex rounded-sm border border-line-subtle bg-elevated/45 p-0.5"
-      >
-        {#each sortOptions as opt (opt.value)}
-          <button
-            type="button"
-            onclick={() => routeState.setSortBy(opt.value)}
-            title={opt.title}
-            aria-pressed={routeState.sortBy === opt.value}
-            class={[
-              "rounded-[4px] px-2 py-0.5 text-[10px] font-medium transition-colors cursor-pointer",
-              routeState.sortBy === opt.value
-                ? "bg-accent-soft text-accent"
-                : "text-ink-muted hover:text-ink",
-            ]}
-          >
-            {opt.label}
-          </button>
-        {/each}
-      </div>
+      <SegmentedControl
+        value={routeState.sortBy}
+        options={sortOptions}
+        size="xs"
+        fullWidth={false}
+        onchange={(v) => routeState.setSortBy(v)}
+      />
 
-      <button
-        type="button"
+      <Button
+        variant="secondary"
+        size="icon-xs"
         onclick={() => routeState.toggleSortDir()}
         title={routeState.sortDir === "desc" ? "Malejąco" : "Rosnąco"}
         aria-label={routeState.sortDir === "desc"
           ? "Zmień kierunek sortowania na rosnący"
           : "Zmień kierunek sortowania na malejący"}
-        class="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-line-subtle bg-elevated/45 text-ink-muted transition-colors hover:border-line hover:text-ink cursor-pointer"
+        class="border-line-subtle bg-elevated/45 text-ink-muted"
       >
         {#if routeState.sortDir === "desc"}
           <ArrowDownWideNarrow size={13} />
         {:else}
           <ArrowUpNarrowWide size={13} />
         {/if}
-      </button>
+      </Button>
     </div>
   </div>
 {/if}
