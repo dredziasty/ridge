@@ -1,0 +1,104 @@
+# Production Docker Compose stack for Ridge behind Cloudflare Tunnel.
+#
+# Usage on the local server:
+#   - Host cloudflared tunnel (binds to 127.0.0.1:8080):
+#       docker compose -f compose.server.yaml up -d
+#   - Containerized cloudflared tunnel (requires CLOUDFLARED_TUNNEL_TOKEN in .env):
+#       docker compose -f compose.server.yaml --profile tunnel up -d
+#
+# Cloudflare Tunnel Public Hostname:
+#   - Host cloudflared:          ridge.example.com -> http://127.0.0.1:8080
+#   - Containerized cloudflared: ridge.example.com -> http://ridge-web:80
+
+services:
+  postgres:
+    image: postgis/postgis:18-3.7-alpine
+    container_name: ridge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ridge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-ridge}
+    volumes:
+      - ridge_pgdata:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-ridge} -d ${POSTGRES_DB:-ridge}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ridge-migrate:
+    image: ridge-server:${RIDGE_IMAGE_TAG:-latest}
+    pull_policy: never
+    container_name: ridge-migrate
+    restart: "no"
+    entrypoint: ["/usr/local/bin/sqlx"]
+    command: ["migrate", "run", "--source", "/app/migrations"]
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-ridge}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-ridge}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ridge-server:
+    image: ridge-server:${RIDGE_IMAGE_TAG:-latest}
+    pull_policy: never
+    container_name: ridge-server
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-ridge}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-ridge}
+      RIDGE_BIND_ADDR: 0.0.0.0:3001
+      RIDGE_GRAPH_PATH: /app/data/poland-trails.bin
+      RIDGE_PHOTOS_DIR: /app/data/photos
+    volumes:
+      - ./data:/app/data
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ridge-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3001/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  ridge-web:
+    image: ridge-web:${RIDGE_IMAGE_TAG:-latest}
+    pull_policy: never
+    container_name: ridge-web
+    restart: unless-stopped
+    ports:
+      - "${RIDGE_BIND_IP:-127.0.0.1}:${RIDGE_HTTP_PORT:-8080}:80"
+    depends_on:
+      ridge-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: ridge-cloudflared
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARED_TUNNEL_TOKEN:?Set CLOUDFLARED_TUNNEL_TOKEN in .env}
+    depends_on:
+      ridge-web:
+        condition: service_healthy
+
+volumes:
+  ridge_pgdata:
