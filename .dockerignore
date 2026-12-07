@@ -1,0 +1,27 @@
+.git/
+.gitignore
+.env
+.env.*
+.vscode/
+.gemini/
+.serena/
+.impeccable/
+.old/
+target/
+dist/
+node_modules/
+apps/web/node_modules/
+apps/web/dist/
+apps/web/.svelte-check/
+apps/web/.env.local
+apps/web/src/lib/wasm/
+docs/
+scripts/
+README.md
+AGENTS.md
+justfile
+compose.yaml
+
+# Exclude heavy local datasets/caches, keeping only trails.pmtiles needed by Vite build.
+data/*
+!data/trails.pmtiles
