@@ -1,5 +1,5 @@
 use super::error::RoutingError;
-use crate::dem::{DemService, DemSourceUsed, elevation};
+use crate::dem::{DemService, DemSourceMode, DemSourceUsed, elevation};
 use ridge_core::{RidgeCore, routes::ElevationSample, routing::RouteOutput};
 use std::time::Instant;
 use tracing::info;
@@ -21,7 +21,16 @@ pub async fn calculate_route(
 ) -> Result<CalculatedRoute, RoutingError> {
     let started = Instant::now();
     let route = core.find_route(lon1, lat1, lon2, lat2).await?;
-    let elev_result = elevation::profile_for(dem, &route.coordinates).await;
+    let route_ms = started.elapsed().as_millis();
+
+    let elev_started = Instant::now();
+    // Interactive route planning uses locally cached AWS Terrarium tiles for low-latency feedback;
+    // persisting or explicitly refreshing a route computes the authoritative GUGiK NMT 1 m profile.
+    let elev_result =
+        elevation::profile_for_with_mode(dem, &route.coordinates, Some(DemSourceMode::Terrarium))
+            .await;
+    let elev_ms = elev_started.elapsed().as_millis();
+
     let (elevation_profile, dem_source) = match elev_result {
         Some(res) => (Some(res.profile), Some(res.source)),
         None => (None, None),
@@ -33,6 +42,8 @@ pub async fn calculate_route(
         points = route.coordinates.len(),
         ?ascent_m,
         ?dem_source,
+        route_ms,
+        elev_ms,
         ms = started.elapsed().as_millis(),
         "Route calculated"
     );

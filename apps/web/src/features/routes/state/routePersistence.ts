@@ -29,13 +29,16 @@ export async function persistNewRoute(
   const waypoints = editor.waypoints;
   editor.isSaving = true;
   try {
+    const isGpxTrack = editor.isGpxTrack;
     const saved = await saveRoute({
       name: name.trim() || "Trasa bez nazwy",
       waypoints,
       route_coords: routeCoords,
       distance_km: editor.distanceKm,
-      elevation_profile: profile.elevationProfile,
-      source: editor.isGpxTrack ? "gpx" : "routed",
+      // Let the server compute authoritative GUGiK NMT 1 m elevation for planned routes;
+      // preserve embedded GPX elevation profiles when saving imported GPX tracks.
+      elevation_profile: isGpxTrack ? profile.elevationProfile : null,
+      source: isGpxTrack ? "gpx" : "routed",
       track_timestamps: editor.trackTimestamps,
       trip_date: editor.pendingTripDate,
     });
@@ -43,6 +46,19 @@ export async function persistNewRoute(
       editor.activeRouteId = saved.id;
       editor.pendingTripDate = null;
       editor.clearEditSession();
+      if (!isGpxTrack) {
+        try {
+          const hydrated = await getSavedRoute(saved.id);
+          if (editor.activeRouteId === saved.id) {
+            profile.setElevationFromProfile(
+              hydrated.elevation_profile ?? null,
+              hydrated.ascent_m ?? null,
+            );
+          }
+        } catch {
+          // Keep the preview elevation profile if hydration fails transiently.
+        }
+      }
     }
     await collection.refreshSavedRoutes(setError);
   } catch (error) {
@@ -74,7 +90,8 @@ export async function persistEditedRoute(
       waypoints: editor.waypoints,
       route_coords: editor.routeCoords,
       distance_km: editor.distanceKm,
-      elevation_profile: profile.elevationProfile,
+      // Recompute authoritative GUGiK NMT 1 m elevation when saving edited planned routes.
+      elevation_profile: editor.isGpxTrack ? profile.elevationProfile : null,
       source: editor.isGpxTrack ? "gpx" : "routed",
       track_timestamps: editor.trackTimestamps,
     });

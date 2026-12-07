@@ -42,14 +42,16 @@ export async function fetchCombinedRoute(
   let distanceKm = 0;
   let profile: ElevationSample[] | null = [];
 
+  const segmentPromises: Promise<RouteSegment>[] = [];
   for (let i = 0; i < waypoints.length - 1; i++) {
-    const segment = await cache.getSegment(
-      waypoints[i],
-      waypoints[i + 1],
-      signal,
+    segmentPromises.push(
+      cache.getSegment(waypoints[i], waypoints[i + 1], signal),
     );
-    if (signal.aborted) return null;
+  }
+  const segments = await Promise.all(segmentPromises);
+  if (signal.aborted) return null;
 
+  for (const segment of segments) {
     const firstCoord = coords.length > 0 ? 1 : 0;
     for (let j = firstCoord; j < segment.coordinates.length; j++) {
       coords.push(segment.coordinates[j]);

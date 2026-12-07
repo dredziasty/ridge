@@ -1,6 +1,10 @@
 pub mod engine;
+mod graph_index;
+mod search;
+mod types;
 
-pub use engine::{RouteOutput, RoutingEngine, RoutingError, TrailGraph, haversine_m};
+pub use engine::RoutingEngine;
+pub use types::{RouteOutput, RoutingError, TrailGraph, haversine_m};
 
 use std::sync::{Arc, OnceLock};
 use tracing::{error, info};
