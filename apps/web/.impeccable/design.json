@@ -1,0 +1,561 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T14:05:00.000Z",
+  "title": "Design System: Ridge",
+  "extensions": {
+    "colorMeta": {
+      "alpine-trail-orange": {
+        "role": "primary",
+        "displayName": "Alpine Trail Orange",
+        "canonical": "oklch(70.5% 0.213 47.6)",
+        "tonalRamp": [
+          "oklch(24% 0.075 47.6)",
+          "oklch(35% 0.115 47.6)",
+          "oklch(47% 0.155 47.6)",
+          "oklch(59% 0.195 47.6)",
+          "oklch(70.5% 0.213 47.6)",
+          "oklch(78% 0.175 47.6)",
+          "oklch(87% 0.105 47.6)",
+          "oklch(95% 0.035 47.6)"
+        ]
+      },
+      "alpine-trail-orange-hover": {
+        "role": "primary",
+        "displayName": "Alpine Trail Orange Hover",
+        "canonical": "oklch(75% 0.183 55.9)",
+        "tonalRamp": [
+          "oklch(24% 0.065 55.9)",
+          "oklch(36% 0.105 55.9)",
+          "oklch(49% 0.145 55.9)",
+          "oklch(62% 0.175 55.9)",
+          "oklch(75% 0.183 55.9)",
+          "oklch(82% 0.145 55.9)",
+          "oklch(89% 0.085 55.9)",
+          "oklch(96% 0.028 55.9)"
+        ]
+      },
+      "alpine-trail-orange-soft": {
+        "role": "primary",
+        "displayName": "Alpine Trail Orange Soft",
+        "canonical": "oklch(70.5% 0.213 47.6 / 0.16)",
+        "tonalRamp": [
+          "oklch(24% 0.075 47.6)",
+          "oklch(35% 0.115 47.6)",
+          "oklch(47% 0.155 47.6)",
+          "oklch(59% 0.195 47.6)",
+          "oklch(70.5% 0.213 47.6)",
+          "oklch(78% 0.175 47.6)",
+          "oklch(87% 0.105 47.6)",
+          "oklch(95% 0.035 47.6)"
+        ]
+      },
+      "midnight-basalt": {
+        "role": "neutral",
+        "displayName": "Midnight Basalt",
+        "canonical": "oklch(17.2% 0.011 258)",
+        "tonalRamp": [
+          "oklch(15% 0.009 258)",
+          "oklch(21% 0.013 258)",
+          "oklch(28% 0.016 258)",
+          "oklch(38% 0.016 258)",
+          "oklch(52% 0.014 258)",
+          "oklch(68% 0.011 258)",
+          "oklch(84% 0.007 258)",
+          "oklch(96% 0.003 258)"
+        ]
+      },
+      "slate-surface": {
+        "role": "neutral",
+        "displayName": "Slate Surface",
+        "canonical": "oklch(21.4% 0.015 262)",
+        "tonalRamp": [
+          "oklch(15% 0.010 262)",
+          "oklch(21.4% 0.015 262)",
+          "oklch(29% 0.018 262)",
+          "oklch(40% 0.017 262)",
+          "oklch(54% 0.015 262)",
+          "oklch(70% 0.012 262)",
+          "oklch(85% 0.007 262)",
+          "oklch(96% 0.003 262)"
+        ]
+      },
+      "slate-charcoal": {
+        "role": "neutral",
+        "displayName": "Slate Charcoal",
+        "canonical": "oklch(26.1% 0.020 264)",
+        "tonalRamp": [
+          "oklch(16% 0.012 264)",
+          "oklch(26.1% 0.020 264)",
+          "oklch(34% 0.022 264)",
+          "oklch(45% 0.020 264)",
+          "oklch(58% 0.016 264)",
+          "oklch(72% 0.012 264)",
+          "oklch(86% 0.007 264)",
+          "oklch(96% 0.003 264)"
+        ]
+      },
+      "slate-hover": {
+        "role": "neutral",
+        "displayName": "Slate Hover",
+        "canonical": "oklch(30.6% 0.024 265)",
+        "tonalRamp": [
+          "oklch(16% 0.013 265)",
+          "oklch(24% 0.019 265)",
+          "oklch(30.6% 0.024 265)",
+          "oklch(44% 0.022 265)",
+          "oklch(58% 0.018 265)",
+          "oklch(72% 0.013 265)",
+          "oklch(86% 0.007 265)",
+          "oklch(96% 0.003 265)"
+        ]
+      },
+      "frosted-slate-glass": {
+        "role": "neutral",
+        "displayName": "Frosted Slate Glass",
+        "canonical": "oklch(21.4% 0.015 262 / 0.86)",
+        "tonalRamp": [
+          "oklch(15% 0.010 262)",
+          "oklch(21.4% 0.015 262)",
+          "oklch(29% 0.018 262)",
+          "oklch(40% 0.017 262)",
+          "oklch(54% 0.015 262)",
+          "oklch(70% 0.012 262)",
+          "oklch(85% 0.007 262)",
+          "oklch(96% 0.003 262)"
+        ]
+      },
+      "hairline-subtle": {
+        "role": "neutral",
+        "displayName": "Hairline Subtle",
+        "canonical": "oklch(100% 0 0 / 0.08)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(86% 0 0)",
+          "oklch(96% 0 0)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(100% 0 0 / 0.14)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(86% 0 0)",
+          "oklch(96% 0 0)"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "oklch(100% 0 0 / 0.24)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(86% 0 0)",
+          "oklch(96% 0 0)"
+        ]
+      },
+      "chalk-mist": {
+        "role": "neutral",
+        "displayName": "Chalk Mist",
+        "canonical": "oklch(96.8% 0.005 255)",
+        "tonalRamp": [
+          "oklch(16% 0.005 255)",
+          "oklch(28% 0.007 255)",
+          "oklch(40% 0.009 255)",
+          "oklch(53% 0.009 255)",
+          "oklch(66% 0.008 255)",
+          "oklch(79% 0.007 255)",
+          "oklch(90% 0.006 255)",
+          "oklch(96.8% 0.005 255)"
+        ]
+      },
+      "limestone-secondary": {
+        "role": "neutral",
+        "displayName": "Limestone Secondary",
+        "canonical": "oklch(79.1% 0.017 259)",
+        "tonalRamp": [
+          "oklch(16% 0.008 259)",
+          "oklch(28% 0.013 259)",
+          "oklch(40% 0.016 259)",
+          "oklch(53% 0.018 259)",
+          "oklch(66% 0.018 259)",
+          "oklch(79.1% 0.017 259)",
+          "oklch(89% 0.010 259)",
+          "oklch(96% 0.004 259)"
+        ]
+      },
+      "granite-muted": {
+        "role": "neutral",
+        "displayName": "Granite Muted",
+        "canonical": "oklch(61.5% 0.023 261)",
+        "tonalRamp": [
+          "oklch(16% 0.010 261)",
+          "oklch(27% 0.015 261)",
+          "oklch(39% 0.020 261)",
+          "oklch(50% 0.023 261)",
+          "oklch(61.5% 0.023 261)",
+          "oklch(74% 0.018 261)",
+          "oklch(86% 0.011 261)",
+          "oklch(96% 0.004 261)"
+        ]
+      },
+      "pure-white": {
+        "role": "neutral",
+        "displayName": "Pure White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(28% 0 0)",
+          "oklch(41% 0 0)",
+          "oklch(54% 0 0)",
+          "oklch(67% 0 0)",
+          "oklch(80% 0 0)",
+          "oklch(91% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      },
+      "ridge-danger": {
+        "role": "status",
+        "displayName": "Ridge Danger",
+        "canonical": "oklch(63.7% 0.237 25.3)",
+        "tonalRamp": [
+          "oklch(22% 0.085 25.3)",
+          "oklch(33% 0.135 25.3)",
+          "oklch(45% 0.185 25.3)",
+          "oklch(55% 0.220 25.3)",
+          "oklch(63.7% 0.237 25.3)",
+          "oklch(74% 0.175 25.3)",
+          "oklch(86% 0.095 25.3)",
+          "oklch(95% 0.030 25.3)"
+        ]
+      },
+      "ridge-danger-hover": {
+        "role": "status",
+        "displayName": "Ridge Danger Hover",
+        "canonical": "oklch(70.4% 0.191 22.2)",
+        "tonalRamp": [
+          "oklch(22% 0.075 22.2)",
+          "oklch(34% 0.120 22.2)",
+          "oklch(46% 0.160 22.2)",
+          "oklch(58% 0.190 22.2)",
+          "oklch(70.4% 0.191 22.2)",
+          "oklch(79% 0.145 22.2)",
+          "oklch(88% 0.080 22.2)",
+          "oklch(96% 0.025 22.2)"
+        ]
+      },
+      "ridge-danger-soft": {
+        "role": "status",
+        "displayName": "Ridge Danger Soft",
+        "canonical": "oklch(63.7% 0.237 25.3 / 0.16)",
+        "tonalRamp": [
+          "oklch(22% 0.085 25.3)",
+          "oklch(33% 0.135 25.3)",
+          "oklch(45% 0.185 25.3)",
+          "oklch(55% 0.220 25.3)",
+          "oklch(63.7% 0.237 25.3)",
+          "oklch(74% 0.175 25.3)",
+          "oklch(86% 0.095 25.3)",
+          "oklch(95% 0.030 25.3)"
+        ]
+      },
+      "amber-warning": {
+        "role": "status",
+        "displayName": "Amber Warning",
+        "canonical": "oklch(76.9% 0.188 70.1)",
+        "tonalRamp": [
+          "oklch(24% 0.065 70.1)",
+          "oklch(36% 0.100 70.1)",
+          "oklch(49% 0.135 70.1)",
+          "oklch(63% 0.168 70.1)",
+          "oklch(76.9% 0.188 70.1)",
+          "oklch(84% 0.150 70.1)",
+          "oklch(90% 0.090 70.1)",
+          "oklch(96% 0.030 70.1)"
+        ]
+      },
+      "amber-warning-soft": {
+        "role": "status",
+        "displayName": "Amber Warning Soft",
+        "canonical": "oklch(76.9% 0.188 70.1 / 0.16)",
+        "tonalRamp": [
+          "oklch(24% 0.065 70.1)",
+          "oklch(36% 0.100 70.1)",
+          "oklch(49% 0.135 70.1)",
+          "oklch(63% 0.168 70.1)",
+          "oklch(76.9% 0.188 70.1)",
+          "oklch(84% 0.150 70.1)",
+          "oklch(90% 0.090 70.1)",
+          "oklch(96% 0.030 70.1)"
+        ]
+      },
+      "glacier-info": {
+        "role": "status",
+        "displayName": "Glacier Info",
+        "canonical": "oklch(74.6% 0.160 232.7)",
+        "tonalRamp": [
+          "oklch(23% 0.055 232.7)",
+          "oklch(35% 0.088 232.7)",
+          "oklch(48% 0.120 232.7)",
+          "oklch(61% 0.148 232.7)",
+          "oklch(74.6% 0.160 232.7)",
+          "oklch(83% 0.125 232.7)",
+          "oklch(90% 0.070 232.7)",
+          "oklch(96% 0.022 232.7)"
+        ]
+      },
+      "glacier-info-soft": {
+        "role": "status",
+        "displayName": "Glacier Info Soft",
+        "canonical": "oklch(74.6% 0.160 232.7 / 0.16)",
+        "tonalRamp": [
+          "oklch(23% 0.055 232.7)",
+          "oklch(35% 0.088 232.7)",
+          "oklch(48% 0.120 232.7)",
+          "oklch(61% 0.148 232.7)",
+          "oklch(74.6% 0.160 232.7)",
+          "oklch(83% 0.125 232.7)",
+          "oklch(90% 0.070 232.7)",
+          "oklch(96% 0.022 232.7)"
+        ]
+      },
+      "pine-success": {
+        "role": "status",
+        "displayName": "Pine Success",
+        "canonical": "oklch(72.3% 0.219 149.6)",
+        "tonalRamp": [
+          "oklch(23% 0.075 149.6)",
+          "oklch(35% 0.115 149.6)",
+          "oklch(47% 0.155 149.6)",
+          "oklch(60% 0.195 149.6)",
+          "oklch(72.3% 0.219 149.6)",
+          "oklch(81% 0.165 149.6)",
+          "oklch(89% 0.095 149.6)",
+          "oklch(96% 0.030 149.6)"
+        ]
+      },
+      "pine-success-soft": {
+        "role": "status",
+        "displayName": "Pine Success Soft",
+        "canonical": "oklch(72.3% 0.219 149.6 / 0.16)",
+        "tonalRamp": [
+          "oklch(23% 0.075 149.6)",
+          "oklch(35% 0.115 149.6)",
+          "oklch(47% 0.155 149.6)",
+          "oklch(60% 0.195 149.6)",
+          "oklch(72.3% 0.219 149.6)",
+          "oklch(81% 0.165 149.6)",
+          "oklch(89% 0.095 149.6)",
+          "oklch(96% 0.030 149.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display KPI",
+        "purpose": "Dashboard KPI totals (trips, distance, ascent, GOT points) in tabular monospace."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Auth card title and standalone empty/permission headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sticky top bar titles, active route names in 3D Studio, and modal headers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Primary buttons, inputs, route card titles, navigation items, and modal prose."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase section headers, stat tile labels, filter chips, and status badges."
+      },
+      "telemetry": {
+        "displayName": "Telemetry",
+        "purpose": "Editable slider numeric pills, distances, elevations, dates, and counters."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-panel",
+        "value": "0 12px 32px rgba(0, 0, 0, 0.45)",
+        "purpose": "Structural separation for floating map panels, glass HUD buttons, segmented map toggles, and sync banners."
+      },
+      {
+        "name": "shadow-popover",
+        "value": "0 16px 40px rgba(0, 0, 0, 0.58)",
+        "purpose": "Deep structural separation for transient top-layer popovers, action menus, and modal dialogs."
+      },
+      {
+        "name": "slider-thumb",
+        "value": "0 1px 4px rgba(0, 0, 0, 0.5)",
+        "purpose": "Tactile lift under precision range slider thumbs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "120ms ease",
+        "purpose": "Crisp state transitions for buttons, inputs, chips, segmented tabs, and slider thumb scale."
+      },
+      {
+        "name": "switch-transition",
+        "value": "150ms ease",
+        "purpose": "Toggle switch track fill and knob translation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-visibility Alpine Trail Orange CTA for primary workflow actions such as opening 3D Studio or exporting models.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/></svg><span>Otwórz Studio 3D</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: var(--radius-sm, 6px); border: 1px solid var(--color-accent, #f97316); background: var(--color-accent, #f97316); color: #ffffff; font-family: var(--font-sans, Inter, system-ui, sans-serif); font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; } .ds-btn-primary:hover { background: var(--color-accent-hover, #fb923c); border-color: var(--color-accent-hover, #fb923c); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.6); } .ds-btn-primary:active { filter: brightness(0.95); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default Slate Charcoal action button with 1px hairline border for secondary panel and modal actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Importuj GPX</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: var(--radius-sm, 6px); border: 1px solid var(--color-line, rgba(255, 255, 255, 0.14)); background: var(--color-elevated, #1e2430); color: var(--color-ink, #f3f5f8); font-family: var(--font-sans, Inter, system-ui, sans-serif); font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; } .ds-btn-secondary:hover { background: var(--color-hover, #262e3d); border-color: var(--color-line-strong, rgba(255, 255, 255, 0.24)); } .ds-btn-secondary:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.6); }"
+    },
+    {
+      "name": "Glass Floating Button",
+      "kind": "button",
+      "refersTo": "button-glass",
+      "description": "Frosted translucent 40px HUD button floating above the live topographic map canvas.",
+      "html": "<button type=\"button\" class=\"ds-btn-glass\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"12 2 2 7 12 12 22 7 12 2\"/><polyline points=\"2 17 12 22 22 17\"/><polyline points=\"2 12 12 17 22 12\"/></svg><span>Warstwy</span></button>",
+      "css": ".ds-btn-glass { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: var(--radius-md, 10px); border: 1px solid var(--color-line, rgba(255, 255, 255, 0.14)); background: var(--color-glass, rgba(21, 25, 33, 0.86)); color: var(--color-ink, #f3f5f8); font-family: var(--font-sans, Inter, system-ui, sans-serif); font-size: 12px; font-weight: 500; box-shadow: var(--shadow-panel, 0 12px 32px rgba(0, 0, 0, 0.45)); backdrop-filter: blur(12px); cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; } .ds-btn-glass:hover { background: var(--color-elevated, #1e2430); } .ds-btn-glass:focus-visible { outline: none; box-shadow: var(--shadow-panel, 0 12px 32px rgba(0, 0, 0, 0.45)), 0 0 0 2px rgba(249, 115, 22, 0.6); }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Compact Slate Charcoal text field with 1px border and soft Alpine Trail Orange focus ring.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-route-name\">Nazwa trasy</label><div class=\"ds-input-box\"><input id=\"ds-route-name\" class=\"ds-input\" type=\"text\" value=\"Rysy od Morskiego Oka\" placeholder=\"Wpisz nazwę...\" /></div></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; width: 260px; font-family: var(--font-sans, Inter, system-ui, sans-serif); } .ds-field-label { font-size: 12px; font-weight: 500; color: var(--color-ink-secondary, #b4bcc8); } .ds-input-box { display: flex; align-items: center; height: 36px; padding: 0 10px; border-radius: var(--radius-sm, 6px); border: 1px solid var(--color-line, rgba(255, 255, 255, 0.14)); background: var(--color-elevated, #1e2430); transition: border-color 120ms ease, box-shadow 120ms ease; } .ds-input-box:hover { border-color: var(--color-line-strong, rgba(255, 255, 255, 0.24)); } .ds-input-box:focus-within { border-color: var(--color-accent, #f97316); box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25); } .ds-input { width: 100%; height: 100%; border: none; background: transparent; color: var(--color-ink, #f3f5f8); font-size: 13px; outline: none; } .ds-input::placeholder { color: var(--color-ink-muted, #7c8594); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segmented-control",
+      "description": "Recessed Midnight Basalt tab switcher used across Studio inspector tabs and print mode selectors.",
+      "html": "<div role=\"tablist\" class=\"ds-seg\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-seg-tab ds-seg-tab-active\">1 kolor (STL)</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-seg-tab\">Wielokolor (3MF)</button></div>",
+      "css": ".ds-seg { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: var(--radius-sm, 6px); border: 1px solid var(--color-line-subtle, rgba(255, 255, 255, 0.08)); background: rgba(13, 16, 20, 0.8); font-family: var(--font-sans, Inter, system-ui, sans-serif); } .ds-seg-tab { height: 28px; padding: 0 10px; border-radius: 5px; border: 1px solid transparent; background: transparent; color: var(--color-ink-muted, #7c8594); font-size: 12px; font-weight: 500; cursor: pointer; transition: color 120ms ease, background-color 120ms ease; } .ds-seg-tab:hover { color: var(--color-ink, #f3f5f8); } .ds-seg-tab-active { background: var(--color-elevated, #1e2430); border-color: var(--color-line, rgba(255, 255, 255, 0.14)); color: var(--color-ink, #f3f5f8); } .ds-seg-tab:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.6); }"
+    },
+    {
+      "name": "Filter & Status Chips",
+      "kind": "chip",
+      "refersTo": "chip-neutral",
+      "description": "Compact 20px bordered chips for route tags, active filters, and semantic print/share status.",
+      "html": "<div class=\"ds-chip-row\"><button type=\"button\" class=\"ds-chip ds-chip-neutral\">Tatry</button><button type=\"button\" class=\"ds-chip ds-chip-accent\">Tatry Wysokie</button><button type=\"button\" class=\"ds-chip ds-chip-success\">Wydrukowano ×2</button><button type=\"button\" class=\"ds-chip ds-chip-info\">Wspólna (3)</button></div>",
+      "css": ".ds-chip-row { display: inline-flex; flex-wrap: wrap; gap: 6px; font-family: var(--font-sans, Inter, system-ui, sans-serif); } .ds-chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: var(--radius-sm, 6px); border: 1px solid transparent; font-size: 10px; font-weight: 500; line-height: 1; cursor: pointer; transition: border-color 120ms ease, color 120ms ease, filter 120ms ease; } .ds-chip-neutral { background: rgba(21, 25, 33, 0.65); border-color: var(--color-line-subtle, rgba(255, 255, 255, 0.08)); color: var(--color-ink-secondary, #b4bcc8); } .ds-chip-neutral:hover { border-color: var(--color-line, rgba(255, 255, 255, 0.14)); color: var(--color-ink, #f3f5f8); } .ds-chip-accent { background: var(--color-accent-soft, rgba(249, 115, 22, 0.16)); border-color: rgba(249, 115, 22, 0.4); color: var(--color-accent, #f97316); } .ds-chip-success { background: var(--color-success-soft, rgba(34, 197, 94, 0.16)); border-color: rgba(34, 197, 94, 0.35); color: var(--color-success, #22c55e); } .ds-chip-info { background: var(--color-info-soft, rgba(56, 189, 248, 0.16)); border-color: rgba(56, 189, 248, 0.35); color: var(--color-info, #38bdf8); } .ds-chip-accent:hover, .ds-chip-success:hover, .ds-chip-info:hover { filter: brightness(1.1); } .ds-chip:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.6); }"
+    },
+    {
+      "name": "Stat KPI Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Shadowless Slate Surface KPI card pairing an uppercase Granite Muted label with a tabular monospace display metric.",
+      "html": "<div class=\"ds-kpi-card\"><div class=\"ds-kpi-head\"><span class=\"ds-kpi-label\">Przewyższenie</span><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-kpi-icon\"><polyline points=\"22 7 13.5 15.5 8.5 10.5 2 17\"/><polyline points=\"16 7 22 7 22 13\"/></svg></div><strong class=\"ds-kpi-val\">+18 420 m</strong><span class=\"ds-kpi-sub\">śr. +921 m · -18 110 m</span></div>",
+      "css": ".ds-kpi-card { display: flex; flex-direction: column; gap: 6px; width: 220px; padding: 16px; border-radius: var(--radius-lg, 14px); border: 1px solid var(--color-line, rgba(255, 255, 255, 0.14)); background: var(--color-surface, #151921); font-family: var(--font-sans, Inter, system-ui, sans-serif); } .ds-kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-kpi-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-ink-muted, #7c8594); } .ds-kpi-icon { color: var(--color-accent, #f97316); flex-shrink: 0; } .ds-kpi-val { font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 20px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--color-ink, #f3f5f8); } .ds-kpi-sub { font-size: 11px; color: var(--color-ink-muted, #7c8594); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }"
+    },
+    {
+      "name": "Precision Slider Field",
+      "kind": "custom",
+      "refersTo": "slider-value-pill",
+      "description": "Signature 3D Studio control pairing a tactile orange-rimmed slider thumb with an inline editable monospace numeric pill.",
+      "html": "<div class=\"ds-slider\"><div class=\"ds-slider-head\"><label class=\"ds-slider-label\" for=\"ds-slider-input\">Skala rzeźby</label><div class=\"ds-slider-pill\"><input id=\"ds-slider-input\" class=\"ds-slider-num\" type=\"text\" value=\"1.8\" /><span class=\"ds-slider-unit\">×</span></div></div><input class=\"ds-slider-range\" type=\"range\" min=\"0.5\" max=\"3\" step=\"0.1\" value=\"1.8\" aria-label=\"Skala rzeźby\" /></div>",
+      "css": ".ds-slider { display: flex; flex-direction: column; gap: 6px; width: 260px; font-family: var(--font-sans, Inter, system-ui, sans-serif); } .ds-slider-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; } .ds-slider-label { color: var(--color-ink-secondary, #b4bcc8); } .ds-slider-pill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px; border-radius: var(--radius-sm, 6px); border: 1px solid var(--color-line-subtle, rgba(255, 255, 255, 0.08)); background: rgba(30, 36, 48, 0.7); transition: border-color 120ms ease, background-color 120ms ease; } .ds-slider-pill:hover { border-color: var(--color-line, rgba(255, 255, 255, 0.14)); } .ds-slider-pill:focus-within { border-color: var(--color-accent, #f97316); background: var(--color-elevated, #1e2430); } .ds-slider-num { width: 4ch; border: none; background: transparent; text-align: right; font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-ink, #f3f5f8); outline: none; } .ds-slider-unit { font-family: var(--font-mono, \"JetBrains Mono\", monospace); font-size: 11px; color: var(--color-ink-muted, #7c8594); } .ds-slider-range { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; border-radius: 9999px; background: var(--color-hover, #262e3d); outline: none; cursor: pointer; } .ds-slider-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 9999px; background: var(--color-ink, #f3f5f8); border: 2px solid var(--color-accent, #f97316); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); transition: transform 120ms ease, background-color 120ms ease; } .ds-slider-range:hover::-webkit-slider-thumb { transform: scale(1.12); } .ds-slider-range:active::-webkit-slider-thumb { background: var(--color-accent, #f97316); transform: scale(1.18); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Alpine Instrument",
+    "overview": "Ridge is designed like a precision cartographic and workshop instrument: a calm, dark slate console that steps back so topographic maps, elevation profiles, hiking photographs, and sculpted 3D terrain reliefs command the viewport. Every chrome surface is disciplined, compact, and glare-free—built for both focused post-hike CAD sculpting at a desk and legible trail reference on a phone in the mountains.\n\nA single high-visibility trail blaze—Alpine Trail Orange—cuts through cool geological neutrals to mark primary actions, active routes, focus rings, and physical control indicators. The interface stays quiet and utilitarian: numbers snap into aligned monospace columns, controls respond with crisp tactile feedback, and every pixel earns its place by serving planning, archiving, or printability.\n\nRidge explicitly rejects the visual language of social fitness apps—no neon multi-color gradients, gamified achievement banners, loud marketing cards, or decorative chrome competing with the terrain.",
+    "keyCharacteristics": [
+      "Dark-only geological slate palette (color-scheme: dark) anchored by one high-contrast trail-blaze accent.",
+      "Full-bleed map and 3D viewport canvases framed by compact, translucent HUD controls and docked precision inspectors.",
+      "Instrument-grade typography pairing geometric sans UI labels with tabular monospace telemetry for distances, ascents, coordinates, and millimeter dimensions.",
+      "Hybrid depth model combining flat 1px-bordered tonal surfaces for docked tools with frosted glass and structural drop shadows for map overlays.",
+      "Compact, tactile controls modeled after physical dials and toggle switches with immediate visual state feedback."
+    ],
+    "rules": [
+      {
+        "name": "The Trail Blaze Rule",
+        "body": "Alpine Trail Orange is reserved for primary action, active selection, and focus—never for decorative backgrounds, large card fills, or passive chrome. Like a painted trail marker on basalt rock, its clarity depends on restraint.",
+        "section": "colors"
+      },
+      {
+        "name": "The Translucent Hairline Rule",
+        "body": "Structural boundaries on dark slate use white alpha steps (8%, 14%, 24%) rather than opaque gray hex borders so edges adapt cleanly over both solid surfaces and blurred map tiles.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Status Wash Rule",
+        "body": "Semantic status badges, chips, and alert banners always pair a 16% tinted wash (*-soft) with a 30–40% matching border and full-saturation semantic ink—never full-bleed saturated banners.",
+        "section": "colors"
+      },
+      {
+        "name": "The Telemetry Mono Rule",
+        "body": "Every numeric measurement—kilometers, meters of ascent/descent, millimeters, percentages, GOT points, dates, and counters—must use monospace with tabular-nums so numbers align vertically and never jitter while dragging sliders or panning elevation profiles.",
+        "section": "typography"
+      },
+      {
+        "name": "The Compact Instrument Scale Rule",
+        "body": "Operational UI stays tightly stepped between 11px and 20px; hierarchy comes from weight, uppercase tracking, contrast (chalk-mist vs. granite-muted), and monospace separation rather than oversized display headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Structural Float Rule",
+        "body": "Docked panels, inspector tabs, and dashboard cards stay shadowless and separate via tonal steps and 1px hairlines. Drop shadows and frosted blur appear only when an element floats above another interactive surface (map, 3D scene, or modal backdrop).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep map and 3D canvases full-bleed and visually dominant, using Frosted Slate Glass (rgba(21, 25, 33, 0.86) + 12px blur) and Floating Panel Shadow for floating overlays.",
+      "Do format every numeric readout (km, m, mm, %, GOT points, counts, dates) in JetBrains Mono with tabular-nums.",
+      "Do preserve the single-accent hierarchy: use Alpine Trail Orange (#f97316) for primary CTAs, active selections, and focus rings, and reserve semantic colors strictly for status meaning.",
+      "Do keep docked surfaces shadowless, establishing separation through the four neutral surface steps (#0d1014 -> #151921 -> #1e2430 -> #262e3d) and white-alpha 1px hairlines.",
+      "Do ensure floating panels and toolbars collapse or stack gracefully for mobile field use (e.g., collapsible 332px map panel capped at calc(100vw - 24px) and scrollable mobile admin rail)."
+    ],
+    "donts": [
+      "Don't introduce light-mode surfaces, colorful decorative gradients, gamified fitness badges, or marketing-style hero bloat inside application workspaces.",
+      "Don't add drop shadows to resting docked cards, inspector sections, or stat tiles—shadows are structural signals for floating layers only.",
+      "Don't introduce competing brand accent hues alongside Alpine Trail Orange; secondary colors exist solely for semantic status (danger, warning, info, success).",
+      "Don't render telemetry numbers in proportional sans-serif without tabular-nums, especially inside live sliders, elevation profiles, or KPI grids.",
+      "Don't scatter raw hex colors or ad-hoc border grays in feature components when a semantic token in shared/ui/tokens.css exists."
+    ]
+  }
+}
