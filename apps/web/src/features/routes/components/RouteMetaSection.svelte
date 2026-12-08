@@ -176,7 +176,8 @@
   </Button>
 {/snippet}
 
-<form onsubmit={saveMeta} class="flex flex-col gap-3">
+<div class="flex flex-col gap-3">
+  <form onsubmit={saveMeta} class="flex flex-col gap-3">
   {#if !canEdit}
     <p
       class="m-0 rounded-sm border border-info/35 bg-info-soft px-3 py-2 text-xs text-info"
@@ -260,23 +261,11 @@
     {/if}
   </div>
 
-  <div class="flex flex-col gap-2">
-    {#if canEdit}
-      <div class="rounded-md border border-line-subtle bg-elevated/45 px-3 py-2">
-        <Switch label="Do wydruku" bind:checked={plannedForPrint} />
-      </div>
-    {/if}
-    <div class="rounded-md border border-line-subtle bg-elevated/45 px-3 py-2">
-      <Switch
-        label="Wyłącz ze statystyk"
-        bind:checked={excludeFromStats}
-        disabled={isSavingStats}
-        onchange={handleStatsExclusionChange}
-      />
-    </div>
-  </div>
-
   {#if canEdit}
+    <div class="rounded-md border border-line-subtle bg-elevated/45 px-3 py-2">
+      <Switch label="Do wydruku" bind:checked={plannedForPrint} />
+    </div>
+
     <div class="flex items-center justify-end gap-2">
       {#if savedFeedback}
         <span class="text-xs text-emerald-400">Zapisano</span>
@@ -292,4 +281,16 @@
       </Button>
     </div>
   {/if}
-</form>
+  </form>
+
+  <div class="border-t border-line-subtle pt-3">
+    <div class="rounded-md border border-line-subtle bg-elevated/45 px-3 py-2">
+      <Switch
+        label="Wyłącz ze statystyk"
+        bind:checked={excludeFromStats}
+        disabled={isSavingStats}
+        onchange={handleStatsExclusionChange}
+      />
+    </div>
+  </div>
+</div>
