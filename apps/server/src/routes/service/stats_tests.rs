@@ -23,7 +23,13 @@ fn sample_row(
         tags: tags.iter().map(|t| (*t).to_string()).collect(),
         trip_date: trip_date.and_then(|(y, m, d)| NaiveDate::from_ymd_opt(y, m, d)),
         access_role: access_role.to_string(),
+        exclude_from_stats: false,
     }
+}
+
+fn excluded(mut row: RouteStatRow) -> RouteStatRow {
+    row.exclude_from_stats = true;
+    row
 }
 
 #[test]
@@ -214,4 +220,119 @@ fn matches_frontend_got_and_naismith_formulas() {
     assert_eq!(estimate_got_points(12_600.0, 600.0), 19);
     assert_eq!(estimate_got_points(0.0, 0.0), 0);
     assert_eq!(estimate_hiking_minutes(0.0, 0.0, 0.0), 0);
+}
+
+#[test]
+fn excludes_marked_routes_from_all_stats_sections_and_shared_flag() {
+    let rows = vec![
+        sample_row(
+            "Babia Góra",
+            14_500.0,
+            Some(920.0),
+            900.0,
+            Some(1725.0),
+            &["Beskidy"],
+            Some((2025, 9, 3)),
+            "owner",
+        ),
+        excluded(sample_row(
+            "Ultra test draft",
+            50_000.0,
+            Some(3200.0),
+            3200.0,
+            Some(2499.0),
+            &["Tatry", "Draft"],
+            Some((2026, 8, 10)),
+            "owner",
+        )),
+        excluded(sample_row(
+            "Undated excluded",
+            10_000.0,
+            Some(500.0),
+            500.0,
+            Some(1200.0),
+            &["Draft"],
+            None,
+            "owner",
+        )),
+        excluded(sample_row(
+            "Shared inspiration",
+            30_000.0,
+            Some(1800.0),
+            1800.0,
+            Some(2100.0),
+            &["Karkonosze"],
+            Some((2024, 6, 1)),
+            "viewer",
+        )),
+    ];
+
+    let all = aggregate_user_stats(&rows, StatsScope::All, None);
+    assert!(!all.has_shared_routes);
+    assert_eq!(all.available_years, vec![2025]);
+    assert_eq!(all.undated_count, 0);
+    assert_eq!(all.totals.trip_count, 1);
+    assert_eq!(all.totals.owned_count, 1);
+    assert_eq!(all.totals.shared_count, 0);
+    assert_eq!(all.totals.total_distance_km, 14.5);
+    assert_eq!(all.totals.total_ascent_m, 920.0);
+    assert_eq!(all.totals.avg_ascent_m, Some(920.0));
+    assert_eq!(all.timeline.len(), 1);
+    assert_eq!(all.timeline[0].key, "2025");
+    assert_eq!(
+        all.records.longest_distance.as_ref().unwrap().route_name,
+        "Babia Góra"
+    );
+    assert_eq!(
+        all.records.highest_elevation.as_ref().unwrap().value,
+        1725.0
+    );
+    assert_eq!(all.tags.len(), 1);
+    assert_eq!(all.tags[0].tag, "Beskidy");
+
+    let shared = aggregate_user_stats(&rows, StatsScope::Shared, None);
+    assert_eq!(shared.totals.trip_count, 0);
+    assert!(shared.available_years.is_empty());
+    assert!(shared.records.longest_distance.is_none());
+    assert!(shared.tags.is_empty());
+}
+
+#[test]
+fn handles_all_routes_excluded_as_empty_stats() {
+    let rows = vec![
+        excluded(sample_row(
+            "Planned route",
+            12_000.0,
+            Some(600.0),
+            600.0,
+            Some(1500.0),
+            &["Tatry"],
+            Some((2026, 7, 1)),
+            "owner",
+        )),
+        excluded(sample_row(
+            "Shared viewer route",
+            15_000.0,
+            Some(700.0),
+            700.0,
+            Some(1600.0),
+            &["Beskidy"],
+            None,
+            "viewer",
+        )),
+    ];
+
+    let res = aggregate_user_stats(&rows, StatsScope::All, None);
+    assert!(!res.has_shared_routes);
+    assert!(res.available_years.is_empty());
+    assert_eq!(res.undated_count, 0);
+    assert_eq!(res.totals.trip_count, 0);
+    assert_eq!(res.totals.total_distance_km, 0.0);
+    assert_eq!(res.totals.avg_ascent_m, None);
+    assert!(res.timeline.is_empty());
+    assert!(res.records.longest_distance.is_none());
+    assert!(res.records.biggest_ascent.is_none());
+    assert!(res.records.highest_elevation.is_none());
+    assert!(res.records.steepest_climb.is_none());
+    assert!(res.tags.is_empty());
 }

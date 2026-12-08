@@ -4,7 +4,9 @@ import {
   createSavedRoute as saveRoute,
   getSavedRoute,
   refreshSavedRouteElevation,
+  setRouteStatsExclusion,
   updateSavedRouteGeometry,
+  type RouteSummary,
 } from "../api/routesApi";
 import type { RouteCollectionState } from "./routeCollection.svelte";
 import type { RouteEditorState } from "./routeEditor.svelte";
@@ -218,5 +220,28 @@ export async function refreshRouteElevation(
     return null;
   } finally {
     editor.isRefreshingElevation = false;
+  }
+}
+
+export async function updateRouteStatsExclusion(
+  deps: RoutePersistenceDeps,
+  id: string,
+  excludeFromStats: boolean,
+): Promise<RouteSummary | null> {
+  const { collection, setError } = deps;
+  try {
+    const updated = await setRouteStatsExclusion(id, excludeFromStats);
+    collection.savedRoutes = collection.savedRoutes.map((item) =>
+      item.id === id ? updated : item,
+    );
+    return updated;
+  } catch (err) {
+    console.error("Błąd aktualizacji ustawienia statystyk trasy:", err);
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Nie udało się zaktualizować ustawienia statystyk trasy",
+    );
+    return null;
   }
 }

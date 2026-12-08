@@ -65,6 +65,7 @@ pub async fn find_all_for_user(
              r.ascent_m,
              r.tags,
              r.planned_for_print,
+             (rse.route_id IS NOT NULL) AS exclude_from_stats,
              (SELECT COUNT(*) FROM route_prints rp WHERE rp.route_id = r.id) AS print_count,
              r.thumbnail_path,
              r.trip_date,
@@ -76,6 +77,7 @@ pub async fn find_all_for_user(
          FROM routes r
          LEFT JOIN users o ON o.id = r.user_id
          LEFT JOIN route_shares rs ON rs.route_id = r.id AND rs.user_id = $1
+         LEFT JOIN route_stats_exclusions rse ON rse.route_id = r.id AND rse.user_id = $1
          WHERE r.user_id = $1 OR rs.user_id IS NOT NULL
          ORDER BY r.id DESC",
     )
@@ -97,6 +99,7 @@ pub async fn find_summary_by_id_for_user(
              r.ascent_m,
              r.tags,
              r.planned_for_print,
+             (rse.route_id IS NOT NULL) AS exclude_from_stats,
              (SELECT COUNT(*) FROM route_prints rp WHERE rp.route_id = r.id) AS print_count,
              r.thumbnail_path,
              r.trip_date,
@@ -108,6 +111,7 @@ pub async fn find_summary_by_id_for_user(
          FROM routes r
          LEFT JOIN users o ON o.id = r.user_id
          LEFT JOIN route_shares rs ON rs.route_id = r.id AND rs.user_id = $2
+         LEFT JOIN route_stats_exclusions rse ON rse.route_id = r.id AND rse.user_id = $2
          WHERE r.id = $1",
     )
     .bind(id)
@@ -174,6 +178,7 @@ pub async fn find_by_id_for_user(
              r.geojson,
              r.tags,
              r.planned_for_print,
+             (rse.route_id IS NOT NULL) AS exclude_from_stats,
              (SELECT COUNT(*) FROM route_prints rp WHERE rp.route_id = r.id) AS print_count,
              r.thumbnail_path,
              r.trip_date,
@@ -186,6 +191,7 @@ pub async fn find_by_id_for_user(
          LEFT JOIN users o ON o.id = r.user_id
          LEFT JOIN route_shares rs ON rs.route_id = r.id AND rs.user_id = $2
          LEFT JOIN route_studio_configs rsc ON rsc.route_id = r.id AND rsc.user_id = $2
+         LEFT JOIN route_stats_exclusions rse ON rse.route_id = r.id AND rse.user_id = $2
          WHERE r.id = $1
            AND (r.user_id = $2 OR rs.user_id IS NOT NULL)",
     )

@@ -58,6 +58,7 @@ function mapRouteSummaryFromDto(dto: RouteSummaryDto): RouteSummary {
     ascent_m: dto.ascent_m ?? null,
     tags: Array.isArray(dto.tags) ? dto.tags : [],
     planned_for_print: Boolean(dto.planned_for_print),
+    exclude_from_stats: Boolean(dto.exclude_from_stats),
     print_count: dto.print_count ?? 0,
     thumbnail_path: dto.thumbnail_path ?? null,
     trip_date: dto.trip_date ?? null,
@@ -201,6 +202,18 @@ export async function updateSavedRouteMeta(
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(patch),
+  });
+  return mapRouteSummaryFromDto(dto);
+}
+
+export async function setRouteStatsExclusion(
+  id: string,
+  excludeFromStats: boolean,
+): Promise<RouteSummary> {
+  const dto = await apiJson<RouteSummaryDto>(`/routes/${id}/stats-exclusion`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ exclude_from_stats: excludeFromStats }),
   });
   return mapRouteSummaryFromDto(dto);
 }

@@ -31,6 +31,7 @@ pub fn sanitize_client_id(raw: &str) -> Option<String> {
 pub enum RouteChangeKind {
     Created,
     Meta,
+    StatsExclusion,
     Geometry,
     Elevation,
     Prints,

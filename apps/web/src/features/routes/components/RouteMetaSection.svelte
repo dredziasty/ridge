@@ -23,6 +23,8 @@
   let tagDraft = $state("");
   let savedFeedback = $state(false);
   let savedTimer: ReturnType<typeof setTimeout> | null = null;
+  let excludeFromStats = $state(false);
+  let isSavingStats = $state(false);
   let syncedRouteId: string | null = null;
   let baseline = {
     name: "",
@@ -69,6 +71,36 @@
       }
     });
   });
+
+  $effect(() => {
+    const excluded = Boolean(routeItem.exclude_from_stats);
+    const _routeId = routeItem.id;
+    void _routeId;
+    untrack(() => {
+      if (!isSavingStats) {
+        excludeFromStats = excluded;
+      }
+    });
+  });
+
+  $effect(() => {
+    return () => {
+      if (savedTimer) clearTimeout(savedTimer);
+    };
+  });
+
+  async function handleStatsExclusionChange(next: boolean) {
+    if (isSavingStats) return;
+    isSavingStats = true;
+    try {
+      const updated = await routeState.setExcludeFromStats(routeItem.id, next);
+      excludeFromStats = updated
+        ? updated.exclude_from_stats
+        : Boolean(routeItem.exclude_from_stats);
+    } finally {
+      isSavingStats = false;
+    }
+  }
 
   let suggestionTags = $derived.by(() => {
     const existing = new Set(tags.map((t) => t.toLowerCase()));
@@ -144,7 +176,8 @@
   </Button>
 {/snippet}
 
-<form onsubmit={saveMeta} class="flex flex-col gap-3">
+<div class="flex flex-col gap-3">
+  <form onsubmit={saveMeta} class="flex flex-col gap-3">
   {#if !canEdit}
     <p
       class="m-0 rounded-sm border border-info/35 bg-info-soft px-3 py-2 text-xs text-info"
@@ -248,4 +281,16 @@
       </Button>
     </div>
   {/if}
-</form>
+  </form>
+
+  <div class="border-t border-line-subtle pt-3">
+    <div class="rounded-md border border-line-subtle bg-elevated/45 px-3 py-2">
+      <Switch
+        label="Wyłącz ze statystyk"
+        bind:checked={excludeFromStats}
+        disabled={isSavingStats}
+        onchange={handleStatsExclusionChange}
+      />
+    </div>
+  </div>
+</div>

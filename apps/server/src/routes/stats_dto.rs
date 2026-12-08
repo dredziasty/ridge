@@ -7,6 +7,11 @@ pub struct RouteStatsQuery {
     pub year: Option<i32>,
 }
 
+#[derive(Debug, Clone, Deserialize)]
+pub struct SetRouteStatsExclusionPayload {
+    pub exclude_from_stats: bool,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct StatsTotalsDto {
     pub trip_count: i64,

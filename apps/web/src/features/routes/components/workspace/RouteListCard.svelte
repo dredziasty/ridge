@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Box, Calendar, Camera, Printer, Users } from "@lucide/svelte";
+  import { Box, Calendar, Camera, EyeOff, Printer, Users } from "@lucide/svelte";
   import { preloadRoute } from "@/shared/navigation";
   import { ActionMenu, Button, Chip, Pressable } from "@/shared/ui";
   import { mapState } from "@/features/map/state/map.svelte";
@@ -113,7 +113,7 @@
     </div>
   </div>
 
-  {#if item.access_role !== "owner" || item.shared_with_count > 0 || (item.tags?.length ?? 0) > 0 || item.planned_for_print || (item.print_count ?? 0) > 0 || photoCount > 0 || item.trip_date}
+  {#if item.access_role !== "owner" || item.shared_with_count > 0 || (item.tags?.length ?? 0) > 0 || item.planned_for_print || item.exclude_from_stats || (item.print_count ?? 0) > 0 || photoCount > 0 || item.trip_date}
     <div class="flex flex-wrap items-center gap-1">
       {#if item.trip_date}
         <span
@@ -187,6 +187,16 @@
             Do wydruku
           </span>
         {/if}
+      {/if}
+      {#if item.exclude_from_stats}
+        <Chip
+          size="xs"
+          onclick={() => void routeState.toggleExcludeFromStats(item.id)}
+          title="Uwzględnij ponownie w statystykach"
+        >
+          <EyeOff size={9} />
+          <span>Poza statystykami</span>
+        </Chip>
       {/if}
       {#each (item.tags ?? []).slice(0, 3) as tag (tag)}
         <Chip

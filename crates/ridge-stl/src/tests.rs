@@ -416,6 +416,46 @@ fn tolerance_test_stl_is_watertight_and_compact() {
 }
 
 #[test]
+fn minimum_4mm_magnet_mounts_and_tolerance_test_are_watertight() {
+    let grid = sample_hill_grid();
+    let route = vec![[1_000.0, 900.0], [2_000.0, 1_500.0], [3_000.0, 2_100.0]];
+
+    for mount_type in [
+        MountType::MagnetCenter,
+        MountType::MagnetDual,
+        MountType::MagnetQuad,
+    ] {
+        let opts = InlayOptions {
+            size_mm: 120.0,
+            base_mm: 6.0,
+            mount_type: Some(mount_type),
+            magnet_enabled: true,
+            magnet_diameter_mm: 4.0,
+            magnet_depth_mm: 2.0,
+            ..InlayOptions::default()
+        };
+        opts.validate().expect("4 mm magnet diameter must be valid");
+        let model = build_inlay_model(&grid, &route, &opts).unwrap();
+        assert_watertight_mesh(&model.base, &format!("magnet_4mm_{mount_type:?}"));
+        assert_eq!(
+            model.dfm.mount_pockets_placed,
+            mount_type.requested_pocket_count(),
+            "Expected all 4 mm pockets placed for {mount_type:?}"
+        );
+    }
+
+    let test_opts = InlayOptions {
+        mount_type: Some(MountType::MagnetCenter),
+        magnet_enabled: true,
+        magnet_diameter_mm: 4.0,
+        magnet_depth_mm: 2.0,
+        ..InlayOptions::default()
+    };
+    let (tol_mesh, _) = build_tolerance_test_mesh(&test_opts).unwrap();
+    assert_watertight_mesh(&tol_mesh, "tolerance_test_magnet_4mm");
+}
+
+#[test]
 fn peak_markers_on_route_and_off_route_are_watertight() {
     let grid = sample_hill_grid();
     let route = vec![[800.0, 1_500.0], [2_000.0, 1_500.0], [3_200.0, 1_500.0]];

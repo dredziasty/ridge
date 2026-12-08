@@ -25,6 +25,7 @@ import {
   persistEditedRoute,
   persistNewRoute,
   refreshRouteElevation,
+  updateRouteStatsExclusion,
   type LoadRouteOptions,
 } from "./routePersistence";
 import { RouteProfileState } from "./routeProfile.svelte";
@@ -272,6 +273,14 @@ class RouteState {
     const existing = this.collection.savedRoutes.find((r) => r.id === id);
     if (!existing) return false;
     return (await this.updateRouteMeta(id, { planned_for_print: !existing.planned_for_print })) !== null;
+  }
+  setExcludeFromStats(id: string, excludeFromStats: boolean) {
+    return updateRouteStatsExclusion(this.persistenceDeps, id, excludeFromStats);
+  }
+  async toggleExcludeFromStats(id: string): Promise<boolean> {
+    const existing = this.collection.savedRoutes.find((r) => r.id === id);
+    if (!existing) return false;
+    return (await this.setExcludeFromStats(id, !existing.exclude_from_stats)) !== null;
   }
   fetchPrints(routeId: string) { return this.collection.fetchPrints(routeId); }
   logRoutePrint(routeId: string, payload: CreateRoutePrintPayload) {

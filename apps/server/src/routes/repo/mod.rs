@@ -16,4 +16,4 @@ pub use queries::{
     find_by_id_for_user, find_missing_thumbnails_for_user, find_route_member_ids,
 };
 pub use shares::{delete_share, list_shares, upsert_share};
-pub use stats::{RouteStatRow, find_user_route_stats};
+pub use stats::{RouteStatRow, find_user_route_stats, set_route_stats_exclusion};
