@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { ChartColumn, Mountain, PanelLeftClose, Settings } from "@lucide/svelte";
+  import { ChartColumn, PanelLeftClose, Settings } from "@lucide/svelte";
   import { navigateTo, preloadRoute } from "@/shared/navigation";
-  import { Button, SegmentedControl } from "@/shared/ui";
+  import { Button, RidgeLogo, SegmentedControl } from "@/shared/ui";
   import UserMenu from "@/features/auth/components/UserMenu.svelte";
   import { authState } from "@/features/auth/state/auth.svelte";
 
@@ -25,11 +25,7 @@
   class="flex items-center justify-between gap-2 border-b border-line-subtle px-3.5 py-2.5"
 >
   <div class="flex items-center gap-2">
-    <div
-      class="flex h-7 w-7 items-center justify-center rounded-sm bg-accent-soft text-accent"
-    >
-      <Mountain size={16} />
-    </div>
+    <RidgeLogo variant="tile" size={28} />
     <span class="text-sm font-semibold tracking-tight text-ink">Ridge</span>
   </div>
 

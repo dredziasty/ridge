@@ -1,8 +1,8 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { MapPin, Mountain, PanelLeftOpen, Upload, X } from "@lucide/svelte";
+  import { MapPin, PanelLeftOpen, Upload, X } from "@lucide/svelte";
   import { navigateTo } from "@/shared/navigation";
-  import { Button } from "@/shared/ui";
+  import { Button, RidgeLogo } from "@/shared/ui";
   import PhotoActivityTray from "@/features/photos/components/PhotoActivityTray.svelte";
   import PhotoLightboxModal from "@/features/photos/components/PhotoLightboxModal.svelte";
   import { photoState } from "@/features/photos/state/photos.svelte";
@@ -174,7 +174,7 @@
           aria-label="Rozwiń panel tras"
           class="pointer-events-auto shrink-0 text-sm font-semibold"
         >
-          <Mountain size={16} class="text-accent" />
+          <RidgeLogo variant="mark" size={16} />
           <span>Ridge</span>
           <PanelLeftOpen size={15} class="text-ink-muted" />
         </Button>
