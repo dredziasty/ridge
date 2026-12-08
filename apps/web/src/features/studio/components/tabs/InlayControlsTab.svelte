@@ -106,7 +106,7 @@
     <SliderField
       label="Średnica magnesu"
       bind:value={inlayOptions.magnet_diameter_mm}
-      min={5}
+      min={4}
       max={25}
       step={0.5}
       inputStep={0.1}
