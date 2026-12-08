@@ -25,8 +25,6 @@
   let savedTimer: ReturnType<typeof setTimeout> | null = null;
   let excludeFromStats = $state(false);
   let isSavingStats = $state(false);
-  let statsSavedFeedback = $state(false);
-  let statsSavedTimer: ReturnType<typeof setTimeout> | null = null;
   let syncedRouteId: string | null = null;
   let baseline = {
     name: "",
@@ -88,7 +86,6 @@
   $effect(() => {
     return () => {
       if (savedTimer) clearTimeout(savedTimer);
-      if (statsSavedTimer) clearTimeout(statsSavedTimer);
     };
   });
 
@@ -97,17 +94,9 @@
     isSavingStats = true;
     try {
       const updated = await routeState.setExcludeFromStats(routeItem.id, next);
-      if (updated) {
-        excludeFromStats = updated.exclude_from_stats;
-        statsSavedFeedback = true;
-        if (statsSavedTimer) clearTimeout(statsSavedTimer);
-        statsSavedTimer = setTimeout(() => {
-          statsSavedFeedback = false;
-          statsSavedTimer = null;
-        }, 2000);
-      } else {
-        excludeFromStats = Boolean(routeItem.exclude_from_stats);
-      }
+      excludeFromStats = updated
+        ? updated.exclude_from_stats
+        : Boolean(routeItem.exclude_from_stats);
     } finally {
       isSavingStats = false;
     }
@@ -187,7 +176,6 @@
   </Button>
 {/snippet}
 
-<div class="flex flex-col gap-4">
 <form onsubmit={saveMeta} class="flex flex-col gap-3">
   {#if !canEdit}
     <p
@@ -272,11 +260,23 @@
     {/if}
   </div>
 
-  {#if canEdit}
+  <div class="flex flex-col gap-2">
+    {#if canEdit}
+      <div class="rounded-md border border-line-subtle bg-elevated/45 px-3 py-2">
+        <Switch label="Do wydruku" bind:checked={plannedForPrint} />
+      </div>
+    {/if}
     <div class="rounded-md border border-line-subtle bg-elevated/45 px-3 py-2">
-      <Switch label="Do wydruku" bind:checked={plannedForPrint} />
+      <Switch
+        label="Wyłącz ze statystyk"
+        bind:checked={excludeFromStats}
+        disabled={isSavingStats}
+        onchange={handleStatsExclusionChange}
+      />
     </div>
+  </div>
 
+  {#if canEdit}
     <div class="flex items-center justify-end gap-2">
       {#if savedFeedback}
         <span class="text-xs text-emerald-400">Zapisano</span>
@@ -293,22 +293,3 @@
     </div>
   {/if}
 </form>
-
-<div class="flex flex-col gap-1.5 border-t border-line-subtle pt-3">
-  <div class="flex items-center justify-between gap-2">
-    <span class="text-xs font-medium text-ink-secondary">Statystyki</span>
-    {#if statsSavedFeedback}
-      <span class="text-[11px] text-emerald-400">Zapisano</span>
-    {/if}
-  </div>
-  <div class="rounded-md border border-line-subtle bg-elevated/45 px-3 py-2">
-    <Switch
-      label="Wyłącz ze statystyk"
-      description="Nie wliczaj tej trasy do Twoich statystyk (dystans, przewyższenia, rekordy)."
-      bind:checked={excludeFromStats}
-      disabled={isSavingStats}
-      onchange={handleStatsExclusionChange}
-    />
-  </div>
-</div>
-</div>
