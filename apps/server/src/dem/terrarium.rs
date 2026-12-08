@@ -22,6 +22,7 @@ const DEM_FETCH_CONCURRENCY: usize = 8;
 
 /// Samples a list of `(lon, lat)` points from AWS Terrarium tiles, stepping down zoom
 /// (`13 -> 10`) if any required tile or pixel has a void.
+#[tracing::instrument(name = "dem.terrarium", skip_all, fields(points = points.len()))]
 pub async fn sample_points_terrarium(
     dem: &DemService,
     points: &[(f64, f64)],

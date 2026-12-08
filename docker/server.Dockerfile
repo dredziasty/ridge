@@ -77,6 +77,7 @@ COPY apps/server/migrations /app/migrations
 ENV RIDGE_BIND_ADDR=0.0.0.0:3001 \
     RIDGE_GRAPH_PATH=/app/data/poland-trails.bin \
     RIDGE_PHOTOS_DIR=/app/data/photos \
+    RIDGE_LOG_FORMAT=json \
     RUST_LOG=info,sqlx=warn
 
 USER ridge:ridge

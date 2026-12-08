@@ -5,6 +5,7 @@ use super::{
 use crate::{
     auth::{AuthState, AuthUser, config::extract_origin},
     error::ApiError,
+    telemetry::metrics::WsConnectionGuard,
 };
 use axum::{
     extract::{
@@ -121,6 +122,7 @@ async fn handle_socket(
     is_admin: bool,
     client_id: Option<String>,
 ) {
+    let _ws_guard = WsConnectionGuard::enter();
     let mut rx = hub.subscribe();
     let mut ping_interval = tokio::time::interval(KEEPALIVE_PING_INTERVAL);
     // Skip immediate initial tick.

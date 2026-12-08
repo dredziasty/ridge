@@ -3,13 +3,14 @@ use super::{
     queue::JobQueue,
     repo,
 };
+use crate::telemetry::metrics::record_job_execution;
 use sqlx::PgPool;
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tokio::sync::{Notify, watch};
 use tokio::task::JoinHandle;
-use tracing::{debug, info, warn};
+use tracing::{Instrument, debug, info, warn};
 
 const IDLE_POLL_INTERVAL: Duration = Duration::from_secs(5);
 const SWEEP_INTERVAL: Duration = Duration::from_secs(60);
@@ -150,43 +151,63 @@ async fn execute_claimed_job(
     handlers: &HashMap<&'static str, Arc<dyn JobHandler>>,
     job: &ClaimedJob,
 ) {
-    let Some(handler) = handlers.get(job.kind.as_str()) else {
-        let _ = repo::mark_failed(db, job.id, "No registered handler for job kind").await;
-        return;
-    };
+    let span = tracing::info_span!(
+        "job.execute",
+        "otel.name" = %format!("job {}", job.kind),
+        "otel.kind" = "consumer",
+        job.id = %job.id,
+        job.kind = %job.kind,
+        job.attempt = job.attempts,
+        worker.id = %worker_id,
+    );
 
-    debug!(job_id = %job.id, kind = %job.kind, attempt = job.attempts, worker = %worker_id, "Running background job");
-    match handler.handle(job).await {
-        Ok(result) => {
-            if let Err(err) = repo::mark_succeeded(db, job.id, result.as_ref()).await {
-                warn!(error = %err, job_id = %job.id, "Failed to mark background job succeeded");
+    async move {
+        let Some(handler) = handlers.get(job.kind.as_str()) else {
+            record_job_execution(&job.kind, 0.0, "failed");
+            let _ = repo::mark_failed(db, job.id, "No registered handler for job kind").await;
+            return;
+        };
+
+        let started = Instant::now();
+        debug!(job_id = %job.id, kind = %job.kind, attempt = job.attempts, worker = %worker_id, "Running background job");
+        match handler.handle(job).await {
+            Ok(result) => {
+                record_job_execution(&job.kind, started.elapsed().as_secs_f64(), "succeeded");
+                if let Err(err) = repo::mark_succeeded(db, job.id, result.as_ref()).await {
+                    warn!(error = %err, job_id = %job.id, "Failed to mark background job succeeded");
+                }
             }
-        }
-        Err(exec_err) => {
-            let msg: String = exec_err.message().chars().take(500).collect();
-            if exec_err.is_retryable() && job.has_retries_left() {
-                let backoff = retry_backoff_secs(job.attempts);
-                warn!(
-                    job_id = %job.id,
-                    kind = %job.kind,
-                    attempt = job.attempts,
-                    backoff_secs = backoff,
-                    error = %msg,
-                    "Background job failed transiently; scheduling retry"
-                );
-                let _ = repo::mark_retry(db, job.id, &msg, backoff).await;
-            } else {
-                warn!(
-                    job_id = %job.id,
-                    kind = %job.kind,
-                    attempt = job.attempts,
-                    error = %msg,
-                    "Background job failed permanently"
-                );
-                let _ = repo::mark_failed(db, job.id, &msg).await;
+            Err(exec_err) => {
+                let elapsed = started.elapsed().as_secs_f64();
+                let msg: String = exec_err.message().chars().take(500).collect();
+                if exec_err.is_retryable() && job.has_retries_left() {
+                    record_job_execution(&job.kind, elapsed, "retry");
+                    let backoff = retry_backoff_secs(job.attempts);
+                    warn!(
+                        job_id = %job.id,
+                        kind = %job.kind,
+                        attempt = job.attempts,
+                        backoff_secs = backoff,
+                        error = %msg,
+                        "Background job failed transiently; scheduling retry"
+                    );
+                    let _ = repo::mark_retry(db, job.id, &msg, backoff).await;
+                } else {
+                    record_job_execution(&job.kind, elapsed, "failed");
+                    warn!(
+                        job_id = %job.id,
+                        kind = %job.kind,
+                        attempt = job.attempts,
+                        error = %msg,
+                        "Background job failed permanently"
+                    );
+                    let _ = repo::mark_failed(db, job.id, &msg).await;
+                }
             }
         }
     }
+    .instrument(span)
+    .await;
 }
 
 async fn maintenance_loop(

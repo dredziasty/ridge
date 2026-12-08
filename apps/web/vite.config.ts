@@ -26,6 +26,10 @@ export default defineConfig({
               name: "maplibre",
               test: /[\\/]node_modules[\\/](maplibre-gl|pmtiles)[\\/]/,
             },
+            {
+              name: "otel",
+              test: /[\\/]node_modules[\\/](@opentelemetry|web-vitals)[\\/]/,
+            },
           ],
         },
       },

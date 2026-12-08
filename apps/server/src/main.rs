@@ -12,6 +12,7 @@ mod routes;
 mod routing;
 mod state;
 mod storage;
+mod telemetry;
 mod tiles;
 
 use auth::{
@@ -37,18 +38,16 @@ use sqlx::postgres::PgPoolOptions;
 use state::AppState;
 use std::sync::Arc;
 use storage::{LocalPhotoStorage, PhotoStorage};
-use tower_http::trace::{DefaultOnRequest, DefaultOnResponse, TraceLayer};
-use tracing::{Level, info};
-use tracing_subscriber::EnvFilter;
+use telemetry::{TelemetryConfig, WebTelemetryService};
+use tracing::info;
 
 #[tokio::main]
 async fn main() {
     dotenvy::dotenv().ok();
 
-    let env_filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new("info,ridge_server=debug,ridge_core=debug"));
-
-    tracing_subscriber::fmt().with_env_filter(env_filter).init();
+    let telemetry_config = TelemetryConfig::from_env();
+    let telemetry_guard = telemetry::init(&telemetry_config);
+    let web_telemetry = Arc::new(WebTelemetryService::from_config(&telemetry_config));
 
     let database_url =
         std::env::var("DATABASE_URL").expect("DATABASE_URL must be set in .env or environment");
@@ -74,6 +73,13 @@ async fn main() {
     let tile_cache = Arc::new(
         TieredTileCache::open("data/tile_cache.redb", CacheConfig::server_default())
             .expect("Failed to initialize server tile cache"),
+    );
+
+    let db_for_metrics = db.clone();
+    let cache_for_metrics = Arc::clone(&tile_cache);
+    telemetry::metrics::register_runtime_gauges(
+        move || (u64::from(db_for_metrics.size()), db_for_metrics.num_idle() as u64),
+        move || cache_for_metrics.ram_snapshot(),
     );
 
     let oidc = Arc::new(OidcClient::new(auth_config.clone()));
@@ -172,6 +178,7 @@ async fn main() {
 
     let authenticated_routes = Router::new()
         .merge(auth::authenticated_router())
+        .merge(telemetry::authenticated_router(Arc::clone(&web_telemetry)))
         .merge(realtime::router())
         .merge(routing::router())
         .merge(routes::router(Arc::clone(&export_limiter)))
@@ -187,22 +194,14 @@ async fn main() {
 
     let app = Router::new()
         .merge(health::router())
+        .merge(telemetry::public_router(web_telemetry))
         .merge(auth::public_router())
         .merge(authenticated_routes)
+        .route_layer(middleware::from_fn(
+            telemetry::record_matched_route_middleware,
+        ))
         .layer(middleware::from_fn(security_headers))
-        .layer(
-            TraceLayer::new_for_http()
-                .make_span_with(|req: &Request| {
-                    tracing::span!(
-                        Level::DEBUG,
-                        "http_request",
-                        method = %req.method(),
-                        path = %req.uri().path(),
-                    )
-                })
-                .on_request(DefaultOnRequest::new().level(Level::DEBUG))
-                .on_response(DefaultOnResponse::new().level(Level::DEBUG)),
-        )
+        .layer(middleware::from_fn(telemetry::http_telemetry_middleware))
         .with_state(state);
 
     let bind_addr =
@@ -230,6 +229,7 @@ async fn main() {
     info!("Flushing pending tile cache writes before shutdown...");
     cache_for_shutdown.flush().await;
     info!("ridge-server shutdown complete");
+    telemetry_guard.shutdown();
 }
 
 async fn security_headers(req: Request, next: Next) -> Response {

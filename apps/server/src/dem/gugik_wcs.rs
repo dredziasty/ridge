@@ -165,6 +165,7 @@ fn plan_wcs_request(corners_lon_lat: &[(f64, f64); 4], target_pixel_m: f64) -> O
 ///
 /// Returns `None` on timeout, HTTP error, non-TIFF response, or oversized extent so the
 /// caller can seamlessly fall back to AWS Terrarium.
+#[tracing::instrument(name = "dem.gugik_wcs", skip_all)]
 pub async fn fetch_wcs_raster(
     dem: &DemService,
     corners_lon_lat: &[(f64, f64); 4],

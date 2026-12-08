@@ -19,6 +19,7 @@ const MAX_BATCH_POINTS: usize = 80;
 /// Returns a vector of the exact same length as `points`, where `Some(h)` is a valid
 /// GUGiK elevation in meters and `None` indicates either out-of-Poland, GUGiK nodata (`0.0`),
 /// or a transient GUGiK timeout/error (caller should fill `None` entries from AWS Terrarium).
+#[tracing::instrument(name = "dem.gugik_nmt", skip_all, fields(points = points.len()))]
 pub async fn sample_points_gugik(dem: &DemService, points: &[(f64, f64)]) -> Vec<Option<f64>> {
     let mut results = vec![None; points.len()];
 
