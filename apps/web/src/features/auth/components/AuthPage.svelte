@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { KeyRound, Mountain } from "@lucide/svelte";
-  import { Button } from "@/shared/ui";
+  import { KeyRound } from "@lucide/svelte";
+  import { Button, RidgeLogo } from "@/shared/ui";
   import { authState } from "../state/auth.svelte";
 </script>
 
@@ -11,11 +11,7 @@
     class="flex w-full max-w-sm flex-col gap-6 rounded-lg border border-line bg-surface p-7 shadow-panel"
   >
     <div class="flex flex-col items-center gap-3 text-center">
-      <div
-        class="flex h-12 w-12 items-center justify-center rounded-md bg-accent-soft text-accent"
-      >
-        <Mountain size={24} />
-      </div>
+      <RidgeLogo variant="tile" size={48} />
       <div class="flex flex-col gap-1">
         <h1 class="m-0 text-lg font-semibold tracking-tight text-ink">Ridge</h1>
         <p class="m-0 text-xs leading-relaxed text-ink-muted">

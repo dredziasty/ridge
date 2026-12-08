@@ -41,7 +41,7 @@ Unlike standalone trail planners (which stop at a map and GPX file) or generic D
 - **Name:** Ridge.
 - **Product framing (Polish UI):** "Planer tras górskich i studio modeli 3D."
 - **Product framing (English README):** "Turn the trails you've conquered into tangible mountain keepsakes."
-- **Undecided / pending assets:** No custom brand logo mark has been committed yet (the app currently uses a standard mountain icon in UI and a placeholder Vite-style `favicon.svg`).
+- **Brand mark & web icons:** Geometric Ridge `R` monogram carved by a dark basalt mountain silhouette (`#0d1014`) and Alpine Trail Orange (`#f97316`) trail blaze on Chalk Mist (`#f3f5f8`), implemented as the pure `RidgeLogo` component (`tile` and `mark` variants) alongside a full web/PWA favicon and manifest kit in `apps/web/public/`. Native iOS/Android app icon exports are kept out of the repo until a mobile client exists.
 
 ## Evidence on Hand
 

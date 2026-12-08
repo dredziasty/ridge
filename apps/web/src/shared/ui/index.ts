@@ -8,6 +8,7 @@ export { default as InputField } from "./InputField.svelte";
 export { default as Modal } from "./Modal.svelte";
 export { default as Popover } from "./Popover.svelte";
 export { default as Pressable } from "./Pressable.svelte";
+export { default as RidgeLogo } from "./RidgeLogo.svelte";
 export { default as SegmentedControl } from "./SegmentedControl.svelte";
 export { default as SliderField } from "./SliderField.svelte";
 export { default as StatTile } from "./StatTile.svelte";

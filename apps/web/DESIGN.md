@@ -171,6 +171,11 @@ components:
     rounded: "{rounded.sm}"
     padding: "0 6px"
     height: "24px"
+  brand-logo-tile:
+    backgroundColor: "{colors.midnight-basalt}"
+    textColor: "{colors.chalk-mist}"
+    rounded: "{rounded.md}"
+    size: "48px"
 ---
 
 # Design System: Ridge
@@ -281,7 +286,7 @@ Corner geometry follows a disciplined three-step technical progression plus full
 - **Primary Containers (`14px` / `lg`):** Floating map workspace sidebar, modal dialogs, dashboard KPI cards, auth card, and admin sidebar shell.
 - **Full Pill (`9999px` / `full`):** Status badges, toggle switch tracks and knobs, circular precision slider thumbs (`14px` diameter with `2px` orange rim), subtle `6px` scrollbars, and optional pill chips.
 
-All icons use Lucide line icons at `12–16px` inside controls (`22–24px` for empty/auth emblems), keeping stroke weights crisp and uniform across the entire interface.
+Operational icons use Lucide line icons at `12–16px` inside controls (`22–24px` for empty and permission emblems), keeping stroke weights crisp and uniform across the entire interface. Brand identity uses the custom geometric **Ridge** `R` monogram (`RidgeLogo`) carved by a dark basalt mountain silhouette and a diagonal Alpine Trail Orange trail blaze; its rounded-square `tile` variant (`rx="107"` on a `512px` grid) scales concentrically to `~6px` at `28px` (`sm`) and `~10px` at `48px` (`md`).
 
 ## Components
 
@@ -316,6 +321,14 @@ Controls feel **compact, precise, and tactile like physical instrument dials and
 - **Segmented Controls:** Two variants—recessed `default` (`80%` Midnight Basalt track, `6px` radius, `2px` padding, active tab elevated in Slate Charcoal with `1px` Hairline) and floating `glass` (Frosted Slate Glass track, `10px` radius, Floating Panel Shadow, active tab in solid Alpine Trail Orange with white text).
 - **Admin Sidebar Rail:** `224px` sticky left rail on desktop (horizontal scroll bar on mobile) with `10px` navigation items; active section uses Alpine Trail Orange Soft fill, `30%` orange border, orange ink, and a monospace pill counter.
 
+### Brand Mark (`RidgeLogo`)
+A pure, token-bound vector emblem in `shared/ui/RidgeLogo.svelte` expressing Ridge's cartographic identity without gradients or decorative chrome:
+
+- **`tile` Variant (`512×512` viewBox):** Rounded Midnight Basalt square with a Slate Hover rim (`10px` stroke on `512px` grid, `rx="107"`), housing the optically centered Chalk Mist and Alpine Trail Orange `R` monogram. Mounted directly on Slate Surface containers at `48px` (`AuthPage`) and `28px` (`WorkspaceHeader`)—never nested inside an `alpine-trail-orange-soft` well.
+- **`mark` Variant (`560×600` viewBox):** Transparent-background Chalk Mist and Alpine Trail Orange `R` monogram for compact floating controls over dark glass, used at `16px` inside the collapsed map workspace trigger on `MapPage`.
+- **Section & Domain Icon Separation:** Sticky sub-page headers (`/dashboard`, `/admin`, `/studio/:id`) keep section-specific Lucide icons (`ChartColumn`, `Settings`, `Box`) inside `28px` `alpine-trail-orange-soft` wells so pages stay visually distinguishable, and topographic peaks keep Lucide `Mountain` icons.
+- **Web & PWA Icon Kit (`apps/web/public/`):** Ships the dark rounded-tile `favicon.svg`, multi-resolution `favicon.ico` (`16/32/48px`), PNG favicons (`16–96px`), solid-square `apple-touch-icon.png` (`180×180`), monochrome `safari-pinned-tab.svg` (`#f97316` mask tint), `site.webmanifest` (`192px`/`512px` standard and maskable icons on `#0d1014`), and Windows `browserconfig.xml` / `mstile-150x150.png`.
+
 ### Precision SliderField (Signature Component)
 A studio-grade dual control pairing a `5px` pill range track (`slate-hover`) and tactile `14px` Chalk Mist thumb (`2px` Alpine Trail Orange rim, scaling to `1.12×` on hover and filling solid orange at `1.18×` while dragging) with an inline editable `24px` monospace value pill (`slate-charcoal`, right-aligned `tabular-nums`, inline unit suffix, and keyboard stepping via `Arrow` / `Shift+Arrow` / `Alt+Arrow`).
 
@@ -334,3 +347,4 @@ A studio-grade dual control pairing a `5px` pill range track (`slate-hover`) and
 - **Don't** introduce competing brand accent hues alongside Alpine Trail Orange; secondary colors exist solely for semantic status (`danger`, `warning`, `info`, `success`).
 - **Don't** render telemetry numbers in proportional sans-serif without `tabular-nums`, especially inside live sliders, elevation profiles, or KPI grids.
 - **Don't** scatter raw hex colors or ad-hoc border grays in feature components when a semantic token in `shared/ui/tokens.css` exists.
+- **Don't** place the `RidgeLogo` emblem inside an Alpine Trail Orange Soft (`bg-accent-soft`) icon well or substitute it with a generic Lucide `Mountain` icon; mount `tile` directly on slate surfaces and `mark` directly on dark glass controls.
