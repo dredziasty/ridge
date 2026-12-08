@@ -57,6 +57,8 @@ pub struct RouteSummary {
     #[serde(default)]
     pub planned_for_print: bool,
     #[serde(default)]
+    pub exclude_from_stats: bool,
+    #[serde(default)]
     pub print_count: i64,
     #[serde(default)]
     pub thumbnail_path: Option<String>,
@@ -94,6 +96,8 @@ pub struct SavedRoute {
     pub tags: Vec<String>,
     #[serde(default)]
     pub planned_for_print: bool,
+    #[serde(default)]
+    pub exclude_from_stats: bool,
     #[serde(default)]
     pub print_count: i64,
     #[serde(default)]

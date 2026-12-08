@@ -68,6 +68,10 @@ pub fn router(export_limiter: Arc<ExportConcurrencyLimiter>) -> Router<AppState>
             "/routes/{id}/studio-config",
             put(handler::save_studio_config),
         )
+        .route(
+            "/routes/{id}/stats-exclusion",
+            put(stats_handler::set_route_stats_exclusion),
+        )
         .route("/routes/{id}/dem", get(export_handler::export_route_dem))
         .route("/routes/{id}/places", get(export_handler::get_route_places))
         .route("/routes/{id}/3mf", post(export_handler::export_route_3mf))

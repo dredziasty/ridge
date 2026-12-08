@@ -25,7 +25,7 @@ pub use mutations::{
 };
 pub use prints::{create_route_print, delete_route_print, list_route_prints, save_studio_config};
 pub use shares::{delete_route_share, leave_shared_route, list_route_shares, upsert_route_share};
-pub use stats::get_route_stats;
+pub use stats::{get_route_stats, set_route_stats_exclusion};
 
 pub(super) async fn notify_route_members_changed(
     db: &sqlx::PgPool,

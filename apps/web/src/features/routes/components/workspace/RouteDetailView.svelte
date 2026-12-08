@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ArrowLeft, Calendar, Printer, Tag, Users } from "@lucide/svelte";
+  import { ArrowLeft, Calendar, EyeOff, Printer, Tag, Users } from "@lucide/svelte";
   import { formatDuration } from "@/shared/geo/elevation";
   import { ActionMenu, Button, Chip } from "@/shared/ui";
   import RouteJournalTab from "@/features/photos/components/RouteJournalTab.svelte";
@@ -89,7 +89,7 @@
       {/if}
     </div>
 
-    {#if item && (item.trip_date || item.access_role !== "owner" || item.shared_with_count > 0 || item.print_count > 0 || item.planned_for_print || item.tags.length > 0)}
+    {#if item && (item.trip_date || item.access_role !== "owner" || item.shared_with_count > 0 || item.print_count > 0 || item.planned_for_print || item.exclude_from_stats || item.tags.length > 0)}
       <div class="flex flex-wrap items-center gap-1 pt-0.5">
         {#if item.trip_date}
           <Chip
@@ -143,6 +143,16 @@
               Do wydruku
             </span>
           {/if}
+        {/if}
+        {#if item.exclude_from_stats}
+          <Chip
+            size="xs"
+            onclick={() => void routeState.toggleExcludeFromStats(item.id)}
+            title="Uwzględnij ponownie w statystykach"
+          >
+            <EyeOff size={9} />
+            <span>Poza statystykami</span>
+          </Chip>
         {/if}
         {#each item.tags as tag (tag)}
           <span

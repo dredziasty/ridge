@@ -14,6 +14,7 @@ export interface RouteSummary {
   ascent_m?: number | null;
   tags: string[];
   planned_for_print: boolean;
+  exclude_from_stats: boolean;
   print_count: number;
   thumbnail_path?: string | null;
   trip_date?: string | null;

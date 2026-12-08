@@ -1,10 +1,17 @@
-use super::stats_sections::{
-    build_timeline, compute_records, compute_tag_stats, round1, round2, sanitize_non_negative,
+use super::{
+    mapper::{require_access, row_to_summary},
+    stats_sections::{
+        build_timeline, compute_records, compute_tag_stats, round1, round2, sanitize_non_negative,
+    },
 };
-use crate::routes::{
-    error::RouteError,
-    repo::{self, RouteStatRow},
-    stats_dto::{RouteStatsQuery, RouteStatsResponseDto, StatsTotalsDto},
+use crate::{
+    realtime::{EventAudience, RealtimeHub, RouteChangeKind, RouteChangedEvent},
+    routes::{
+        dto::RouteSummary,
+        error::RouteError,
+        repo::{self, RouteStatRow},
+        stats_dto::{RouteStatsQuery, RouteStatsResponseDto, StatsTotalsDto},
+    },
 };
 use chrono::Datelike;
 use sqlx::PgPool;
@@ -68,15 +75,37 @@ pub async fn get_route_stats(
     Ok(aggregate_user_stats(&rows, scope, query.year))
 }
 
+pub async fn set_route_stats_exclusion(
+    db: &PgPool,
+    realtime: &RealtimeHub,
+    route_id: Uuid,
+    user_id: Uuid,
+    exclude_from_stats: bool,
+    origin_client_id: Option<&str>,
+) -> Result<RouteSummary, RouteError> {
+    require_access(db, route_id, user_id).await?;
+    let row = repo::set_route_stats_exclusion(db, route_id, user_id, exclude_from_stats)
+        .await?
+        .ok_or(RouteError::NotFound("route_not_found"))?;
+    let summary = row_to_summary(row);
+    realtime.publish_excluding(
+        EventAudience::Users(vec![user_id]),
+        origin_client_id,
+        &RouteChangedEvent::new(route_id, RouteChangeKind::StatsExclusion, user_id),
+    );
+    Ok(summary)
+}
+
 pub(crate) fn aggregate_user_stats(
     rows: &[RouteStatRow],
     scope: StatsScope,
     year_filter: Option<i32>,
 ) -> RouteStatsResponseDto {
-    let has_shared_routes = rows.iter().any(|r| r.access_role != "owner");
+    let included: Vec<&RouteStatRow> = rows.iter().filter(|r| !r.exclude_from_stats).collect();
+    let has_shared_routes = included.iter().any(|r| r.access_role != "owner");
 
-    let scoped: Vec<&RouteStatRow> = rows
-        .iter()
+    let scoped: Vec<&RouteStatRow> = included
+        .into_iter()
         .filter(|r| scope.matches_role(&r.access_role))
         .collect();
 

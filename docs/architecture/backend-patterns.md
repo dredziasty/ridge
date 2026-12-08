@@ -58,7 +58,7 @@ src/<feature>/
 
 1. **One database table = one domain owner:**
    - `auth` owns `users`, `sessions`, `auth_tokens`.
-   - `routes` owns `routes`, `route_shares`, `route_prints`, `route_studio_configs`.
+   - `routes` owns `routes`, `route_shares`, `route_prints`, `route_studio_configs`, `route_stats_exclusions`.
    - `places` owns `places`, `place_aliases`, `user_recent_place_searches`.
    - `tiles` owns `basemap_providers`.
    - `presets` owns `studio_presets`.
