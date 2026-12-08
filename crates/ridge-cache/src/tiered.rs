@@ -71,6 +71,11 @@ impl TieredTileCache {
         &self.config
     }
 
+    /// Returns a lock-free snapshot of `(ram_entries, ram_bytes)` for telemetry gauges.
+    pub fn ram_snapshot(&self) -> (u64, u64) {
+        (self.ram.entry_count(), self.ram.weighted_size())
+    }
+
     fn ensure_flusher_started(&self) {
         let rx = {
             let mut guard = self.persist_rx.lock().unwrap_or_else(|e| e.into_inner());

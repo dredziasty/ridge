@@ -11,7 +11,7 @@
 #   - Containerized cloudflared: ridge.example.com -> http://ridge-web:80
 
 services:
-  postgres:
+  ridge-postgres:
     image: postgis/postgis:18-3.7-alpine
     container_name: ridge-postgres
     restart: unless-stopped
@@ -39,9 +39,9 @@ services:
     entrypoint: ["/usr/local/bin/sqlx"]
     command: ["migrate", "run", "--source", "/app/migrations"]
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-ridge}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-ridge}
+      DATABASE_URL: postgres://${POSTGRES_USER:-ridge}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@ridge-postgres:5432/${POSTGRES_DB:-ridge}
     depends_on:
-      postgres:
+      ridge-postgres:
         condition: service_healthy
 
   ridge-server:
@@ -52,7 +52,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-ridge}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-ridge}
+      DATABASE_URL: postgres://${POSTGRES_USER:-ridge}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@ridge-postgres:5432/${POSTGRES_DB:-ridge}
       RIDGE_BIND_ADDR: 0.0.0.0:3001
       RIDGE_GRAPH_PATH: /app/data/poland-trails.bin
       RIDGE_PHOTOS_DIR: /app/data/photos
@@ -62,7 +62,7 @@ services:
       - 1.1.1.1
       - 8.8.8.8
     depends_on:
-      postgres:
+      ridge-postgres:
         condition: service_healthy
       ridge-migrate:
         condition: service_completed_successfully
@@ -90,7 +90,7 @@ services:
       retries: 3
       start_period: 5s
 
-  cloudflared:
+  ridge-cloudflared:
     image: cloudflare/cloudflared:latest
     container_name: ridge-cloudflared
     restart: unless-stopped

@@ -1,5 +1,8 @@
 use super::super::error::TileError;
-use crate::dem::{DEM_CACHE_POLICY, MAX_DEM_ZOOM, is_dem_url};
+use crate::{
+    dem::{DEM_CACHE_POLICY, MAX_DEM_ZOOM, is_dem_url},
+    telemetry::metrics::record_tile_cache_lookup,
+};
 use ridge_cache::{CacheLookup, CachePolicy, CacheStats, TieredTileCache};
 use ridge_core::{RidgeCore, tiles::MAX_ZOOM_LIMIT};
 use std::sync::Arc;
@@ -44,6 +47,8 @@ pub async fn fetch_tile(
         Ok(error) => error,
         Err(shared) => TileError::Internal(shared.to_string()),
     })?;
+
+    record_tile_cache_lookup(lookup.status.as_header_value());
 
     let elapsed_ms = started.elapsed().as_millis() as u64;
     if elapsed_ms >= 200 {

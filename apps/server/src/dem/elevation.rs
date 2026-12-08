@@ -6,8 +6,10 @@ use super::{
     gugik_nmt::sample_points_gugik,
     terrarium::sample_points_terrarium,
 };
+use crate::telemetry::metrics::record_dem_sample;
 use ridge_core::{routes::ElevationSample, routing::engine::haversine_m};
 use std::collections::{HashMap, HashSet};
+use std::time::Instant;
 
 const SAMPLE_STEP_M: f64 = 25.0;
 const ENDPOINT_DEDUP_EPS_M: f64 = 1e-3;
@@ -48,9 +50,14 @@ pub async fn profile_for_with_mode(
         return None;
     }
 
+    let started = Instant::now();
     match sample_route(dem, coordinates, source_override).await {
-        Ok(result) => Some(result),
+        Ok(result) => {
+            record_dem_sample(result.source.as_label(), started.elapsed().as_secs_f64(), "ok");
+            Some(result)
+        }
         Err(error) => {
+            record_dem_sample("unknown", started.elapsed().as_secs_f64(), "error");
             tracing::warn!(error = %error, "Route elevation profile unavailable");
             None
         }
@@ -118,6 +125,7 @@ pub(crate) fn resample_route_points(
     Ok((distances_m, points))
 }
 
+#[tracing::instrument(name = "dem.sample_route", skip_all, fields(coords = coordinates.len(), ?source_override))]
 async fn sample_route(
     dem: &DemService,
     coordinates: &[[f32; 2]],

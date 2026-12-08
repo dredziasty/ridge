@@ -1,3 +1,9 @@
+import {
+  injectTraceHeaders,
+  normalizeApiPath,
+  withSpan,
+} from "@/shared/telemetry/hooks";
+
 export const API_URL =
   import.meta.env.VITE_ROUTING_API_URL ?? "http://127.0.0.1:3001";
 
@@ -41,10 +47,11 @@ export async function apiFetch(
   path: string,
   init: RequestInit = {},
 ): Promise<Response> {
-  const url =
-    path.startsWith("http://") || path.startsWith("https://")
-      ? path
-      : `${API_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  const isAbsolute =
+    path.startsWith("http://") || path.startsWith("https://");
+  const url = isAbsolute
+    ? path
+    : `${API_URL}${path.startsWith("/") ? path : `/${path}`}`;
 
   const headers = new Headers(init.headers);
   if (!headers.has("X-Requested-With")) {
@@ -54,17 +61,47 @@ export async function apiFetch(
     headers.set("X-Ridge-Client-Id", CLIENT_ID);
   }
 
-  const res = await fetch(url, {
-    ...init,
-    headers,
-    credentials: "include",
-  });
+  const normalizedPath = isAbsolute ? null : normalizeApiPath(path);
+  const shouldTrace =
+    normalizedPath !== null &&
+    !normalizedPath.startsWith("/telemetry/") &&
+    !normalizedPath.startsWith("/tiles");
 
-  if (res.status === 401 && !path.startsWith("/auth/")) {
-    unauthorizedHandler?.();
+  const execute = async () => {
+    const res = await fetch(url, {
+      ...init,
+      headers,
+      credentials: "include",
+    });
+
+    if (res.status === 401 && !path.startsWith("/auth/")) {
+      unauthorizedHandler?.();
+    }
+
+    return res;
+  };
+
+  if (!shouldTrace) {
+    return execute();
   }
 
-  return res;
+  const method = (init.method ?? "GET").toUpperCase();
+  return withSpan(
+    `HTTP ${method} ${normalizedPath}`,
+    {
+      "http.request.method": method,
+      "url.path": normalizedPath,
+    },
+    async (span) => {
+      injectTraceHeaders(headers);
+      const res = await execute();
+      span.setAttribute("http.response.status_code", res.status);
+      if (res.status >= 500) {
+        span.recordError(new Error(`HTTP ${res.status} ${method} ${normalizedPath}`));
+      }
+      return res;
+    },
+  );
 }
 
 export async function readApiErrorInfo(

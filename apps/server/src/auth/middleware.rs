@@ -58,6 +58,7 @@ pub async fn require_auth(
 
     let user = service::validate_session(&auth.db, &auth.config, &raw_token).await?;
 
+    tracing::Span::current().record("user.id", tracing::field::display(user.id));
     req.extensions_mut().insert(user);
     Ok(next.run(req).await)
 }

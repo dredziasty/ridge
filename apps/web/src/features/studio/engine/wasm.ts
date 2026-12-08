@@ -1,3 +1,4 @@
+import { recordClientError, withSpan } from "@/shared/telemetry/hooks";
 import type { ColorOptions, InlayOptions, RouteDemData } from "../model/studioTypes";
 import type {
   InlayPreviewData,
@@ -67,6 +68,7 @@ function getWorker(): Worker {
     };
     worker.onerror = (event) => {
       const err = new Error(event.message || "Błąd workera WASM");
+      recordClientError("wasm", err, "worker.onerror");
       activeJob?.reject(err);
       activeJob = null;
       queuedJob?.reject(err);
@@ -112,12 +114,17 @@ export function generateInlayPreview(
   options: InlayOptions,
   quality: PreviewQuality = "full",
 ): Promise<InlayPreviewData | null> {
-  return enqueueLatest<InlayPreviewData>({
-    type: "build-inlay",
-    requestId: nextRequestId++,
-    quality,
-    options,
-  });
+  return withSpan(
+    "studio.wasm_inlay_preview",
+    { "ridge.preview.quality": quality },
+    () =>
+      enqueueLatest<InlayPreviewData>({
+        type: "build-inlay",
+        requestId: nextRequestId++,
+        quality,
+        options,
+      }),
+  );
 }
 
 export function generateMultiColorInlayPreview(
@@ -125,25 +132,32 @@ export function generateMultiColorInlayPreview(
   colors: ColorOptions,
   quality: PreviewQuality = "full",
 ): Promise<MultiColorInlayPreviewData | null> {
-  return enqueueLatest<MultiColorInlayPreviewData>({
-    type: "build-multicolor-inlay",
-    requestId: nextRequestId++,
-    quality,
-    options,
-    colors,
-  });
+  return withSpan(
+    "studio.wasm_multicolor_preview",
+    { "ridge.preview.quality": quality },
+    () =>
+      enqueueLatest<MultiColorInlayPreviewData>({
+        type: "build-multicolor-inlay",
+        requestId: nextRequestId++,
+        quality,
+        options,
+        colors,
+      }),
+  );
 }
 
 export function generateToleranceTestStlWasm(
   options: InlayOptions,
 ): Promise<Uint8Array> {
-  const requestId = nextRequestId++;
-  return new Promise<Uint8Array>((resolve, reject) => {
-    pendingToleranceTests.set(requestId, { resolve, reject });
-    getWorker().postMessage({
-      type: "build-tolerance-test",
-      requestId,
-      options,
-    } satisfies WorkerRequest);
+  return withSpan("studio.wasm_tolerance_test", {}, () => {
+    const requestId = nextRequestId++;
+    return new Promise<Uint8Array>((resolve, reject) => {
+      pendingToleranceTests.set(requestId, { resolve, reject });
+      getWorker().postMessage({
+        type: "build-tolerance-test",
+        requestId,
+        options,
+      } satisfies WorkerRequest);
+    });
   });
 }

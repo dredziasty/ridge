@@ -47,9 +47,13 @@ impl PhotoProcessJobHandler {
         }
     }
 
+    #[tracing::instrument(name = "photo.process", skip_all, fields(job.id = %job.id, route.id = tracing::field::Empty, photo.id = tracing::field::Empty))]
     async fn run_job(&self, job: &ClaimedJob) -> Result<Option<serde_json::Value>, JobExecutionError> {
         let payload: PhotoProcessPayload = serde_json::from_value(job.payload.clone())
             .map_err(|err| JobExecutionError::Permanent(format!("Invalid photo job payload: {err}")))?;
+        let span = tracing::Span::current();
+        span.record("route.id", tracing::field::display(payload.route_id));
+        span.record("photo.id", tracing::field::display(payload.photo_id));
 
         let Some(row) = repo::mark_processing(&self.db, payload.route_id, payload.photo_id)
             .await
