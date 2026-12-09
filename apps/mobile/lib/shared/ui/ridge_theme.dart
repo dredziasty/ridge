@@ -105,7 +105,8 @@ abstract final class RidgeTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         height: 64,
-        indicatorColor: tokens.accentSoft,
+        indicatorColor: Colors.transparent,
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
@@ -125,8 +126,8 @@ abstract final class RidgeTheme {
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: tokens.surface,
         elevation: 0,
-        useIndicator: true,
-        indicatorColor: tokens.accentSoft,
+        useIndicator: false,
+        indicatorColor: Colors.transparent,
         labelType: NavigationRailLabelType.all,
         selectedIconTheme: IconThemeData(color: tokens.accent, size: 24),
         unselectedIconTheme: IconThemeData(color: tokens.inkMuted, size: 24),

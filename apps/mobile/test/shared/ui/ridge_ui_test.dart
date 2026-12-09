@@ -117,6 +117,12 @@ void main() {
     expect(light.scaffoldBackgroundColor, RidgePalette.lightCanvas);
     expect(light.colorScheme.primary, RidgePalette.lightAccent);
 
+    for (final theme in [dark, light]) {
+      expect(theme.navigationBarTheme.indicatorColor, Colors.transparent);
+      expect(theme.navigationRailTheme.useIndicator, isFalse);
+      expect(theme.navigationRailTheme.indicatorColor, Colors.transparent);
+    }
+
     final telemetry = RidgeTokens.dark.telemetryStyle();
     expect(telemetry.fontFamily, 'JetBrainsMono');
     expect(
