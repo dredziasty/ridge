@@ -183,10 +183,10 @@ components:
     textColor: "{colors.granite-muted}"
     typography: "{typography.label}"
     height: "64px"
-  nav-pill-active:
-    backgroundColor: "{colors.alpine-trail-orange-soft}"
+  nav-item-active:
+    backgroundColor: "transparent"
     textColor: "{colors.alpine-trail-orange}"
-    rounded: "{rounded.full}"
+    typography: "{typography.label}"
   map-search-pill:
     backgroundColor: "{colors.frosted-slate-glass}"
     textColor: "{colors.granite-muted}"
@@ -275,7 +275,7 @@ Two calibrated outdoor palettes—cool geological dark slate for low-light glare
 
 ### Primary
 - **Alpine Trail Orange** (`alpine-trail-orange`, `#f97316`): Primary accent in Alpine Slate dark mode for field CTAs, active navigation icons/labels, active map tracking states, focused input borders, compass north pointer, GPS puck, and active switches. Pairs with **Midnight Basalt** (`midnight-basalt`, `#0d1014`) as `onAccent` ink on solid dark-mode fills to exceed WCAG AA contrast.
-- **Alpine Trail Orange Soft** (`alpine-trail-orange-soft`, `rgba(249, 115, 22, 0.16)`): 16% orange tint used for active Material 3 navigation pills, selected `FilterChip` fills, active basemap rows, enabled vector-trails toggle cards, highlighted `RouteThumbnail` tiles, and soft-active map HUD states.
+- **Alpine Trail Orange Soft** (`alpine-trail-orange-soft`, `rgba(249, 115, 22, 0.16)`): 16% orange tint used for selected `FilterChip` fills, active basemap rows, enabled vector-trails toggle cards, highlighted `RouteThumbnail` tiles, and soft-active map HUD states.
 - **Daylight Trail Orange** (`daylight-trail-orange`, `#b23808`): Darkened burnt-blaze accent in Daylight High-Contrast light mode, calibrated for >= 4.5:1 WCAG AA contrast against pure white and mist surfaces as well as solid **Pure White** (`pure-white`, `#ffffff`) `onAccent` button text.
 - **Daylight Trail Orange Soft** (`daylight-trail-orange-soft`, `rgba(178, 56, 8, 0.10)`): 10% warm-blaze wash paired with `daylight-trail-orange` ink and 45–55% accent border for active light-mode pills, chips, and selected list rows.
 
@@ -390,7 +390,7 @@ Corner geometry mirrors Ridge Web's disciplined three-step technical ladder plus
 - **Tight Technical Controls (`6px` / `sm`):** `RidgeTextField` / `InputDecoration`, `RidgeGhostButton`, `SegmentedButton`, `FilterChip`, `RouteThumbnail`, `_RouteMetaBadge`, `MapAttributionPill`, `PlaceResultRow` leading icon tile (`36×36dp`), `ThemeSelectorCard` active segment, and `RidgeSkeletonBox`.
 - **Interactive Field Controls & List Cards (`10px` / `md`):** `RidgePrimaryButton`, `RidgeSecondaryButton`, `RidgeDangerButton`, `56×56dp` `MapHudControls`, `RouteCard`, `BasemapGroupCard`, `_VectorTrailsToggleCard`, `RidgeInlineBanner`, `SnackBar`, `ThemeSelectorCard` outer track, `PlaceResultRow` touch target, and `52×52dp` profile monogram avatar.
 - **Primary Containers & Sheets (`14px` / `lg`):** `RidgeSectionSurface`, `Card`, `AlertDialog`, `MapSearchPill`, top vertical corners of modal bottom sheets (`LayerSelectorSheet`, `PlaceSearchSheet`, route summary sheet), and `56×56dp` `RidgeEmptyState` icon wells.
-- **Full Pill (`9999px` / `full`):** `RidgeStatusPill`, Material 3 `NavigationBar` / `NavigationRail` active indicators, `36×4dp` modal sheet drag handles, `8×8dp` active vector-trails indicator dot, and `3dp` splash progress track.
+- **Full Pill (`9999px` / `full`):** `RidgeStatusPill`, `36×4dp` modal sheet drag handles, `8×8dp` active vector-trails indicator dot, and `3dp` splash progress track.
 
 Iconography uses crisp Material Rounded/Outlined vector icons (`18–24dp` inside controls, `12–14dp` in compact badges, `26dp` in empty states) plus dedicated `CustomPaint` vectors for `RidgeLogo`, the rotating two-tone `_CompassNeedlePainter` (`tokens.accent` north needle, `tokens.inkMuted` south tail), and `RouteThumbnail` GPS polylines—never Unicode emoji or text-glyph icons (e.g., `RouteTelemetryStrip` draws `Icons.north_east_rounded` rather than `↗`).
 
@@ -406,8 +406,8 @@ Controls feel **tactile, glove-ready, and mechanically clear**—generous tap di
 - **Ghost (`RidgeGhostButton`):** `48×48dp` minimum touch target, `14px` horizontal / `12px` vertical padding, transparent fill, `tokens.inkSecondary` ink; used for dialog cancel buttons and inline banner secondary actions.
 
 ### Navigation
-- **Material 3 `NavigationBar` (`< 600dp`):** `64dp` height, flat `tokens.surface`, `1px` top `tokens.lineSubtle` border, `alwaysShow` labels (`12px` Inter), `24dp` outlined-to-rounded icons, full-pill `tokens.accentSoft` active indicator paired with `tokens.accent` icon and semibold `tokens.accent` label (`tokens.inkMuted` at `500` weight when inactive).
-- **Material 3 `NavigationRail` (`>= 600dp`):** Flat `tokens.surface`, `26dp` `RidgeLogo(mark)` header (`12dp` top / `16dp` bottom padding), all labels shown, matching `tokens.accentSoft` active pill and `tokens.accent` active tint, bordered on the right by a `1px` `tokens.lineSubtle` divider.
+- **Material 3 `NavigationBar` (`< 600dp`):** `64dp` height, flat `tokens.surface`, `1px` top `tokens.lineSubtle` border, `alwaysShow` labels (`12px` Inter), `24dp` outlined-to-filled icons, transparent indicator (`indicatorColor: Colors.transparent`, `overlayColor: transparent`). Active destinations signal selection exclusively through their filled icon and `tokens.accent` icon + semibold label (`tokens.inkMuted` at `500` weight when inactive)—never a pill background.
+- **Material 3 `NavigationRail` (`>= 600dp`):** Flat `tokens.surface`, `26dp` `RidgeLogo(mark)` header (`12dp` top / `16dp` bottom padding), all labels shown, `useIndicator: false` with transparent indicator, filled `tokens.accent` icon and semibold label for the active destination, bordered on the right by a `1px` `tokens.lineSubtle` divider.
 - **Docked `AppBar`:** Flat `tokens.surface`, `elevation: 0`, `scrolledUnderElevation: 0`, `1px` bottom `tokens.lineSubtle` divider, left-aligned `RidgeAppBarTitle` pairing a `20dp` bare `RidgeLogo(mark)` with a `10dp` gap and `titleLarge` screen title.
 
 ### Inputs / Fields
@@ -461,4 +461,5 @@ Controls feel **tactile, glove-ready, and mechanically clear**—generous tap di
 - **Don't** hard-code raw hex colors in feature screens or widgets when a semantic token in `RidgeTokens` or `TrailColors` exists.
 - **Don't** nest `RidgeLogo` inside an `accentSoft` icon well or replace it with a generic mountain icon; mount `tile` directly on splash/auth surfaces and `mark` directly in `AppBar`/`NavigationRail`.
 - **Don't** render numeric telemetry in proportional `Inter` without tabular figures, or use Unicode arrow/emoji glyphs (`↗`, `📷`) in place of drawn Material vector icons.
+- **Don't** add a background pill or capsule indicator behind active `NavigationBar` or `NavigationRail` tabs—active destinations indicate selection exclusively via filled icons and accent-colored icon and label (`indicatorColor: Colors.transparent`, `useIndicator: false`).
 - **Don't** introduce decorative gradients, social-fitness gamification chrome, or desktop-only 3D Studio/Admin views into mobile surfaces.
