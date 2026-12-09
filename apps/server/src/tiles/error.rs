@@ -5,6 +5,8 @@ use thiserror::Error;
 pub enum TileError {
     #[error("Provider not found")]
     NotFound,
+    #[error("Vector trails archive is not available")]
+    TrailsUnavailable,
     #[error("{0}")]
     Forbidden(&'static str),
     #[error("{0}")]
