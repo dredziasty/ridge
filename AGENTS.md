@@ -1,6 +1,6 @@
 # AGENTS.md — Ridge Architecture & Engineering Rules
 
-This file defines non-negotiable architectural, documentation, and workflow rules enforced across the entire Ridge monorepo (`apps/server`, `apps/web`, `crates/*`). Before making changes, consult the relevant guide in the reference table below.
+This file defines non-negotiable architectural, documentation, and workflow rules enforced across the entire Ridge monorepo (`apps/server`, `apps/web`, `apps/mobile`, `crates/*`). Before making changes, consult the relevant guide in the reference table below.
 
 ## Non-Negotiable Rules
 
@@ -16,6 +16,7 @@ This file defines non-negotiable architectural, documentation, and workflow rule
 10. **Separate test files only (never inline):** Never place `#[cfg(test)] mod tests { ... }` blocks or `#[test]` / `#[tokio::test]` functions inside production files. Integration tests live in `tests/`, unit tests live in separate `*_tests.rs` / `tests.rs` files (wired via `#[cfg(test)] #[path = "..."] mod tests;` or `#[cfg(test)] mod tests;`), and frontend tests live in `*.test.ts` / `*.spec.ts`.
 11. **English-only documentation:** Keep all engineering and agent documentation (`AGENTS.md`, `README.md`, `docs/**`, code comments, docstrings, Issues, PR descriptions, and commit messages) strictly in **English**. User-facing UI copy may use the product's UI language, but technical documentation must always be in English.
 12. **Issue-driven implementation & self-documenting work:** Every concrete implementation must be tracked by an Issue (and every PR must link to its Issue) so the project and its decisions document themselves. Exploratory, read-only activities do not create Issues unless explicitly requested. See the **Issue & PR Workflow** section below.
+13. **Mobile version bump on `apps/mobile` changes:** Every PR that modifies production code, assets, dependencies, or native Android/iOS build configuration under `apps/mobile/` **MUST** bump `version` (`versionName+versionCode`) in `apps/mobile/pubspec.yaml` using `just bump-mobile <patch|minor|major|build>` (`versionCode` always increments by `+1`; use `minor` for `feat`, `patch` for `fix`/`refactor`/`perf`/`chore`, `major` for breaking changes, `build` for packaging-only rebuilds). Documentation-only or test-only changes in `apps/mobile/` do not require a version bump.
 
 ## Issue & PR Workflow
 

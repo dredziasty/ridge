@@ -281,6 +281,18 @@ alias web-check := check-web
 [private]
 web-build: (web-run "build")
 
+# Bump `apps/mobile/pubspec.yaml` version (`patch`, `minor`, `major`, or `build`; always increments `versionCode`).
+[group("mobile")]
+[windows]
+bump-mobile level="patch":
+    python scripts/bump-mobile-version.py "{{level}}"
+
+# Bump `apps/mobile/pubspec.yaml` version (`patch`, `minor`, `major`, or `build`; always increments `versionCode`).
+[group("mobile")]
+[unix]
+bump-mobile level="patch":
+    python3 scripts/bump-mobile-version.py "{{level}}"
+
 # Build a signed Android release APK (default ABI: arm64-v8a; set RIDGE_DEFAULT_SERVER_URL to lock the APK to a single server).
 [group("mobile")]
 [windows]

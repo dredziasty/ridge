@@ -9,6 +9,7 @@ This document defines the feature-scoped layout, strict layer DAG, pure design s
 - **Target platform:** Android-first field companion (MVP), structured with clean platform abstractions (`lib/shared/platform/`) and an `ios/` runner skeleton so future iOS builds share the same domain and UI layers.
 - **Explicit non-goals:** 3D Studio (`/studio/:id`) and the Admin Panel (`/admin`) remain exclusively in `apps/web`.
 - **UI language:** Polish for all user-facing copy; all engineering documentation, code comments, tests, and commit messages stay strictly in English.
+- **Versioning (`pubspec.yaml`):** Every PR changing production code, assets, dependencies, or native build files in `apps/mobile/` must bump `version` via `just bump-mobile <patch|minor|major|build>` (`versionCode` strictly increments by `+1` for Android upgrades and in-app self-update comparison).
 
 ---
 
