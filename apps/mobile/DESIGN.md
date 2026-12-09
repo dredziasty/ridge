@@ -377,8 +377,8 @@ Ridge Mobile uses a **hybrid structural depth model** inherited from `apps/web/D
 - **Reduce Motion Graceful Degradation:** Whenever `MediaQuery.disableAnimationsOf(context)` is true, `FrostedHudFrame` bypasses `BackdropFilter` blur and raises fill opacity to `96%` (`94%` on attribution) to preserve contrast without GPU blur compositing; `RidgeSkeletonBox` freezes its `1100ms` color pulse; `RidgeMapLibreCanvas` replaces `850ms` fly and `220ms` compass-ease animations with instant `moveCamera`; and `SplashScreen` holds a static progress bar.
 
 ### Shadow Vocabulary
-- **Floating HUD Shadow — Dark** (`box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42)`): Structural separation for `MapSearchPill` and `MapHudControls` over dark or dense topographic map tiles in Alpine Slate mode.
-- **Floating HUD Shadow — Light** (`box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16)`): Softer structural lift for `MapSearchPill` and `MapHudControls` over sunlit tiles in Daylight High-Contrast mode.
+- **Floating HUD Shadow — Dark** (`box-shadow: 0 2px 6px rgba(0, 0, 0, 0.20)`, `BlurStyle.outer`): Tight outer separation for `MapSearchPill` and `MapHudControls` over dark or dense topographic map tiles in Alpine Slate mode without muddying the translucent glass fill.
+- **Floating HUD Shadow — Light** (`box-shadow: 0 2px 6px rgba(0, 0, 0, 0.09)`, `BlurStyle.outer`): Subtle outer lift for `MapSearchPill` and `MapHudControls` over sunlit tiles in Daylight High-Contrast mode.
 
 ### Named Rules
 **The Structural Float Rule.** Docked bars, cards, grouped basemap lists, and bottom sheets stay completely shadowless (`elevation: 0`, `surfaceTintColor: Colors.transparent`) and separate via tonal steps and `1px` hairlines. Drop shadows and frosted blur appear exclusively on `FrostedHudFrame` controls floating over the live map.
@@ -422,7 +422,7 @@ Controls feel **tactile, glove-ready, and mechanically clear**—generous tap di
 - **Empty & Skeleton States (`RidgeEmptyState`, `RidgeSkeletonBox`):** Centered empty state (`420dp` max width) with a `56×56dp` `tokens.elevated` `14px`-rounded icon well (`26dp` icon), `headlineSmall` title, `bodyMedium` explanation, optional `RidgeStatusPill`, and `RidgeSecondaryButton`. Tonal `RidgeSkeletonBox` (`6px` default radius) gently interpolates `elevated ↔ hover` over `1100ms` unless Reduce Motion is enabled.
 
 ### Map HUD Overlays (Signature Components)
-- **`FrostedHudFrame`:** Shared translucent wrapper clipping to `radius`, applying `12px` `BackdropFilter` blur (skipped under Reduce Motion, raising fill alpha to `96%`), `1px` hairline border, and theme-scaled directional drop shadow (`0 6px 16px` at `42%` dark / `16%` light black).
+- **`FrostedHudFrame`:** Shared translucent wrapper clipping to `radius`, applying `12px` `BackdropFilter` blur (skipped under Reduce Motion, raising fill alpha to `96%`), `1px` hairline border, and a tight outer drop shadow (`0 2px 6px` at `20%` dark / `9%` light black, `BlurStyle.outer`).
 - **`MapSearchPill`:** Top-anchored floating trigger (`52dp` min-height, `520dp` max-width, `14px` corners, `84%` surface fill) showing `search_rounded` (`20dp`) and `Szukaj szczytu, schroniska...` placeholder at rest; when a peak or hut is selected, turns the search icon `tokens.accent`, stacks `titleSmall` place name above `11px` tabular telemetry (`Szczyt · 2499 m n.p.m.`), and adds a `48×48dp` clear `IconButton`.
 - **`MapHudControls`:** Bottom-right vertical stack of three `56×56dp` (`10px` radius, `10dp` vertical gap) glove-ready buttons:
   1. **Layers:** `layers_outlined` (`24dp`) with an `8×8dp` `tokens.accent` indicator dot (`1.5px` `tokens.surface` ring) when vector trails are active.
