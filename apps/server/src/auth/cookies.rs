@@ -2,7 +2,61 @@ use super::{
     config::{AuthConfig, extract_origin},
     error::AuthError,
 };
-use axum::http::{HeaderMap, HeaderValue, header};
+use crate::error::ApiError;
+use axum::{
+    http::{HeaderMap, HeaderValue, StatusCode, header},
+    response::{IntoResponse, Response},
+};
+use reqwest::Url;
+
+pub fn redirect_found(location: &str, mut headers: HeaderMap) -> Result<Response, ApiError> {
+    let loc = HeaderValue::from_str(location)
+        .map_err(|err| AuthError::Internal(format!("Invalid redirect Location header: {err}")))?;
+    headers.insert(header::LOCATION, loc);
+    Ok((StatusCode::FOUND, headers).into_response())
+}
+
+pub fn build_mobile_redirect_url(
+    redirect_uri: &str,
+    param_key: &str,
+    param_value: &str,
+) -> Result<String, AuthError> {
+    let mut url = Url::parse(redirect_uri).map_err(|err| {
+        AuthError::Internal(format!("Invalid mobile redirect_uri '{redirect_uri}': {err}"))
+    })?;
+    url.query_pairs_mut().append_pair(param_key, param_value);
+    Ok(url.into())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuthTransport {
+    Bearer,
+    Cookie,
+}
+
+pub fn extract_bearer_token(headers: &HeaderMap) -> Option<String> {
+    let raw = headers.get(header::AUTHORIZATION)?.to_str().ok()?;
+    let trimmed = raw.trim();
+    let (scheme, rest) = trimmed.split_once(char::is_whitespace)?;
+    if !scheme.eq_ignore_ascii_case("bearer") {
+        return None;
+    }
+    let token = rest.trim();
+    if token.is_empty() || token.chars().any(|c| c.is_control() || c.is_whitespace()) {
+        return None;
+    }
+    Some(token.to_string())
+}
+
+pub fn extract_session_token(
+    headers: &HeaderMap,
+    cookie_name: &str,
+) -> Option<(String, AuthTransport)> {
+    if let Some(bearer) = extract_bearer_token(headers) {
+        return Some((bearer, AuthTransport::Bearer));
+    }
+    extract_cookie(headers, cookie_name).map(|cookie| (cookie, AuthTransport::Cookie))
+}
 
 pub fn extract_cookie(headers: &HeaderMap, name: &str) -> Option<String> {
     for val in headers.get_all(header::COOKIE) {

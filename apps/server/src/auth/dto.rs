@@ -9,6 +9,28 @@ pub struct LoginParams {
     pub iss: Option<String>,
 }
 
+#[derive(Debug, Deserialize)]
+pub struct MobileLoginQuery {
+    pub code_challenge: String,
+    pub redirect_uri: String,
+    pub iss: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct MobileExchangeRequestDto {
+    pub code: String,
+    pub code_verifier: String,
+    #[serde(default)]
+    pub device_name: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct MobileSessionResponseDto {
+    pub session_token: String,
+    pub expires_at: String,
+    pub user: UserProfileDto,
+}
+
 #[derive(Deserialize)]
 pub struct CallbackQuery {
     pub code: Option<String>,

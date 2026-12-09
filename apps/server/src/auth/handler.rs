@@ -1,7 +1,8 @@
 use super::{
     cookies::{
-        build_clear_cookie, build_cookie, check_csrf_headers, extract_cookie, is_request_secure,
-        sanitize_return_to,
+        AuthTransport, build_clear_cookie, build_cookie, build_mobile_redirect_url,
+        check_csrf_headers, extract_cookie, extract_session_token, is_request_secure,
+        redirect_found, sanitize_return_to,
     },
     dto::{
         AuthStatusDto, BackchannelLogoutForm, CallbackQuery, LoginParams, LogoutResponseDto,
@@ -28,6 +29,10 @@ impl From<AuthError> for ApiError {
             AuthError::Unauthorized(msg) => Self::unauthorized("unauthorized", msg),
             AuthError::Forbidden(msg) => Self::forbidden("forbidden", msg),
             AuthError::InvalidIssuer => Self::bad_request("invalid_issuer", "Invalid OIDC issuer"),
+            AuthError::InvalidRedirectUri => {
+                Self::bad_request("invalid_redirect_uri", "Disallowed mobile redirect URI")
+            }
+            AuthError::InvalidPkce(msg) => Self::bad_request("invalid_pkce", msg),
             AuthError::Oidc(msg) => Self::bad_request("oidc_error", msg),
             AuthError::Internal(msg) => {
                 tracing::error!(error = %msg, "Auth internal error");
@@ -42,20 +47,14 @@ pub async fn auth_status(
     State(auth): State<AuthState>,
     headers: HeaderMap,
 ) -> Result<Json<AuthStatusDto>, ApiError> {
-    let raw_token = extract_cookie(&headers, auth.config.session_cookie_name());
+    let raw_token =
+        extract_session_token(&headers, auth.config.session_cookie_name()).map(|(tok, _)| tok);
     let profile = service::auth_status(&auth.db, &auth.config, raw_token.as_deref()).await?;
 
     Ok(Json(AuthStatusDto {
         authenticated: profile.is_some(),
         user: profile.map(UserProfileDto::from),
     }))
-}
-
-fn redirect_found(location: &str, mut headers: HeaderMap) -> Result<Response, ApiError> {
-    let loc = HeaderValue::from_str(location)
-        .map_err(|err| AuthError::Internal(format!("Invalid redirect Location header: {err}")))?;
-    headers.insert(header::LOCATION, loc);
-    Ok((StatusCode::FOUND, headers).into_response())
 }
 
 async fn handle_login(
@@ -154,6 +153,18 @@ pub async fn callback(
             }
             redirect_found(&format!("/?auth_error={code}"), h)
         }
+        CallbackOutcome::MobileRedirectError { redirect_uri, code } => {
+            let mut h = HeaderMap::new();
+            h.append(header::SET_COOKIE, clear_tx);
+            let target = build_mobile_redirect_url(&redirect_uri, "error", code)?;
+            redirect_found(&target, h)
+        }
+        CallbackOutcome::MobileCompleted { redirect_uri, code } => {
+            let mut h = HeaderMap::new();
+            h.append(header::SET_COOKIE, clear_tx);
+            let target = build_mobile_redirect_url(&redirect_uri, "code", &code)?;
+            redirect_found(&target, h)
+        }
         CallbackOutcome::Completed(completed) => {
             if let Some(hook) = auth.on_lifecycle.as_ref() {
                 hook(AuthLifecycleEvent::UserLoggedIn);
@@ -180,18 +191,24 @@ pub async fn logout(
     State(auth): State<AuthState>,
     headers: HeaderMap,
 ) -> Result<Response, ApiError> {
-    check_csrf_headers(&headers, &auth.config)?;
-    let raw_token = extract_cookie(&headers, auth.config.session_cookie_name());
+    let extracted = extract_session_token(&headers, auth.config.session_cookie_name());
+    let is_bearer = matches!(extracted, Some((_, AuthTransport::Bearer)));
+    if !is_bearer {
+        check_csrf_headers(&headers, &auth.config)?;
+    }
+
+    let raw_token = extracted.map(|(tok, _)| tok);
     let end_session_url = service::logout(&auth.db, &auth.oidc, raw_token.as_deref()).await?;
     if let Some(hook) = auth.on_lifecycle.as_ref() {
         hook(AuthLifecycleEvent::UserLoggedOut);
     }
 
-    let secure = is_request_secure(&headers, &auth.config);
-    let clear_session = build_clear_cookie(auth.config.session_cookie_name(), secure, "/")?;
-
     let mut resp_headers = HeaderMap::new();
-    resp_headers.append(header::SET_COOKIE, clear_session);
+    if !is_bearer {
+        let secure = is_request_secure(&headers, &auth.config);
+        let clear_session = build_clear_cookie(auth.config.session_cookie_name(), secure, "/")?;
+        resp_headers.append(header::SET_COOKIE, clear_session);
+    }
 
     Ok((
         resp_headers,

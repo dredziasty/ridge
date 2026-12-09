@@ -1,26 +1,18 @@
-use super::super::{
-    config::AuthConfig,
-    crypto::{generate_random_token, pkce_challenge, sha256_bytes},
-    error::AuthError,
-    model::{OnAdminLoginHook, Role},
-    oidc::OidcClient,
-    repo,
+use super::{
+    super::{
+        config::AuthConfig,
+        crypto::{generate_random_token, pkce_challenge, sha256_bytes},
+        error::AuthError,
+        model::{OnAdminLoginHook, Role},
+        oidc::OidcClient,
+        repo::{self, InsertAuthRequestParams},
+    },
+    common::{OIDC_TX_TTL_SECS, StartLoginOutcome, StartedLogin, validate_login_issuer},
+    mobile_flow::issue_mobile_auth_code,
 };
 use chrono::{Duration, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
-
-pub const OIDC_TX_TTL_SECS: i64 = 600;
-
-pub struct StartedLogin {
-    pub auth_url: String,
-    pub tx_token: String,
-}
-
-pub enum StartLoginOutcome {
-    Started(StartedLogin),
-    OidcUnavailable,
-}
 
 pub struct CallbackParams<'a> {
     pub code: Option<&'a str>,
@@ -39,23 +31,18 @@ pub struct CompletedLogin {
 
 pub enum CallbackOutcome {
     Completed(CompletedLogin),
+    MobileCompleted {
+        redirect_uri: String,
+        code: String,
+    },
     RedirectError {
         code: &'static str,
         clear_session: bool,
     },
-}
-
-pub fn validate_login_issuer(config: &AuthConfig, iss: Option<&str>) -> Result<(), AuthError> {
-    if let Some(provided) = iss
-        && !config.matches_issuer(provided)
-    {
-        tracing::warn!(
-            provided_iss = provided,
-            "Rejected OIDC login initiation with mismatched issuer"
-        );
-        return Err(AuthError::InvalidIssuer);
-    }
-    Ok(())
+    MobileRedirectError {
+        redirect_uri: String,
+        code: &'static str,
+    },
 }
 
 pub async fn start_login(
@@ -87,12 +74,16 @@ pub async fn start_login(
     let expires_at = Utc::now() + Duration::seconds(OIDC_TX_TTL_SECS);
     repo::insert_auth_request(
         db,
-        &state_hash,
-        &tx_hash,
-        &nonce,
-        &pkce_verifier,
-        return_to,
-        expires_at,
+        InsertAuthRequestParams {
+            state_hash: &state_hash,
+            tx_hash: &tx_hash,
+            nonce: &nonce,
+            pkce_verifier: &pkce_verifier,
+            return_to,
+            mobile_code_challenge: None,
+            mobile_redirect_uri: None,
+            expires_at,
+        },
     )
     .await?;
 
@@ -108,6 +99,25 @@ async fn revoke_old_session(db: &PgPool, old_session_cookie: Option<&str>) {
     }
 }
 
+async fn callback_error(
+    db: &PgPool,
+    mobile_redirect_uri: Option<String>,
+    old_session_cookie: Option<&str>,
+    code: &'static str,
+    clear_session: bool,
+) -> CallbackOutcome {
+    if let Some(redirect_uri) = mobile_redirect_uri {
+        return CallbackOutcome::MobileRedirectError { redirect_uri, code };
+    }
+    if clear_session {
+        revoke_old_session(db, old_session_cookie).await;
+    }
+    CallbackOutcome::RedirectError {
+        code,
+        clear_session,
+    }
+}
+
 pub async fn complete_callback(
     db: &PgPool,
     config: &AuthConfig,
@@ -117,31 +127,30 @@ pub async fn complete_callback(
 ) -> Result<CallbackOutcome, AuthError> {
     if let Some(oidc_err) = params.oidc_error {
         tracing::warn!(oidc_error = oidc_err, "OIDC provider returned error");
-        let verified_tx = match (
+        let consumed = match (
             params.state.filter(|s| !s.is_empty()),
             params.tx_cookie.filter(|s| !s.is_empty()),
         ) {
             (Some(raw_state), Some(raw_tx)) => {
-                let state_hash = sha256_bytes(raw_state);
-                let tx_hash = sha256_bytes(raw_tx);
-                repo::consume_auth_request(db, &state_hash, &tx_hash)
+                repo::consume_auth_request(db, &sha256_bytes(raw_state), &sha256_bytes(raw_tx))
                     .await?
-                    .is_some()
             }
-            _ => false,
+            _ => None,
         };
-        if verified_tx {
-            revoke_old_session(db, params.old_session_cookie).await;
-        }
         let mapped = if oidc_err == "access_denied" {
             "access_denied"
         } else {
             "oidc_failed"
         };
-        return Ok(CallbackOutcome::RedirectError {
-            code: mapped,
-            clear_session: verified_tx,
-        });
+        let mobile_uri = consumed.as_ref().and_then(|r| r.mobile_redirect_uri.clone());
+        return Ok(callback_error(
+            db,
+            mobile_uri,
+            params.old_session_cookie,
+            mapped,
+            consumed.is_some(),
+        )
+        .await);
     }
 
     let (Some(code), Some(raw_state), Some(raw_tx)) = (
@@ -156,16 +165,21 @@ pub async fn complete_callback(
         });
     };
 
-    let state_hash = sha256_bytes(raw_state);
-    let tx_hash = sha256_bytes(raw_tx);
-
-    let Some(auth_req) = repo::consume_auth_request(db, &state_hash, &tx_hash).await? else {
+    let Some(auth_req) =
+        repo::consume_auth_request(db, &sha256_bytes(raw_state), &sha256_bytes(raw_tx)).await?
+    else {
         tracing::warn!("OIDC callback state/tx invalid or expired");
         return Ok(CallbackOutcome::RedirectError {
             code: "oidc_failed",
             clear_session: false,
         });
     };
+
+    let mobile_flow = match (auth_req.mobile_redirect_uri, auth_req.mobile_code_challenge) {
+        (Some(uri), Some(challenge)) => Some((uri, challenge)),
+        _ => None,
+    };
+    let mobile_uri = mobile_flow.as_ref().map(|(uri, _)| uri.clone());
 
     let identity = match oidc
         .exchange_and_verify(code, &auth_req.pkce_verifier, &auth_req.nonce)
@@ -174,11 +188,10 @@ pub async fn complete_callback(
         Ok(ident) => ident,
         Err(err) => {
             tracing::warn!(error = %err, "OIDC token exchange/verification failed");
-            revoke_old_session(db, params.old_session_cookie).await;
-            return Ok(CallbackOutcome::RedirectError {
-                code: "oidc_failed",
-                clear_session: true,
-            });
+            return Ok(
+                callback_error(db, mobile_uri, params.old_session_cookie, "oidc_failed", true)
+                    .await,
+            );
         }
     };
 
@@ -188,11 +201,14 @@ pub async fn complete_callback(
             groups = ?identity.groups,
             "OIDC user denied by RIDGE_OIDC_ALLOWED_GROUPS"
         );
-        revoke_old_session(db, params.old_session_cookie).await;
-        return Ok(CallbackOutcome::RedirectError {
-            code: "access_denied",
-            clear_session: true,
-        });
+        return Ok(callback_error(
+            db,
+            mobile_uri,
+            params.old_session_cookie,
+            "access_denied",
+            true,
+        )
+        .await);
     }
 
     let role = if config.is_admin(&identity.groups) {
@@ -217,17 +233,34 @@ pub async fn complete_callback(
             username = %user.username,
             "Deactivated user attempted OIDC login"
         );
-        revoke_old_session(db, params.old_session_cookie).await;
-        return Ok(CallbackOutcome::RedirectError {
-            code: "account_disabled",
-            clear_session: true,
-        });
+        return Ok(callback_error(
+            db,
+            mobile_uri,
+            params.old_session_cookie,
+            "account_disabled",
+            true,
+        )
+        .await);
     }
 
     if user.role == "admin"
         && let Some(hook) = on_admin_login
     {
         hook(user.id, user.username.clone()).await;
+    }
+
+    if let Some((redirect_uri, code_challenge)) = mobile_flow {
+        let mobile_code = issue_mobile_auth_code(db, user.id, &code_challenge).await?;
+        tracing::info!(
+            user_id = %user.id,
+            username = %user.username,
+            role = %user.role,
+            "Issued single-use mobile OIDC code"
+        );
+        return Ok(CallbackOutcome::MobileCompleted {
+            redirect_uri,
+            code: mobile_code,
+        });
     }
 
     revoke_old_session(db, params.old_session_cookie).await;

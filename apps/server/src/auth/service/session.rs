@@ -52,7 +52,7 @@ pub async fn get_user_profile(
     })
 }
 
-async fn load_map_settings(db: &PgPool, user_id: Uuid) -> Result<UserMapSettings, AuthError> {
+pub(super) async fn load_map_settings(db: &PgPool, user_id: Uuid) -> Result<UserMapSettings, AuthError> {
     let raw = repo::find_user_map_settings(db, user_id).await?;
     Ok(raw
         .map(UserMapSettings::from_json_value)
@@ -124,4 +124,33 @@ pub async fn revoke_all_user_sessions(db: &PgPool, user_id: Uuid) -> Result<u64,
 
 pub async fn cleanup_expired(db: &PgPool) -> Result<CleanupCounts, AuthError> {
     Ok(repo::cleanup_expired(db).await?)
+}
+
+#[cfg(test)]
+pub async fn create_test_bearer_session(
+    db: &PgPool,
+    issuer: &str,
+    username_prefix: &str,
+) -> Result<(Uuid, String), AuthError> {
+    use super::super::crypto::generate_random_token;
+    let suffix = Uuid::now_v7();
+    let user = repo::upsert_oidc_user(
+        db,
+        issuer,
+        &format!("sub-{suffix}"),
+        &format!("{username_prefix}_{suffix}"),
+        "Test User",
+        "user",
+    )
+    .await?;
+    let (token, hash) = generate_random_token()?;
+    let expires = Utc::now() + Duration::hours(1);
+    repo::create_session(db, user.id, &hash, "Ridge Mobile (Test)", expires).await?;
+    Ok((user.id, token))
+}
+
+#[cfg(test)]
+pub async fn delete_test_user(db: &PgPool, user_id: Uuid) -> Result<(), AuthError> {
+    repo::delete_user_by_id(db, user_id).await?;
+    Ok(())
 }

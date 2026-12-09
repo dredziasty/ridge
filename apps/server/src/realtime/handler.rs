@@ -180,3 +180,7 @@ async fn handle_socket(
 
     debug!(%user_id, "WebSocket client disconnected");
 }
+
+#[cfg(test)]
+#[path = "handler_tests.rs"]
+mod tests;
