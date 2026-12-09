@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,7 @@ import 'package:ridge_mobile/features/map/widgets/layer_selector_sheet.dart';
 import 'package:ridge_mobile/features/map/widgets/map_libre_canvas.dart';
 import 'package:ridge_mobile/shared/api/api_client.dart';
 import 'package:ridge_mobile/shared/api/server_config.dart';
+import 'package:ridge_mobile/shared/db/app_database.dart';
 import 'package:ridge_mobile/shared/platform/location_adapter.dart';
 import 'package:ridge_mobile/shared/ui/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -173,8 +175,12 @@ void main() {
         addTearDown(location.dispose);
         final placesApi = _FakePlacesApi();
 
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+
         final container = ProviderContainer(
           overrides: [
+            appDatabaseProvider.overrideWithValue(db),
             authControllerProvider.overrideWith(_FakeAuthController.new),
             tilesApiProvider.overrideWithValue(_FakeTilesApi(_testMapConfig)),
             placesApiProvider.overrideWithValue(placesApi),
@@ -323,9 +329,13 @@ void main() {
         );
         addTearDown(location.dispose);
 
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              appDatabaseProvider.overrideWithValue(db),
               authControllerProvider.overrideWith(_FakeAuthController.new),
               tilesApiProvider.overrideWithValue(_FakeTilesApi(_testMapConfig)),
               placesApiProvider.overrideWithValue(

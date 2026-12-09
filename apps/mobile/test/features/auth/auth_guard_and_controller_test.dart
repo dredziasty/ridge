@@ -1,3 +1,4 @@
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ridge_mobile/app/router.dart';
@@ -7,6 +8,7 @@ import 'package:ridge_mobile/features/auth/state/auth_controller.dart';
 import 'package:ridge_mobile/shared/api/api_client.dart';
 import 'package:ridge_mobile/shared/api/api_error.dart';
 import 'package:ridge_mobile/shared/api/server_config.dart';
+import 'package:ridge_mobile/shared/db/app_database.dart';
 import 'package:ridge_mobile/shared/platform/secure_token_store.dart';
 import 'package:ridge_mobile/shared/platform/sso_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -303,8 +305,12 @@ void main() {
         return Uri.parse('ridge://auth/callback?code=one_time_code_abc');
       });
 
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+
       final container = ProviderContainer(
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
           tokenStoreProvider.overrideWithValue(tokenStore),
           serverConfigStoreProvider.overrideWithValue(configStore),
           authApiProvider.overrideWithValue(fakeApi),

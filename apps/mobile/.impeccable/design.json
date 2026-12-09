@@ -1,0 +1,992 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T14:28:00.000Z",
+  "title": "Design System: Ridge Mobile",
+  "extensions": {
+    "colorMeta": {
+      "alpine-trail-orange": {
+        "role": "primary",
+        "displayName": "Alpine Trail Orange",
+        "canonical": "oklch(70.5% 0.213 47.6)",
+        "tonalRamp": [
+          "oklch(24% 0.075 47.6)",
+          "oklch(35% 0.115 47.6)",
+          "oklch(47% 0.155 47.6)",
+          "oklch(59% 0.195 47.6)",
+          "oklch(70.5% 0.213 47.6)",
+          "oklch(78% 0.175 47.6)",
+          "oklch(87% 0.105 47.6)",
+          "oklch(95% 0.035 47.6)"
+        ]
+      },
+      "alpine-trail-orange-soft": {
+        "role": "primary",
+        "displayName": "Alpine Trail Orange Soft",
+        "canonical": "oklch(70.5% 0.213 47.6 / 0.16)",
+        "tonalRamp": [
+          "oklch(24% 0.075 47.6)",
+          "oklch(35% 0.115 47.6)",
+          "oklch(47% 0.155 47.6)",
+          "oklch(59% 0.195 47.6)",
+          "oklch(70.5% 0.213 47.6)",
+          "oklch(78% 0.175 47.6)",
+          "oklch(87% 0.105 47.6)",
+          "oklch(95% 0.035 47.6)"
+        ]
+      },
+      "daylight-trail-orange": {
+        "role": "primary",
+        "displayName": "Daylight Trail Orange",
+        "canonical": "oklch(50.3% 0.168 38.6)",
+        "tonalRamp": [
+          "oklch(22% 0.070 38.6)",
+          "oklch(32% 0.110 38.6)",
+          "oklch(42% 0.145 38.6)",
+          "oklch(50.3% 0.168 38.6)",
+          "oklch(62% 0.165 38.6)",
+          "oklch(74% 0.130 38.6)",
+          "oklch(85% 0.075 38.6)",
+          "oklch(95% 0.025 38.6)"
+        ]
+      },
+      "daylight-trail-orange-soft": {
+        "role": "primary",
+        "displayName": "Daylight Trail Orange Soft",
+        "canonical": "oklch(50.3% 0.168 38.6 / 0.10)",
+        "tonalRamp": [
+          "oklch(22% 0.070 38.6)",
+          "oklch(32% 0.110 38.6)",
+          "oklch(42% 0.145 38.6)",
+          "oklch(50.3% 0.168 38.6)",
+          "oklch(62% 0.165 38.6)",
+          "oklch(74% 0.130 38.6)",
+          "oklch(85% 0.075 38.6)",
+          "oklch(95% 0.025 38.6)"
+        ]
+      },
+      "midnight-basalt": {
+        "role": "neutral",
+        "displayName": "Midnight Basalt",
+        "canonical": "oklch(17.2% 0.011 258)",
+        "tonalRamp": [
+          "oklch(15% 0.009 258)",
+          "oklch(21% 0.013 258)",
+          "oklch(28% 0.016 258)",
+          "oklch(38% 0.016 258)",
+          "oklch(52% 0.014 258)",
+          "oklch(68% 0.011 258)",
+          "oklch(84% 0.007 258)",
+          "oklch(96% 0.003 258)"
+        ]
+      },
+      "slate-surface": {
+        "role": "neutral",
+        "displayName": "Slate Surface",
+        "canonical": "oklch(21.4% 0.015 262)",
+        "tonalRamp": [
+          "oklch(15% 0.010 262)",
+          "oklch(21.4% 0.015 262)",
+          "oklch(29% 0.018 262)",
+          "oklch(40% 0.017 262)",
+          "oklch(54% 0.015 262)",
+          "oklch(70% 0.012 262)",
+          "oklch(85% 0.007 262)",
+          "oklch(96% 0.003 262)"
+        ]
+      },
+      "slate-charcoal": {
+        "role": "neutral",
+        "displayName": "Slate Charcoal",
+        "canonical": "oklch(26.1% 0.020 264)",
+        "tonalRamp": [
+          "oklch(16% 0.012 264)",
+          "oklch(26.1% 0.020 264)",
+          "oklch(34% 0.022 264)",
+          "oklch(45% 0.020 264)",
+          "oklch(58% 0.016 264)",
+          "oklch(72% 0.012 264)",
+          "oklch(86% 0.007 264)",
+          "oklch(96% 0.003 264)"
+        ]
+      },
+      "slate-hover": {
+        "role": "neutral",
+        "displayName": "Slate Hover",
+        "canonical": "oklch(30.6% 0.024 265)",
+        "tonalRamp": [
+          "oklch(16% 0.013 265)",
+          "oklch(24% 0.019 265)",
+          "oklch(30.6% 0.024 265)",
+          "oklch(44% 0.022 265)",
+          "oklch(58% 0.018 265)",
+          "oklch(72% 0.013 265)",
+          "oklch(86% 0.007 265)",
+          "oklch(96% 0.003 265)"
+        ]
+      },
+      "frosted-slate-glass": {
+        "role": "neutral",
+        "displayName": "Frosted Slate Glass",
+        "canonical": "oklch(21.4% 0.015 262 / 0.84)",
+        "tonalRamp": [
+          "oklch(15% 0.010 262)",
+          "oklch(21.4% 0.015 262)",
+          "oklch(29% 0.018 262)",
+          "oklch(40% 0.017 262)",
+          "oklch(54% 0.015 262)",
+          "oklch(70% 0.012 262)",
+          "oklch(85% 0.007 262)",
+          "oklch(96% 0.003 262)"
+        ]
+      },
+      "hairline-subtle": {
+        "role": "neutral",
+        "displayName": "Hairline Subtle",
+        "canonical": "oklch(100% 0 0 / 0.08)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(86% 0 0)",
+          "oklch(96% 0 0)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(100% 0 0 / 0.14)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(86% 0 0)",
+          "oklch(96% 0 0)"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "oklch(100% 0 0 / 0.24)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(86% 0 0)",
+          "oklch(96% 0 0)"
+        ]
+      },
+      "chalk-mist": {
+        "role": "neutral",
+        "displayName": "Chalk Mist",
+        "canonical": "oklch(96.8% 0.005 255)",
+        "tonalRamp": [
+          "oklch(16% 0.005 255)",
+          "oklch(28% 0.007 255)",
+          "oklch(40% 0.009 255)",
+          "oklch(53% 0.009 255)",
+          "oklch(66% 0.008 255)",
+          "oklch(79% 0.007 255)",
+          "oklch(90% 0.006 255)",
+          "oklch(96.8% 0.005 255)"
+        ]
+      },
+      "limestone-secondary": {
+        "role": "neutral",
+        "displayName": "Limestone Secondary",
+        "canonical": "oklch(79.1% 0.017 259)",
+        "tonalRamp": [
+          "oklch(16% 0.008 259)",
+          "oklch(28% 0.013 259)",
+          "oklch(40% 0.016 259)",
+          "oklch(53% 0.018 259)",
+          "oklch(66% 0.018 259)",
+          "oklch(79.1% 0.017 259)",
+          "oklch(89% 0.010 259)",
+          "oklch(96% 0.004 259)"
+        ]
+      },
+      "granite-muted": {
+        "role": "neutral",
+        "displayName": "Granite Muted",
+        "canonical": "oklch(67.6% 0.023 261)",
+        "tonalRamp": [
+          "oklch(16% 0.010 261)",
+          "oklch(28% 0.015 261)",
+          "oklch(40% 0.020 261)",
+          "oklch(54% 0.023 261)",
+          "oklch(67.6% 0.023 261)",
+          "oklch(78% 0.017 261)",
+          "oklch(88% 0.010 261)",
+          "oklch(96% 0.004 261)"
+        ]
+      },
+      "alpine-snow": {
+        "role": "neutral",
+        "displayName": "Alpine Snow",
+        "canonical": "oklch(97.9% 0.003 264)",
+        "tonalRamp": [
+          "oklch(16% 0.006 264)",
+          "oklch(29% 0.008 264)",
+          "oklch(42% 0.009 264)",
+          "oklch(56% 0.008 264)",
+          "oklch(70% 0.007 264)",
+          "oklch(82% 0.006 264)",
+          "oklch(92% 0.004 264)",
+          "oklch(97.9% 0.003 264)"
+        ]
+      },
+      "pure-white": {
+        "role": "neutral",
+        "displayName": "Pure White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(28% 0 0)",
+          "oklch(41% 0 0)",
+          "oklch(54% 0 0)",
+          "oklch(67% 0 0)",
+          "oklch(80% 0 0)",
+          "oklch(91% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      },
+      "mist-surface": {
+        "role": "neutral",
+        "displayName": "Mist Surface",
+        "canonical": "oklch(95.1% 0.008 264)",
+        "tonalRamp": [
+          "oklch(16% 0.009 264)",
+          "oklch(29% 0.012 264)",
+          "oklch(43% 0.014 264)",
+          "oklch(57% 0.013 264)",
+          "oklch(71% 0.012 264)",
+          "oklch(83% 0.010 264)",
+          "oklch(91% 0.009 264)",
+          "oklch(95.1% 0.008 264)"
+        ]
+      },
+      "quartz-hover": {
+        "role": "neutral",
+        "displayName": "Quartz Hover",
+        "canonical": "oklch(92.0% 0.014 264)",
+        "tonalRamp": [
+          "oklch(16% 0.010 264)",
+          "oklch(29% 0.014 264)",
+          "oklch(43% 0.017 264)",
+          "oklch(57% 0.017 264)",
+          "oklch(71% 0.016 264)",
+          "oklch(82% 0.015 264)",
+          "oklch(92.0% 0.014 264)",
+          "oklch(97% 0.005 264)"
+        ]
+      },
+      "frosted-daylight-glass": {
+        "role": "neutral",
+        "displayName": "Frosted Daylight Glass",
+        "canonical": "oklch(100% 0 0 / 0.84)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(28% 0 0)",
+          "oklch(41% 0 0)",
+          "oklch(54% 0 0)",
+          "oklch(67% 0 0)",
+          "oklch(80% 0 0)",
+          "oklch(91% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      },
+      "daylight-hairline-subtle": {
+        "role": "neutral",
+        "displayName": "Daylight Hairline Subtle",
+        "canonical": "oklch(19.8% 0.019 262 / 0.08)",
+        "tonalRamp": [
+          "oklch(15% 0.014 262)",
+          "oklch(26% 0.019 262)",
+          "oklch(38% 0.020 262)",
+          "oklch(50% 0.018 262)",
+          "oklch(62% 0.015 262)",
+          "oklch(74% 0.011 262)",
+          "oklch(86% 0.007 262)",
+          "oklch(96% 0.003 262)"
+        ]
+      },
+      "daylight-hairline": {
+        "role": "neutral",
+        "displayName": "Daylight Hairline",
+        "canonical": "oklch(19.8% 0.019 262 / 0.14)",
+        "tonalRamp": [
+          "oklch(15% 0.014 262)",
+          "oklch(26% 0.019 262)",
+          "oklch(38% 0.020 262)",
+          "oklch(50% 0.018 262)",
+          "oklch(62% 0.015 262)",
+          "oklch(74% 0.011 262)",
+          "oklch(86% 0.007 262)",
+          "oklch(96% 0.003 262)"
+        ]
+      },
+      "daylight-hairline-strong": {
+        "role": "neutral",
+        "displayName": "Daylight Hairline Strong",
+        "canonical": "oklch(19.8% 0.019 262 / 0.24)",
+        "tonalRamp": [
+          "oklch(15% 0.014 262)",
+          "oklch(26% 0.019 262)",
+          "oklch(38% 0.020 262)",
+          "oklch(50% 0.018 262)",
+          "oklch(62% 0.015 262)",
+          "oklch(74% 0.011 262)",
+          "oklch(86% 0.007 262)",
+          "oklch(96% 0.003 262)"
+        ]
+      },
+      "obsidian-ink": {
+        "role": "neutral",
+        "displayName": "Obsidian Ink",
+        "canonical": "oklch(19.8% 0.019 262)",
+        "tonalRamp": [
+          "oklch(15% 0.014 262)",
+          "oklch(19.8% 0.019 262)",
+          "oklch(32% 0.023 262)",
+          "oklch(45% 0.022 262)",
+          "oklch(58% 0.018 262)",
+          "oklch(72% 0.013 262)",
+          "oklch(85% 0.008 262)",
+          "oklch(96% 0.003 262)"
+        ]
+      },
+      "basalt-secondary": {
+        "role": "neutral",
+        "displayName": "Basalt Secondary",
+        "canonical": "oklch(38.6% 0.028 262)",
+        "tonalRamp": [
+          "oklch(16% 0.014 262)",
+          "oklch(27% 0.021 262)",
+          "oklch(38.6% 0.028 262)",
+          "oklch(50% 0.026 262)",
+          "oklch(63% 0.021 262)",
+          "oklch(76% 0.015 262)",
+          "oklch(87% 0.009 262)",
+          "oklch(96% 0.004 262)"
+        ]
+      },
+      "shale-muted": {
+        "role": "neutral",
+        "displayName": "Shale Muted",
+        "canonical": "oklch(48.8% 0.028 260)",
+        "tonalRamp": [
+          "oklch(16% 0.012 260)",
+          "oklch(27% 0.019 260)",
+          "oklch(38% 0.025 260)",
+          "oklch(48.8% 0.028 260)",
+          "oklch(62% 0.024 260)",
+          "oklch(75% 0.017 260)",
+          "oklch(87% 0.010 260)",
+          "oklch(96% 0.004 260)"
+        ]
+      },
+      "ridge-danger": {
+        "role": "status",
+        "displayName": "Ridge Danger",
+        "canonical": "oklch(70.4% 0.191 22.2)",
+        "tonalRamp": [
+          "oklch(22% 0.075 22.2)",
+          "oklch(34% 0.120 22.2)",
+          "oklch(46% 0.160 22.2)",
+          "oklch(58% 0.190 22.2)",
+          "oklch(70.4% 0.191 22.2)",
+          "oklch(79% 0.145 22.2)",
+          "oklch(88% 0.080 22.2)",
+          "oklch(96% 0.025 22.2)"
+        ]
+      },
+      "ridge-danger-solid": {
+        "role": "status",
+        "displayName": "Ridge Danger Solid",
+        "canonical": "oklch(57.7% 0.245 27.3)",
+        "tonalRamp": [
+          "oklch(22% 0.085 27.3)",
+          "oklch(34% 0.140 27.3)",
+          "oklch(46% 0.195 27.3)",
+          "oklch(57.7% 0.245 27.3)",
+          "oklch(68% 0.200 27.3)",
+          "oklch(78% 0.140 27.3)",
+          "oklch(88% 0.075 27.3)",
+          "oklch(96% 0.022 27.3)"
+        ]
+      },
+      "ridge-danger-soft": {
+        "role": "status",
+        "displayName": "Ridge Danger Soft",
+        "canonical": "oklch(63.7% 0.237 25.3 / 0.16)",
+        "tonalRamp": [
+          "oklch(22% 0.085 25.3)",
+          "oklch(33% 0.135 25.3)",
+          "oklch(45% 0.185 25.3)",
+          "oklch(55% 0.220 25.3)",
+          "oklch(63.7% 0.237 25.3)",
+          "oklch(74% 0.175 25.3)",
+          "oklch(86% 0.095 25.3)",
+          "oklch(95% 0.030 25.3)"
+        ]
+      },
+      "amber-warning": {
+        "role": "status",
+        "displayName": "Amber Warning",
+        "canonical": "oklch(76.9% 0.188 70.1)",
+        "tonalRamp": [
+          "oklch(24% 0.065 70.1)",
+          "oklch(36% 0.100 70.1)",
+          "oklch(49% 0.135 70.1)",
+          "oklch(63% 0.168 70.1)",
+          "oklch(76.9% 0.188 70.1)",
+          "oklch(84% 0.150 70.1)",
+          "oklch(90% 0.090 70.1)",
+          "oklch(96% 0.030 70.1)"
+        ]
+      },
+      "amber-warning-soft": {
+        "role": "status",
+        "displayName": "Amber Warning Soft",
+        "canonical": "oklch(76.9% 0.188 70.1 / 0.16)",
+        "tonalRamp": [
+          "oklch(24% 0.065 70.1)",
+          "oklch(36% 0.100 70.1)",
+          "oklch(49% 0.135 70.1)",
+          "oklch(63% 0.168 70.1)",
+          "oklch(76.9% 0.188 70.1)",
+          "oklch(84% 0.150 70.1)",
+          "oklch(90% 0.090 70.1)",
+          "oklch(96% 0.030 70.1)"
+        ]
+      },
+      "glacier-info": {
+        "role": "status",
+        "displayName": "Glacier Info",
+        "canonical": "oklch(74.6% 0.160 232.7)",
+        "tonalRamp": [
+          "oklch(23% 0.055 232.7)",
+          "oklch(35% 0.088 232.7)",
+          "oklch(48% 0.120 232.7)",
+          "oklch(61% 0.148 232.7)",
+          "oklch(74.6% 0.160 232.7)",
+          "oklch(83% 0.125 232.7)",
+          "oklch(90% 0.070 232.7)",
+          "oklch(96% 0.022 232.7)"
+        ]
+      },
+      "glacier-info-soft": {
+        "role": "status",
+        "displayName": "Glacier Info Soft",
+        "canonical": "oklch(74.6% 0.160 232.7 / 0.16)",
+        "tonalRamp": [
+          "oklch(23% 0.055 232.7)",
+          "oklch(35% 0.088 232.7)",
+          "oklch(48% 0.120 232.7)",
+          "oklch(61% 0.148 232.7)",
+          "oklch(74.6% 0.160 232.7)",
+          "oklch(83% 0.125 232.7)",
+          "oklch(90% 0.070 232.7)",
+          "oklch(96% 0.022 232.7)"
+        ]
+      },
+      "pine-success": {
+        "role": "status",
+        "displayName": "Pine Success",
+        "canonical": "oklch(72.3% 0.219 149.6)",
+        "tonalRamp": [
+          "oklch(23% 0.075 149.6)",
+          "oklch(35% 0.115 149.6)",
+          "oklch(47% 0.155 149.6)",
+          "oklch(60% 0.195 149.6)",
+          "oklch(72.3% 0.219 149.6)",
+          "oklch(81% 0.165 149.6)",
+          "oklch(89% 0.095 149.6)",
+          "oklch(96% 0.030 149.6)"
+        ]
+      },
+      "pine-success-soft": {
+        "role": "status",
+        "displayName": "Pine Success Soft",
+        "canonical": "oklch(72.3% 0.219 149.6 / 0.16)",
+        "tonalRamp": [
+          "oklch(23% 0.075 149.6)",
+          "oklch(35% 0.115 149.6)",
+          "oklch(47% 0.155 149.6)",
+          "oklch(60% 0.195 149.6)",
+          "oklch(72.3% 0.219 149.6)",
+          "oklch(81% 0.165 149.6)",
+          "oklch(89% 0.095 149.6)",
+          "oklch(96% 0.030 149.6)"
+        ]
+      },
+      "daylight-danger": {
+        "role": "status",
+        "displayName": "Daylight Danger",
+        "canonical": "oklch(50.5% 0.213 27.5)",
+        "tonalRamp": [
+          "oklch(22% 0.080 27.5)",
+          "oklch(33% 0.130 27.5)",
+          "oklch(42% 0.175 27.5)",
+          "oklch(50.5% 0.213 27.5)",
+          "oklch(63% 0.190 27.5)",
+          "oklch(76% 0.135 27.5)",
+          "oklch(87% 0.072 27.5)",
+          "oklch(96% 0.022 27.5)"
+        ]
+      },
+      "daylight-danger-soft": {
+        "role": "status",
+        "displayName": "Daylight Danger Soft",
+        "canonical": "oklch(50.5% 0.213 27.5 / 0.094)",
+        "tonalRamp": [
+          "oklch(22% 0.080 27.5)",
+          "oklch(33% 0.130 27.5)",
+          "oklch(42% 0.175 27.5)",
+          "oklch(50.5% 0.213 27.5)",
+          "oklch(63% 0.190 27.5)",
+          "oklch(76% 0.135 27.5)",
+          "oklch(87% 0.072 27.5)",
+          "oklch(96% 0.022 27.5)"
+        ]
+      },
+      "daylight-warning": {
+        "role": "status",
+        "displayName": "Daylight Warning",
+        "canonical": "oklch(47.3% 0.137 46.2)",
+        "tonalRamp": [
+          "oklch(22% 0.060 46.2)",
+          "oklch(32% 0.090 46.2)",
+          "oklch(40% 0.118 46.2)",
+          "oklch(47.3% 0.137 46.2)",
+          "oklch(61% 0.145 46.2)",
+          "oklch(75% 0.120 46.2)",
+          "oklch(87% 0.070 46.2)",
+          "oklch(96% 0.022 46.2)"
+        ]
+      },
+      "daylight-warning-soft": {
+        "role": "status",
+        "displayName": "Daylight Warning Soft",
+        "canonical": "oklch(47.3% 0.137 46.2 / 0.10)",
+        "tonalRamp": [
+          "oklch(22% 0.060 46.2)",
+          "oklch(32% 0.090 46.2)",
+          "oklch(40% 0.118 46.2)",
+          "oklch(47.3% 0.137 46.2)",
+          "oklch(61% 0.145 46.2)",
+          "oklch(75% 0.120 46.2)",
+          "oklch(87% 0.070 46.2)",
+          "oklch(96% 0.022 46.2)"
+        ]
+      },
+      "daylight-info": {
+        "role": "status",
+        "displayName": "Daylight Info",
+        "canonical": "oklch(44.3% 0.110 240.8)",
+        "tonalRamp": [
+          "oklch(21% 0.050 240.8)",
+          "oklch(30% 0.075 240.8)",
+          "oklch(38% 0.095 240.8)",
+          "oklch(44.3% 0.110 240.8)",
+          "oklch(58% 0.125 240.8)",
+          "oklch(72% 0.105 240.8)",
+          "oklch(85% 0.062 240.8)",
+          "oklch(96% 0.020 240.8)"
+        ]
+      },
+      "daylight-info-soft": {
+        "role": "status",
+        "displayName": "Daylight Info Soft",
+        "canonical": "oklch(44.3% 0.110 240.8 / 0.094)",
+        "tonalRamp": [
+          "oklch(21% 0.050 240.8)",
+          "oklch(30% 0.075 240.8)",
+          "oklch(38% 0.095 240.8)",
+          "oklch(44.3% 0.110 240.8)",
+          "oklch(58% 0.125 240.8)",
+          "oklch(72% 0.105 240.8)",
+          "oklch(85% 0.062 240.8)",
+          "oklch(96% 0.020 240.8)"
+        ]
+      },
+      "daylight-success": {
+        "role": "status",
+        "displayName": "Daylight Success",
+        "canonical": "oklch(44.8% 0.119 151.3)",
+        "tonalRamp": [
+          "oklch(21% 0.055 151.3)",
+          "oklch(30% 0.082 151.3)",
+          "oklch(38% 0.105 151.3)",
+          "oklch(44.8% 0.119 151.3)",
+          "oklch(58% 0.145 151.3)",
+          "oklch(72% 0.125 151.3)",
+          "oklch(86% 0.072 151.3)",
+          "oklch(96% 0.022 151.3)"
+        ]
+      },
+      "daylight-success-soft": {
+        "role": "status",
+        "displayName": "Daylight Success Soft",
+        "canonical": "oklch(44.8% 0.119 151.3 / 0.094)",
+        "tonalRamp": [
+          "oklch(21% 0.055 151.3)",
+          "oklch(30% 0.082 151.3)",
+          "oklch(38% 0.105 151.3)",
+          "oklch(44.8% 0.119 151.3)",
+          "oklch(58% 0.145 151.3)",
+          "oklch(72% 0.125 151.3)",
+          "oklch(86% 0.072 151.3)",
+          "oklch(96% 0.022 151.3)"
+        ]
+      },
+      "trail-red": {
+        "role": "cartographic",
+        "displayName": "PTTK Red Trail",
+        "canonical": "oklch(55.1% 0.211 26.8)",
+        "tonalRamp": [
+          "oklch(22% 0.082 26.8)",
+          "oklch(33% 0.130 26.8)",
+          "oklch(44% 0.175 26.8)",
+          "oklch(55.1% 0.211 26.8)",
+          "oklch(67% 0.185 26.8)",
+          "oklch(78% 0.130 26.8)",
+          "oklch(88% 0.070 26.8)",
+          "oklch(96% 0.022 26.8)"
+        ]
+      },
+      "trail-blue": {
+        "role": "cartographic",
+        "displayName": "PTTK Blue Trail",
+        "canonical": "oklch(48.8% 0.243 264.4)",
+        "tonalRamp": [
+          "oklch(21% 0.090 264.4)",
+          "oklch(31% 0.150 264.4)",
+          "oklch(40% 0.205 264.4)",
+          "oklch(48.8% 0.243 264.4)",
+          "oklch(62% 0.200 264.4)",
+          "oklch(74% 0.140 264.4)",
+          "oklch(86% 0.075 264.4)",
+          "oklch(96% 0.022 264.4)"
+        ]
+      },
+      "trail-green": {
+        "role": "cartographic",
+        "displayName": "PTTK Green Trail",
+        "canonical": "oklch(52.7% 0.154 150.1)",
+        "tonalRamp": [
+          "oklch(21% 0.060 150.1)",
+          "oklch(32% 0.095 150.1)",
+          "oklch(42% 0.128 150.1)",
+          "oklch(52.7% 0.154 150.1)",
+          "oklch(65% 0.155 150.1)",
+          "oklch(77% 0.120 150.1)",
+          "oklch(87% 0.068 150.1)",
+          "oklch(96% 0.022 150.1)"
+        ]
+      },
+      "trail-yellow": {
+        "role": "cartographic",
+        "displayName": "PTTK Yellow Trail",
+        "canonical": "oklch(79.5% 0.184 86.0)",
+        "tonalRamp": [
+          "oklch(25% 0.060 86.0)",
+          "oklch(38% 0.095 86.0)",
+          "oklch(52% 0.130 86.0)",
+          "oklch(66% 0.162 86.0)",
+          "oklch(79.5% 0.184 86.0)",
+          "oklch(86% 0.145 86.0)",
+          "oklch(92% 0.085 86.0)",
+          "oklch(97% 0.028 86.0)"
+        ]
+      },
+      "trail-black": {
+        "role": "cartographic",
+        "displayName": "PTTK Black Trail",
+        "canonical": "oklch(27.8% 0.033 256.8)",
+        "tonalRamp": [
+          "oklch(16% 0.018 256.8)",
+          "oklch(27.8% 0.033 256.8)",
+          "oklch(38% 0.032 256.8)",
+          "oklch(50% 0.027 256.8)",
+          "oklch(63% 0.022 256.8)",
+          "oklch(75% 0.016 256.8)",
+          "oklch(87% 0.009 256.8)",
+          "oklch(96% 0.004 256.8)"
+        ]
+      },
+      "trail-fallback": {
+        "role": "cartographic",
+        "displayName": "Trail Fallback Orange",
+        "canonical": "oklch(71.5% 0.203 48.2)",
+        "tonalRamp": [
+          "oklch(24% 0.072 48.2)",
+          "oklch(36% 0.112 48.2)",
+          "oklch(48% 0.152 48.2)",
+          "oklch(60% 0.188 48.2)",
+          "oklch(71.5% 0.203 48.2)",
+          "oklch(80% 0.162 48.2)",
+          "oklch(88% 0.095 48.2)",
+          "oklch(96% 0.030 48.2)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline Medium",
+        "purpose": "Brand title on LoginScreen and SplashScreen."
+      },
+      "headline-sm": {
+        "displayName": "Headline Small",
+        "purpose": "AlertDialog titles and RidgeEmptyState headings."
+      },
+      "title": {
+        "displayName": "Title Large",
+        "purpose": "Docked AppBar titles, bottom sheet headers, route summary title, and profile display name."
+      },
+      "title-md": {
+        "displayName": "Title Medium",
+        "purpose": "RouteCard route titles and RidgeSectionSurface section headings."
+      },
+      "title-sm": {
+        "displayName": "Title Small",
+        "purpose": "BasemapGroupCard rows, PlaceResultRow place titles, MapSearchPill selected place, and vector-trails toggle title."
+      },
+      "body-lg": {
+        "displayName": "Body Large",
+        "purpose": "Text input values in RidgeTextField, route search, and place search fields."
+      },
+      "body": {
+        "displayName": "Body Medium",
+        "purpose": "Primary prose in RidgeInlineBanner, RidgeEmptyState, AlertDialog, SnackBar, and MapSearchPill placeholder."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Secondary metadata lines such as basemap attribution, place categories, and trail zoom subtitles."
+      },
+      "label-lg": {
+        "displayName": "Label Large",
+        "purpose": "Button labels across RidgePrimaryButton, RidgeSecondaryButton, RidgeDangerButton, and RidgeGhostButton."
+      },
+      "label": {
+        "displayName": "Label Medium",
+        "purpose": "NavigationBar/NavigationRail destinations, RidgeStatusPill, FilterChip labels, RidgeTextField labels, ThemeSelectorCard segments, and sheet group headers."
+      },
+      "label-sm": {
+        "displayName": "Label Small",
+        "purpose": "Compact RouteCard metadata badges (Offline, shared role, tags) and form validation error helpers."
+      },
+      "telemetry": {
+        "displayName": "Telemetry Mono",
+        "purpose": "Tabular JetBrains Mono readouts for distances, ascents, elevations (m n.p.m.), zoom levels (z16), filter and photo counts, handles, and server URLs."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hud-float-dark",
+        "value": "0 6px 16px rgba(0, 0, 0, 0.42)",
+        "purpose": "Structural separation for FrostedHudFrame map overlays (MapSearchPill, MapHudControls) in Alpine Slate dark mode."
+      },
+      {
+        "name": "hud-float-light",
+        "value": "0 6px 16px rgba(0, 0, 0, 0.16)",
+        "purpose": "Directional structural lift for FrostedHudFrame map overlays over sunlit topographic tiles in Daylight High-Contrast mode."
+      }
+    ],
+    "motion": [
+      {
+        "name": "hud-frosted-blur",
+        "value": "backdrop-filter: blur(12px)",
+        "purpose": "Translucent glass separation on floating map overlays (10px on MapAttributionPill); bypassed for 96% opaque surface when MediaQuery.disableAnimationsOf is true."
+      },
+      {
+        "name": "compass-north-reset",
+        "value": "220ms ease-out",
+        "purpose": "MapLibre camera ease when resetting bearing to true north; replaced by instant moveCamera under Reduce Motion."
+      },
+      {
+        "name": "map-fly-to",
+        "value": "850ms cubic-bezier(0.25, 0.1, 0.25, 1)",
+        "purpose": "MapLibre fly-to animation when selecting a searched peak or hut; replaced by instant moveCamera under Reduce Motion."
+      },
+      {
+        "name": "skeleton-pulse",
+        "value": "1100ms ease-in-out infinite alternate",
+        "purpose": "Subtle tonal color interpolation (elevated to hover) on RidgeSkeletonBox; frozen static under Reduce Motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "form-max",
+        "value": "420px"
+      },
+      {
+        "name": "map-search-max",
+        "value": "520px"
+      },
+      {
+        "name": "content-max",
+        "value": "560px"
+      },
+      {
+        "name": "navigation-rail",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Field Button (Dark & Daylight)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Glove-ready 56dp primary CTA shown in both Alpine Slate (#f97316 + #0d1014 ink) and Daylight High-Contrast (#b23808 + #ffffff ink) WCAG AA themes.",
+      "html": "<div class=\"ds-btn-pair\"><button type=\"button\" class=\"ds-btn-primary-dark\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4\"/><path d=\"m21 2-9.6 9.6\"/><circle cx=\"7.5\" cy=\"15.5\" r=\"5.5\"/></svg><span>Zaloguj się przez SSO</span></button><button type=\"button\" class=\"ds-btn-primary-light\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z\"/><polyline points=\"17 21 17 13 7 13 7 21\"/><polyline points=\"7 3 7 8 15 8\"/></svg><span>Zapisz</span></button></div>",
+      "css": ".ds-btn-pair { display: flex; flex-wrap: wrap; gap: 12px; font-family: Inter, system-ui, -apple-system, sans-serif; } .ds-btn-primary-dark, .ds-btn-primary-light { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 14px 20px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; line-height: 1.25; cursor: pointer; transition: filter 120ms ease, transform 120ms ease; } .ds-btn-primary-dark { background: #f97316; color: #0d1014; } .ds-btn-primary-light { background: #b23808; color: #ffffff; } .ds-btn-primary-dark:hover, .ds-btn-primary-light:hover { filter: brightness(1.06); } .ds-btn-primary-dark:active, .ds-btn-primary-light:active { filter: brightness(0.94); transform: scale(0.99); } .ds-btn-primary-dark:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; } .ds-btn-primary-light:focus-visible { outline: 2px solid #b23808; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary & Danger Buttons",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "48dp tonal secondary button alongside soft-wash and confirmed solid destructive buttons.",
+      "html": "<div class=\"ds-btn-row\"><button type=\"button\" class=\"ds-btn-secondary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a9 9 0 1 1-2.64-6.36\"/><polyline points=\"21 3 21 9 15 9\"/></svg><span>Połącz ponownie</span></button><button type=\"button\" class=\"ds-btn-danger-soft\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" y1=\"12\" x2=\"9\" y2=\"12\"/></svg><span>Wyloguj</span></button><button type=\"button\" class=\"ds-btn-danger-solid\">Wyloguj</button></div>",
+      "css": ".ds-btn-row { display: flex; flex-wrap: wrap; gap: 10px; font-family: Inter, system-ui, -apple-system, sans-serif; } .ds-btn-secondary, .ds-btn-danger-soft, .ds-btn-danger-solid { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1.25; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; } .ds-btn-secondary { background: #1e2430; color: #f3f5f8; border: 1px solid rgba(255, 255, 255, 0.14); } .ds-btn-secondary:hover { background: #262e3d; border-color: rgba(255, 255, 255, 0.24); } .ds-btn-danger-soft { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.35); } .ds-btn-danger-soft:hover { background: rgba(239, 68, 68, 0.24); } .ds-btn-danger-solid { background: #dc2626; color: #ffffff; border: 1px solid #dc2626; } .ds-btn-danger-solid:hover { background: #ef4444; } .ds-btn-secondary:focus-visible, .ds-btn-danger-soft:focus-visible, .ds-btn-danger-solid:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }"
+    },
+    {
+      "name": "Adaptive Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Flat 64dp Material 3 NavigationBar with 1px top hairline, always-shown Polish labels, and Alpine Trail Orange Soft active indicator pill.",
+      "html": "<nav class=\"ds-navbar\" aria-label=\"Nawigacja główna\"><button type=\"button\" class=\"ds-nav-item ds-nav-active\" aria-current=\"page\"><span class=\"ds-nav-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21\"/><line x1=\"9\" y1=\"3\" x2=\"9\" y2=\"18\"/><line x1=\"15\" y1=\"6\" x2=\"15\" y2=\"21\"/></svg></span><span class=\"ds-nav-label\">Mapa</span></button><button type=\"button\" class=\"ds-nav-item\"><span class=\"ds-nav-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"6\" cy=\"19\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/></svg></span><span class=\"ds-nav-label\">Trasy</span></button><button type=\"button\" class=\"ds-nav-item\"><span class=\"ds-nav-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"18\" y1=\"20\" x2=\"18\" y2=\"10\"/><line x1=\"12\" y1=\"20\" x2=\"12\" y2=\"4\"/><line x1=\"6\" y1=\"20\" x2=\"6\" y2=\"14\"/></svg></span><span class=\"ds-nav-label\">Statystyki</span></button><button type=\"button\" class=\"ds-nav-item\"><span class=\"ds-nav-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg></span><span class=\"ds-nav-label\">Profil</span></button></nav>",
+      "css": ".ds-navbar { display: grid; grid-template-columns: repeat(4, 1fr); width: 360px; height: 64px; background: #151921; border-top: 1px solid rgba(255, 255, 255, 0.08); font-family: Inter, system-ui, -apple-system, sans-serif; } .ds-nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: transparent; border: none; color: #8e97a6; cursor: pointer; padding: 6px 4px; transition: color 120ms ease; } .ds-nav-item:hover { color: #f3f5f8; } .ds-nav-pill { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 9999px; transition: background-color 120ms ease; } .ds-nav-active { color: #f97316; } .ds-nav-active .ds-nav-pill { background: rgba(249, 115, 22, 0.16); } .ds-nav-label { font-size: 12px; font-weight: 500; line-height: 1.2; letter-spacing: 0.2px; } .ds-nav-active .ds-nav-label { font-weight: 600; } .ds-nav-item:focus-visible { outline: 2px solid #f97316; outline-offset: -2px; }"
+    },
+    {
+      "name": "Text Field (RidgeTextField)",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "48dp filled Slate Charcoal text field with stacked Inter label, 6px corners, monospace URL value option, and 1.5px Alpine Trail Orange focus border.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-server-url\">Adres serwera</label><div class=\"ds-input-box\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-input-icon\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"8\" rx=\"2\"/><rect x=\"2\" y=\"13\" width=\"20\" height=\"8\" rx=\"2\"/><line x1=\"6\" y1=\"7\" x2=\"6.01\" y2=\"7\"/><line x1=\"6\" y1=\"17\" x2=\"6.01\" y2=\"17\"/></svg><input id=\"ds-server-url\" class=\"ds-input-mono\" type=\"url\" value=\"https://ridge.tatry.local\" placeholder=\"https://ridge.twojadomena.pl\" /></div></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; width: 320px; font-family: Inter, system-ui, -apple-system, sans-serif; } .ds-field-label { font-size: 12px; font-weight: 600; line-height: 1.2; letter-spacing: 0.2px; color: #b4bcc8; } .ds-input-box { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 6px; background: #1e2430; border: 1px solid rgba(255, 255, 255, 0.14); transition: border-color 120ms ease; } .ds-input-box:hover { border-color: rgba(255, 255, 255, 0.24); } .ds-input-box:focus-within { border: 1.5px solid #f97316; } .ds-input-icon { color: #8e97a6; flex-shrink: 0; } .ds-input-mono { width: 100%; border: none; background: transparent; color: #f3f5f8; font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; outline: none; } .ds-input-mono::placeholder { color: #8e97a6; }"
+    },
+    {
+      "name": "Filter Chips & Status Pill",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "48dp-target 6px route FilterChips pairing Polish labels with tabular monospace counts alongside a full-pill Quiet Status Wash indicator.",
+      "html": "<div class=\"ds-chip-strip\"><button type=\"button\" class=\"ds-chip ds-chip-selected\"><span>Wszystkie</span><span class=\"ds-chip-count\">14</span></button><button type=\"button\" class=\"ds-chip\"><span>Offline</span><span class=\"ds-chip-count\">4</span></button><button type=\"button\" class=\"ds-chip\"><span>Moje</span><span class=\"ds-chip-count\">10</span></button><span class=\"ds-status-pill\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"2\" y1=\"2\" x2=\"22\" y2=\"22\"/><path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 0 1 2.5 8.24\"/></svg><span>Kopia lokalna</span></span></div>",
+      "css": ".ds-chip-strip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: Inter, system-ui, -apple-system, sans-serif; } .ds-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 6px; background: #1e2430; border: 1px solid rgba(255, 255, 255, 0.14); color: #b4bcc8; font-size: 12px; font-weight: 600; letter-spacing: 0.2px; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; } .ds-chip:hover { background: #262e3d; color: #f3f5f8; } .ds-chip-selected { background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.5); color: #f97316; } .ds-chip-count { font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: #8e97a6; } .ds-chip-selected .ds-chip-count { color: #f97316; } .ds-chip:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; } .ds-status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 9999px; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.35); color: #f59e0b; font-size: 12px; font-weight: 600; line-height: 1.2; }"
+    },
+    {
+      "name": "Map Search Pill (Frosted HUD)",
+      "kind": "input",
+      "refersTo": "map-search-pill",
+      "description": "52dp FrostedHudFrame floating map search trigger with 14px corners, 12px blur, structural shadow, and active peak elevation readout.",
+      "html": "<div class=\"ds-search-stack\"><button type=\"button\" class=\"ds-map-pill\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-map-pill-icon\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" y1=\"21\" x2=\"16.65\" y2=\"16.65\"/></svg><span class=\"ds-map-pill-placeholder\">Szukaj szczytu, schroniska...</span></button><div class=\"ds-map-pill ds-map-pill-active\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"ds-map-pill-icon-accent\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" y1=\"21\" x2=\"16.65\" y2=\"16.65\"/></svg><div class=\"ds-map-pill-text\"><span class=\"ds-map-pill-title\">Rysy</span><span class=\"ds-map-pill-sub\">Szczyt · 2499 m n.p.m.</span></div><button type=\"button\" class=\"ds-map-pill-clear\" aria-label=\"Wyczyść wybrane miejsce\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"/><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"/></svg></button></div></div>",
+      "css": ".ds-search-stack { display: flex; flex-direction: column; gap: 10px; width: 320px; font-family: Inter, system-ui, -apple-system, sans-serif; } .ds-map-pill { display: flex; align-items: center; gap: 12px; min-height: 52px; width: 100%; padding: 0 6px 0 16px; border-radius: 14px; background: rgba(21, 25, 33, 0.84); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(12px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42); text-align: left; cursor: pointer; transition: border-color 120ms ease; } .ds-map-pill:hover { border-color: rgba(255, 255, 255, 0.24); } .ds-map-pill:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; } .ds-map-pill-icon { color: #8e97a6; flex-shrink: 0; } .ds-map-pill-icon-accent { color: #f97316; flex-shrink: 0; } .ds-map-pill-placeholder { font-size: 14px; color: #8e97a6; } .ds-map-pill-text { display: flex; flex-direction: column; flex: 1; min-width: 0; } .ds-map-pill-title { font-size: 13px; font-weight: 600; color: #f3f5f8; line-height: 1.35; } .ds-map-pill-sub { font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; color: #8e97a6; } .ds-map-pill-clear { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: none; background: transparent; color: #b4bcc8; border-radius: 10px; cursor: pointer; } .ds-map-pill-clear:hover { color: #f3f5f8; }"
+    },
+    {
+      "name": "Map HUD Controls (56dp Stack)",
+      "kind": "custom",
+      "refersTo": "map-hud-button",
+      "description": "Vertical glove-ready 56x56dp FrostedHudFrame stack for Layers (with active trails dot), custom Compass Needle, and GPS/Compass follow cycle.",
+      "html": "<div class=\"ds-hud-col\"><button type=\"button\" class=\"ds-hud-btn\" aria-label=\"Warstwy mapy\"><span class=\"ds-hud-layers\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"12 2 2 7 12 12 22 7 12 2\"/><polyline points=\"2 17 12 22 22 17\"/><polyline points=\"2 12 12 17 22 12\"/></svg><span class=\"ds-hud-dot\"></span></span></button><button type=\"button\" class=\"ds-hud-btn ds-hud-soft\" aria-label=\"Ustaw północ u góry\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><polygon points=\"12,2.4 16.6,12 12,10.1 7.4,12\" fill=\"#f97316\"/><polygon points=\"12,21.6 16.6,12 12,13.9 7.4,12\" fill=\"#8e97a6\"/></svg></button><button type=\"button\" class=\"ds-hud-btn ds-hud-solid\" aria-label=\"Zakończ śledzenie GPS\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polygon points=\"16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76\"/></svg></button></div>",
+      "css": ".ds-hud-col { display: inline-flex; flex-direction: column; gap: 10px; } .ds-hud-btn { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 10px; background: rgba(21, 25, 33, 0.84); border: 1px solid rgba(255, 255, 255, 0.14); color: #f3f5f8; backdrop-filter: blur(12px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42); cursor: pointer; transition: transform 120ms ease, border-color 120ms ease; } .ds-hud-btn:hover { border-color: rgba(255, 255, 255, 0.24); } .ds-hud-btn:active { transform: scale(0.96); } .ds-hud-btn:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; } .ds-hud-soft { background: rgba(54, 41, 31, 0.88); border-color: rgba(249, 115, 22, 0.5); color: #f97316; } .ds-hud-solid { background: #f97316; border-color: #f97316; color: #0d1014; backdrop-filter: none; } .ds-hud-layers { position: relative; display: inline-flex; } .ds-hud-dot { position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; border-radius: 9999px; background: #f97316; border: 1.5px solid #151921; }"
+    },
+    {
+      "name": "Basemap Group Card & PTTK Trails",
+      "kind": "custom",
+      "refersTo": "basemap-group-card",
+      "description": "Grouped inset basemap picker inside LayerSelectorSheet paired with the PTTK/OSM 5-color vector trails swatch legend.",
+      "html": "<div class=\"ds-layer-sheet\"><div class=\"ds-trails-card\"><div class=\"ds-trails-text\"><span class=\"ds-trails-title\">Szlaki piesze (wektorowe)</span><span class=\"ds-trails-sub\">Oznaczenia PTTK/OSM · z4–z14</span><div class=\"ds-pttk-row\"><span class=\"ds-pttk-bar\" style=\"background:#d62828\"></span><span class=\"ds-pttk-bar\" style=\"background:#1d4ed8\"></span><span class=\"ds-pttk-bar\" style=\"background:#15803d\"></span><span class=\"ds-pttk-bar\" style=\"background:#eab308\"></span><span class=\"ds-pttk-bar ds-pttk-black\" style=\"background:#1f2937\"></span></div></div><span class=\"ds-switch-on\"><span class=\"ds-switch-thumb\"></span></span></div><span class=\"ds-group-head\">Topograficzne</span><div class=\"ds-basemap-card\"><button type=\"button\" class=\"ds-basemap-row ds-basemap-active\"><span class=\"ds-bm-col\"><span class=\"ds-bm-name\">OpenTopoMap</span><span class=\"ds-bm-attr\">© OpenTopoMap (CC-BY-SA)</span></span><span class=\"ds-bm-zoom\">z17</span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"#f97316\"><path d=\"M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1.2 14.4-3.7-3.7 1.4-1.4 2.3 2.3 5-5 1.4 1.4Z\"/></svg></button><div class=\"ds-bm-div\"></div><button type=\"button\" class=\"ds-basemap-row\"><span class=\"ds-bm-col\"><span class=\"ds-bm-name\">Mapa Turystyczna (OSM)</span><span class=\"ds-bm-attr\">© OpenStreetMap contributors</span></span><span class=\"ds-bm-zoom\">z16</span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#8e97a6\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"9\"/></svg></button></div></div>",
+      "css": ".ds-layer-sheet { display: flex; flex-direction: column; gap: 10px; width: 340px; font-family: Inter, system-ui, -apple-system, sans-serif; } .ds-trails-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: rgba(249, 115, 22, 0.16); border: 1px solid rgba(249, 115, 22, 0.45); } .ds-trails-text { display: flex; flex-direction: column; gap: 4px; } .ds-trails-title { font-size: 13px; font-weight: 600; color: #f3f5f8; } .ds-trails-sub { font-size: 12px; color: #8e97a6; } .ds-pttk-row { display: inline-flex; gap: 5px; margin-top: 2px; } .ds-pttk-bar { width: 18px; height: 5px; border-radius: 2.5px; border: 0.6px solid rgba(255, 255, 255, 0.24); } .ds-pttk-black { border: 1px solid rgba(255, 255, 255, 0.5); } .ds-switch-on { display: inline-flex; align-items: center; justify-content: flex-end; width: 44px; height: 26px; padding: 3px; border-radius: 9999px; background: #f97316; flex-shrink: 0; } .ds-switch-thumb { width: 20px; height: 20px; border-radius: 9999px; background: #0d1014; } .ds-group-head { font-size: 12px; font-weight: 600; letter-spacing: 0.2px; color: #b4bcc8; padding-left: 2px; } .ds-basemap-card { border-radius: 10px; background: #1e2430; border: 1px solid rgba(255, 255, 255, 0.14); overflow: hidden; } .ds-basemap-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 10px 14px; border: none; background: transparent; text-align: left; cursor: pointer; transition: background-color 120ms ease; } .ds-basemap-row:hover { background: rgba(255, 255, 255, 0.04); } .ds-basemap-active { background: rgba(249, 115, 22, 0.16); } .ds-bm-col { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; } .ds-bm-name { font-size: 13px; font-weight: 600; color: #f3f5f8; } .ds-basemap-active .ds-bm-name { color: #f97316; } .ds-bm-attr { font-size: 12px; color: #8e97a6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-bm-zoom { font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; color: #8e97a6; } .ds-basemap-active .ds-bm-zoom { color: #f97316; } .ds-bm-div { height: 1px; margin-left: 14px; background: rgba(255, 255, 255, 0.08); }"
+    },
+    {
+      "name": "Route Card & RouteThumbnail",
+      "kind": "card",
+      "refersTo": "route-card",
+      "description": "Shadowless Slate Surface route row pairing a 48x48dp SVG polyline RouteThumbnail with tabular telemetry and quiet status/tag badges.",
+      "html": "<article class=\"ds-route-card\"><div class=\"ds-route-top\"><div class=\"ds-route-thumb\" aria-hidden=\"true\"><svg width=\"48\" height=\"48\" viewBox=\"0 0 44 44\"><path d=\"M7 35 L14 27 L20 29 L27 16 L36 10\" fill=\"none\" stroke=\"#b4bcc8\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"7\" cy=\"35\" r=\"2.1\" fill=\"#22c55e\"/><circle cx=\"36\" cy=\"10\" r=\"2.1\" fill=\"#f97316\"/></svg></div><div class=\"ds-route-info\"><h3 class=\"ds-route-title\">Rysy od Morskiego Oka</h3><div class=\"ds-route-tele\"><span>18,4 km</span><span class=\"ds-tele-dot\">·</span><span class=\"ds-tele-ascent\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#8e97a6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"7\" y1=\"17\" x2=\"17\" y2=\"7\"/><polyline points=\"7 7 17 7 17 17\"/></svg>+1 240 m</span><span class=\"ds-tele-dot\">·</span><span>14.08.2025</span></div></div><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#8e97a6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"9 18 15 12 9 6\"/></svg></div><div class=\"ds-route-badges\"><span class=\"ds-badge ds-badge-success\">Offline</span><span class=\"ds-badge ds-badge-info ds-badge-mono\">12</span><span class=\"ds-badge ds-badge-neutral\">Tatry Wysokie</span></div></article>",
+      "css": ".ds-route-card { display: flex; flex-direction: column; gap: 10px; width: 340px; padding: 12px; border-radius: 10px; background: #151921; border: 1px solid rgba(255, 255, 255, 0.08); font-family: Inter, system-ui, -apple-system, sans-serif; cursor: pointer; transition: border-color 120ms ease, background-color 120ms ease; } .ds-route-card:hover { border-color: rgba(255, 255, 255, 0.14); background: #191f2a; } .ds-route-top { display: flex; align-items: center; gap: 12px; } .ds-route-thumb { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 6px; background: #1e2430; border: 1px solid rgba(255, 255, 255, 0.08); flex-shrink: 0; } .ds-route-info { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; } .ds-route-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.35; color: #f3f5f8; } .ds-route-tele { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: #b4bcc8; } .ds-tele-dot { color: #8e97a6; } .ds-tele-ascent { display: inline-flex; align-items: center; gap: 2px; } .ds-route-badges { display: flex; flex-wrap: wrap; gap: 6px; } .ds-badge { display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; line-height: 1.2; letter-spacing: 0.4px; } .ds-badge-mono { font-family: \"JetBrains Mono\", ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0; } .ds-badge-success { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.35); color: #22c55e; } .ds-badge-info { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; } .ds-badge-neutral { background: #1e2430; border: 1px solid rgba(255, 255, 255, 0.08); color: #b4bcc8; }"
+    },
+    {
+      "name": "Brand Mark (RidgeLogo)",
+      "kind": "custom",
+      "refersTo": "brand-logo-tile",
+      "description": "Custom-painted geometric R monogram carved by a basalt mountain ridge and trail blaze, shown in 56dp tile (LoginScreen) and 20dp mark (RidgeAppBarTitle) variants.",
+      "html": "<div class=\"ds-brand-row\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\" width=\"56\" height=\"56\" aria-label=\"Ridge\"><rect x=\"5\" y=\"5\" width=\"502\" height=\"502\" rx=\"107\" fill=\"#0d1014\" stroke=\"#262e3d\" stroke-width=\"10\"/><g transform=\"translate(-56.67 -55.47) scale(0.62293)\"><path d=\"M230 752 L380 602 V800 H230 Z\" fill=\"#f3f5f8\"/><path d=\"M230 200 H530 C601.5 200 663.9 224.5 702 268 L577 384 L499 306 L407 405 L379 387 L230 535 Z\" fill=\"#f3f5f8\"/><path d=\"M723 297 C765.5 370.4 770.6 532 619 589 L787 800 H622 L476 614 L516 548 L578 523 L654 404 L552 493 L482 511 L230 770 V646 L430 482 L536 464 Z\" fill=\"#f97316\"/></g></svg><div class=\"ds-appbar-title\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 560 600\" width=\"19\" height=\"20\" aria-hidden=\"true\"><g transform=\"translate(-228.5 -200)\"><path d=\"M230 752 L380 602 V800 H230 Z\" fill=\"#f3f5f8\"/><path d=\"M230 200 H530 C601.5 200 663.9 224.5 702 268 L577 384 L499 306 L407 405 L379 387 L230 535 Z\" fill=\"#f3f5f8\"/><path d=\"M723 297 C765.5 370.4 770.6 532 619 589 L787 800 H622 L476 614 L516 548 L578 523 L654 404 L552 493 L482 511 L230 770 V646 L430 482 L536 464 Z\" fill=\"#f97316\"/></g></svg><span class=\"ds-appbar-text\">Trasy</span></div></div>",
+      "css": ".ds-brand-row { display: inline-flex; align-items: center; gap: 20px; font-family: Inter, system-ui, -apple-system, sans-serif; } .ds-appbar-title { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 10px; background: #151921; border: 1px solid rgba(255, 255, 255, 0.08); } .ds-appbar-text { font-size: 17px; font-weight: 600; line-height: 1.3; color: #f3f5f8; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Alpine Instrument",
+    "overview": "Ridge Mobile adapts the cartographic instrument philosophy of apps/web/DESIGN.md for one-handed outdoor trail use on Android and iOS. Topographic maps, PTTK/OSM vector hiking trails, GPS bearing readouts, and offline route records own the screen, while application chrome stays flat, quiet, and legible across both pre-dawn ridges and direct alpine sunlight.\n\nUnlike the dark-only desktop workspace, Ridge Mobile ships two first-class Material 3 themes—Alpine Slate (dark default) and Daylight High-Contrast (light)—with Dynamic Color (Material You wallpaper tinting) explicitly disabled so brand trail-blaze accents and cartographic trail markings never shift hue or fail WCAG AA contrast. Every field control prioritizes gloved precision: 56dp primary buttons and floating map HUD controls, 48dp minimum tap targets across forms and navigation, bundled Inter UI typography paired with tabular JetBrains Mono telemetry, and edge-to-edge safe-area layouts.\n\nRidge Mobile explicitly rejects social-fitness visual clutter—no decorative multi-color gradients, gamified badges, wallpaper-tinted Material surfaces, or floating-card stacks competing with trail legibility.",
+    "keyCharacteristics": [
+      "Dual first-class outdoor palettes—Alpine Slate dark default and WCAG AA-verified Daylight High-Contrast light—with Dynamic Color disabled.",
+      "Immutable PTTK/OSM vector trail palette (#d62828, #1d4ed8, #15803d, #eab308, #1f2937, fallback #ff7b00) preserved verbatim across themes with contrast-adaptive map casings.",
+      "Glove-ready ergonomics anchored by 56×56dp frosted map HUD buttons, 56dp primary field CTAs, and 48×48dp minimum touch targets.",
+      "Bundled Inter sans-serif paired with tabular JetBrains Mono (FontFeature.tabularFigures()) for distances, ascents, elevations, zoom levels, counts, and URLs.",
+      "Hybrid depth model keeping docked Material 3 surfaces flat (elevation: 0, zero surfaceTintColor) while elevating map HUD overlays with FrostedHudFrame blur and directional structural shadow."
+    ],
+    "rules": [
+      {
+        "name": "The Trail Blaze Rule",
+        "body": "Alpine Trail Orange (dark) and Daylight Trail Orange (light) are reserved for primary field actions, active navigation selection, focused inputs, GPS/compass indicators, and selected states—never for decorative backgrounds or passive chrome.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Dynamic Color Rule",
+        "body": "Material You wallpaper tinting is permanently disabled so Ridge brand tokens, WCAG AA contrast pairs (#0d1014 on #f97316 in dark mode; #ffffff on #b23808 in light mode), and PTTK/OSM trail colors remain invariant across devices.",
+        "section": "colors"
+      },
+      {
+        "name": "The Translucent Hairline Rule",
+        "body": "Surface boundaries use 8%, 14%, and 24% alpha steps of pure white (Alpine Slate) or Obsidian Ink (Daylight High-Contrast) rather than opaque gray hexes so dividers adapt cleanly across solid surfaces and frosted map tiles.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Status Wash Rule",
+        "body": "Inline banners, status pills, and route metadata badges pair low-opacity semantic washes (16% dark, 9.4–10% light) with a 35% semantic border and AA-verified semantic ink—never full-bleed saturated bars.",
+        "section": "colors"
+      },
+      {
+        "name": "The Telemetry Mono Rule",
+        "body": "Every numeric measurement, elevation, zoom level, counter, technical handle, and server URL must render through RidgeTokens.telemetryStyle() (JetBrainsMono + FontFeature.tabularFigures()) so figures align cleanly and never jump during live updates.",
+        "section": "typography"
+      },
+      {
+        "name": "The Gloved Legibility Floor Rule",
+        "body": "Operational mobile copy stays between 11px (labelSmall / compact telemetry) and 22px (headlineMedium), relying on semibold weight (600), ink stepping (ink → inkSecondary → inkMuted), and monospace contrast rather than oversized hero display typography.",
+        "section": "typography"
+      },
+      {
+        "name": "The Structural Float Rule",
+        "body": "Docked bars, cards, grouped basemap lists, and bottom sheets stay completely shadowless (elevation: 0, surfaceTintColor: Colors.transparent) and separate via tonal steps and 1px hairlines. Drop shadows and frosted blur appear exclusively on FrostedHudFrame controls floating over the live map.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do support both Alpine Slate (dark default) and Daylight High-Contrast (light) via context.ridgeTokens and Theme.of(context) so every screen passes WCAG AA (>= 4.5:1 body text, >= 3:1 UI boundaries) in pre-dawn dark and bright mountain sunlight.",
+      "Do preserve 56dp height for primary field CTAs (RidgePrimaryButton) and 56×56dp for floating map HUD buttons (MapHudControls), with 48×48dp as the hard touch-target floor for all other interactive controls.",
+      "Do format every distance, ascent, elevation, zoom level, counter, technical handle, and server URL via RidgeTokens.telemetryStyle() (JetBrainsMono with FontFeature.tabularFigures()).",
+      "Do keep docked Material 3 surfaces flat (elevation: 0, surfaceTintColor: Colors.transparent) and reserve FrostedHudFrame blur and directional drop shadows strictly for overlays floating above the MapLibre canvas.",
+      "Do honor MediaQuery.disableAnimationsOf(context) across frosted overlays (swap blur for 96% opaque fill), skeletons, splash progress, and map camera transitions, and allow text to wrap cleanly at textScaler >= 1.3.",
+      "Do preserve the exact PTTK/OSM vector trail hex palette (TrailColors) with dark/light contrast casings and a white stroke around the black trail swatch in dark mode."
+    ],
+    "donts": [
+      "Don't enable Material You Dynamic Color or rely on Material 3 surfaceTintColor overlays—wallpaper tinting breaks both brand identity and PTTK trail-color semantics.",
+      "Don't place pure white text on #f97316 in Alpine Slate dark mode or use unverified orange tints in Daylight light mode; use tokens.onAccent (#0d1014 dark / #ffffff light) paired with #f97316 (dark) and #b23808 (light).",
+      "Don't hard-code raw hex colors in feature screens or widgets when a semantic token in RidgeTokens or TrailColors exists.",
+      "Don't nest RidgeLogo inside an accentSoft icon well or replace it with a generic mountain icon; mount tile directly on splash/auth surfaces and mark directly in AppBar/NavigationRail.",
+      "Don't render numeric telemetry in proportional Inter without tabular figures, or use Unicode arrow/emoji glyphs (↗, 📷) in place of drawn Material vector icons.",
+      "Don't introduce decorative gradients, social-fitness gamification chrome, or desktop-only 3D Studio/Admin views into mobile surfaces."
+    ]
+  }
+}

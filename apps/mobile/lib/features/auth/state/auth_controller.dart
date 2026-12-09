@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme_mode_provider.dart';
 import '../../../shared/api/api_client.dart';
 import '../../../shared/api/api_error.dart';
+import '../../../shared/api/realtime_client.dart';
 import '../../../shared/api/server_config.dart';
+import '../../../shared/db/daos/routes_dao.dart';
 import '../../../shared/platform/map_network_auth.dart';
 import '../../../shared/platform/secure_token_store.dart';
 import '../../../shared/platform/sso_launcher.dart';
@@ -264,6 +266,8 @@ class AuthController extends Notifier<AuthState> {
     await ref.read(tokenStoreProvider).clearSession();
     ref.read(authSessionContextProvider).bearerToken = null;
     ref.read(mapNetworkAuthProvider).clearCredentials();
+    ref.read(realtimeClientProvider).stop();
+    unawaited(_clearLocalCacheSafely());
     state = AuthState(
       status: AuthStatus.unauthenticated,
       serverConfig: state.serverConfig,
@@ -275,11 +279,41 @@ class AuthController extends Notifier<AuthState> {
     unawaited(ref.read(tokenStoreProvider).clearSession());
     ref.read(authSessionContextProvider).bearerToken = null;
     ref.read(mapNetworkAuthProvider).clearCredentials();
+    ref.read(realtimeClientProvider).stop();
+    unawaited(_clearLocalCacheSafely());
     state = AuthState(
       status: AuthStatus.unauthenticated,
       serverConfig: state.serverConfig,
       errorMessage: 'Sesja wygasła. Zaloguj się ponownie.',
     );
+  }
+
+  /// Immediate local logout triggered by WebSocket `session_revoked`.
+  void handleSessionRevoked(String reason) {
+    unawaited(ref.read(tokenStoreProvider).clearSession());
+    ref.read(authSessionContextProvider).bearerToken = null;
+    ref.read(mapNetworkAuthProvider).clearCredentials();
+    ref.read(realtimeClientProvider).stop();
+    unawaited(_clearLocalCacheSafely());
+
+    final message = switch (reason) {
+      'account_disabled' =>
+        'Twoje konto zostało wyłączone przez administratora.',
+      'backchannel_logout' => 'Wylogowano zdalnie przez dostawcę logowania.',
+      _ => 'Sesja została unieważniona. Zaloguj się ponownie.',
+    };
+
+    state = AuthState(
+      status: AuthStatus.unauthenticated,
+      serverConfig: state.serverConfig,
+      errorMessage: message,
+    );
+  }
+
+  Future<void> _clearLocalCacheSafely() async {
+    try {
+      await ref.read(routesDaoProvider).clearAllUserData();
+    } catch (_) {}
   }
 
   void clearMessages() {

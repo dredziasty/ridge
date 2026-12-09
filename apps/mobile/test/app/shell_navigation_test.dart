@@ -1,3 +1,4 @@
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,7 +6,9 @@ import 'package:ridge_mobile/app/app.dart';
 import 'package:ridge_mobile/app/splash_screen.dart';
 import 'package:ridge_mobile/features/auth/model/auth_models.dart';
 import 'package:ridge_mobile/features/auth/state/auth_controller.dart';
+import 'package:ridge_mobile/features/routes/screens/routes_list_screen.dart';
 import 'package:ridge_mobile/shared/api/server_config.dart';
+import 'package:ridge_mobile/shared/db/app_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _TestAuthController extends AuthController {
@@ -46,12 +49,18 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+
       final controller = _TestAuthController(
         const AuthState(status: AuthStatus.initializing),
       );
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [authControllerProvider.overrideWith(() => controller)],
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            authControllerProvider.overrideWith(() => controller),
+          ],
           child: const RidgeApp(),
         ),
       );
@@ -76,9 +85,13 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            appDatabaseProvider.overrideWithValue(db),
             authControllerProvider.overrideWith(
               () => _TestAuthController(_authenticatedState),
             ),
@@ -93,7 +106,7 @@ void main() {
 
       await tester.tap(find.text('Trasy'));
       await tester.pumpAndSettle();
-      expect(find.text('Trasy w przygotowaniu'), findsOneWidget);
+      expect(find.byType(RoutesListScreen), findsOneWidget);
 
       await tester.tap(find.text('Statystyki'));
       await tester.pumpAndSettle();
@@ -126,9 +139,13 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            appDatabaseProvider.overrideWithValue(db),
             authControllerProvider.overrideWith(
               () => _TestAuthController(_authenticatedState),
             ),

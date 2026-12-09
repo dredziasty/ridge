@@ -1,0 +1,464 @@
+---
+name: Ridge Mobile
+description: Dual-theme outdoor cartographic instrument and offline hiking companion design system for Flutter Material 3.
+colors:
+  alpine-trail-orange: "#f97316"
+  alpine-trail-orange-soft: "rgba(249, 115, 22, 0.16)"
+  daylight-trail-orange: "#b23808"
+  daylight-trail-orange-soft: "rgba(178, 56, 8, 0.10)"
+  midnight-basalt: "#0d1014"
+  slate-surface: "#151921"
+  slate-charcoal: "#1e2430"
+  slate-hover: "#262e3d"
+  frosted-slate-glass: "rgba(21, 25, 33, 0.84)"
+  hairline-subtle: "rgba(255, 255, 255, 0.08)"
+  hairline: "rgba(255, 255, 255, 0.14)"
+  hairline-strong: "rgba(255, 255, 255, 0.24)"
+  chalk-mist: "#f3f5f8"
+  limestone-secondary: "#b4bcc8"
+  granite-muted: "#8e97a6"
+  alpine-snow: "#f7f8fa"
+  pure-white: "#ffffff"
+  mist-surface: "#eceff4"
+  quartz-hover: "#e0e5ee"
+  frosted-daylight-glass: "rgba(255, 255, 255, 0.84)"
+  daylight-hairline-subtle: "rgba(17, 22, 31, 0.08)"
+  daylight-hairline: "rgba(17, 22, 31, 0.14)"
+  daylight-hairline-strong: "rgba(17, 22, 31, 0.24)"
+  obsidian-ink: "#11161f"
+  basalt-secondary: "#3b4454"
+  shale-muted: "#556070"
+  ridge-danger: "#f87171"
+  ridge-danger-solid: "#dc2626"
+  ridge-danger-soft: "rgba(239, 68, 68, 0.16)"
+  amber-warning: "#f59e0b"
+  amber-warning-soft: "rgba(245, 158, 11, 0.16)"
+  glacier-info: "#38bdf8"
+  glacier-info-soft: "rgba(56, 189, 248, 0.16)"
+  pine-success: "#22c55e"
+  pine-success-soft: "rgba(34, 197, 94, 0.16)"
+  daylight-danger: "#b91c1c"
+  daylight-danger-soft: "rgba(185, 28, 28, 0.094)"
+  daylight-warning: "#92400e"
+  daylight-warning-soft: "rgba(146, 64, 14, 0.10)"
+  daylight-info: "#075985"
+  daylight-info-soft: "rgba(7, 89, 133, 0.094)"
+  daylight-success: "#166534"
+  daylight-success-soft: "rgba(22, 101, 52, 0.094)"
+  trail-red: "#d62828"
+  trail-blue: "#1d4ed8"
+  trail-green: "#15803d"
+  trail-yellow: "#eab308"
+  trail-black: "#1f2937"
+  trail-fallback: "#ff7b00"
+typography:
+  headline:
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
+    fontSize: "22px"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.3px"
+  headline-sm:
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
+    fontSize: "18px"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.25px"
+  title:
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
+    fontSize: "17px"
+    fontWeight: 600
+    lineHeight: 1.3
+  title-md:
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
+    fontSize: "15px"
+    fontWeight: 600
+    lineHeight: 1.35
+  title-sm:
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: 1.35
+  body-lg:
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.5
+  body:
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.5
+  body-sm:
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: 1.45
+  label-lg:
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
+    fontSize: "14px"
+    fontWeight: 600
+    lineHeight: 1.25
+  label:
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
+    fontSize: "12px"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "0.2px"
+  label-sm:
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
+    fontSize: "11px"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "0.4px"
+  telemetry:
+    fontFamily: "\"JetBrains Mono\", JetBrainsMono, ui-monospace, monospace"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: 1.3
+    fontFeature: "\"tnum\""
+rounded:
+  sm: "6px"
+  md: "10px"
+  lg: "14px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "20px"
+components:
+  button-primary:
+    backgroundColor: "{colors.alpine-trail-orange}"
+    textColor: "{colors.midnight-basalt}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.md}"
+    padding: "14px 20px"
+    height: "56px"
+  button-primary-light:
+    backgroundColor: "{colors.daylight-trail-orange}"
+    textColor: "{colors.pure-white}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.md}"
+    padding: "14px 20px"
+    height: "56px"
+  button-secondary:
+    backgroundColor: "{colors.slate-charcoal}"
+    textColor: "{colors.chalk-mist}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.md}"
+    padding: "12px 16px"
+    height: "48px"
+  button-danger:
+    backgroundColor: "{colors.ridge-danger-soft}"
+    textColor: "{colors.ridge-danger}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.md}"
+    padding: "12px 16px"
+    height: "48px"
+  button-danger-solid:
+    backgroundColor: "{colors.ridge-danger-solid}"
+    textColor: "{colors.pure-white}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.md}"
+    padding: "12px 16px"
+    height: "48px"
+  button-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.limestone-secondary}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.sm}"
+    padding: "12px 14px"
+    height: "48px"
+  input-field:
+    backgroundColor: "{colors.slate-charcoal}"
+    textColor: "{colors.chalk-mist}"
+    typography: "{typography.body-lg}"
+    rounded: "{rounded.sm}"
+    padding: "14px 14px"
+    height: "48px"
+  nav-bar:
+    backgroundColor: "{colors.slate-surface}"
+    textColor: "{colors.granite-muted}"
+    typography: "{typography.label}"
+    height: "64px"
+  nav-pill-active:
+    backgroundColor: "{colors.alpine-trail-orange-soft}"
+    textColor: "{colors.alpine-trail-orange}"
+    rounded: "{rounded.full}"
+  map-search-pill:
+    backgroundColor: "{colors.frosted-slate-glass}"
+    textColor: "{colors.granite-muted}"
+    typography: "{typography.body}"
+    rounded: "{rounded.lg}"
+    padding: "0 6px 0 16px"
+    height: "52px"
+  map-hud-button:
+    backgroundColor: "{colors.frosted-slate-glass}"
+    textColor: "{colors.chalk-mist}"
+    rounded: "{rounded.md}"
+    size: "56px"
+  map-hud-button-active:
+    backgroundColor: "{colors.alpine-trail-orange}"
+    textColor: "{colors.midnight-basalt}"
+    rounded: "{rounded.md}"
+    size: "56px"
+  filter-chip:
+    backgroundColor: "{colors.slate-charcoal}"
+    textColor: "{colors.limestone-secondary}"
+    typography: "{typography.label}"
+    rounded: "{rounded.sm}"
+    height: "48px"
+  filter-chip-selected:
+    backgroundColor: "{colors.alpine-trail-orange-soft}"
+    textColor: "{colors.alpine-trail-orange}"
+    typography: "{typography.label}"
+    rounded: "{rounded.sm}"
+    height: "48px"
+  status-pill:
+    backgroundColor: "{colors.amber-warning-soft}"
+    textColor: "{colors.amber-warning}"
+    typography: "{typography.label}"
+    rounded: "{rounded.full}"
+    padding: "5px 10px"
+  section-surface:
+    backgroundColor: "{colors.slate-surface}"
+    textColor: "{colors.chalk-mist}"
+    rounded: "{rounded.lg}"
+    padding: "16px"
+  route-card:
+    backgroundColor: "{colors.slate-surface}"
+    textColor: "{colors.chalk-mist}"
+    typography: "{typography.title-md}"
+    rounded: "{rounded.md}"
+    padding: "12px"
+  route-thumbnail:
+    backgroundColor: "{colors.slate-charcoal}"
+    textColor: "{colors.limestone-secondary}"
+    rounded: "{rounded.sm}"
+    size: "48px"
+  basemap-group-card:
+    backgroundColor: "{colors.slate-charcoal}"
+    textColor: "{colors.chalk-mist}"
+    typography: "{typography.title-sm}"
+    rounded: "{rounded.md}"
+  brand-logo-tile:
+    backgroundColor: "{colors.midnight-basalt}"
+    textColor: "{colors.chalk-mist}"
+    rounded: "{rounded.md}"
+    size: "56px"
+---
+
+# Design System: Ridge Mobile
+
+## Overview
+
+**Creative North Star: "The Alpine Instrument"**
+
+Ridge Mobile adapts the cartographic instrument philosophy of `apps/web/DESIGN.md` for one-handed outdoor trail use on Android and iOS. Topographic maps, PTTK/OSM vector hiking trails, GPS bearing readouts, and offline route records own the screen, while application chrome stays flat, quiet, and legible across both pre-dawn ridges and direct alpine sunlight.
+
+Unlike the dark-only desktop workspace, Ridge Mobile ships two first-class Material 3 themes—**Alpine Slate** (dark default) and **Daylight High-Contrast** (light)—with Dynamic Color (Material You wallpaper tinting) explicitly disabled so brand trail-blaze accents and cartographic trail markings never shift hue or fail WCAG AA contrast. Every field control prioritizes gloved precision: `56dp` primary buttons and floating map HUD controls, `48dp` minimum tap targets across forms and navigation, bundled `Inter` UI typography paired with tabular `JetBrains Mono` telemetry, and edge-to-edge safe-area layouts.
+
+Ridge Mobile explicitly rejects social-fitness visual clutter—no decorative multi-color gradients, gamified badges, wallpaper-tinted Material surfaces, or floating-card stacks competing with trail legibility.
+
+**Key Characteristics:**
+- Dual first-class outdoor palettes—Alpine Slate dark default and WCAG AA-verified Daylight High-Contrast light—with Dynamic Color disabled.
+- Immutable PTTK/OSM vector trail palette (`#d62828`, `#1d4ed8`, `#15803d`, `#eab308`, `#1f2937`, fallback `#ff7b00`) preserved verbatim across themes with contrast-adaptive map casings.
+- Glove-ready ergonomics anchored by `56×56dp` frosted map HUD buttons, `56dp` primary field CTAs, and `48×48dp` minimum touch targets.
+- Bundled `Inter` sans-serif paired with tabular `JetBrains Mono` (`FontFeature.tabularFigures()`) for distances, ascents, elevations, zoom levels, counts, and URLs.
+- Hybrid depth model keeping docked Material 3 surfaces flat (`elevation: 0`, zero `surfaceTintColor`) while elevating map HUD overlays with `FrostedHudFrame` blur and directional structural shadow.
+
+## Colors
+
+Two calibrated outdoor palettes—cool geological dark slate for low-light glare reduction and crisp snow-and-obsidian daylight neutrals for bright mountain sun—paired with one theme-calibrated trail-blaze accent, four semantic status tones, and an immutable six-color PTTK/OSM hiking trail system defined in `lib/shared/ui/ridge_tokens.dart` and `lib/shared/geo/trail_colors.dart`.
+
+### Primary
+- **Alpine Trail Orange** (`alpine-trail-orange`, `#f97316`): Primary accent in Alpine Slate dark mode for field CTAs, active navigation icons/labels, active map tracking states, focused input borders, compass north pointer, GPS puck, and active switches. Pairs with **Midnight Basalt** (`midnight-basalt`, `#0d1014`) as `onAccent` ink on solid dark-mode fills to exceed WCAG AA contrast.
+- **Alpine Trail Orange Soft** (`alpine-trail-orange-soft`, `rgba(249, 115, 22, 0.16)`): 16% orange tint used for active Material 3 navigation pills, selected `FilterChip` fills, active basemap rows, enabled vector-trails toggle cards, highlighted `RouteThumbnail` tiles, and soft-active map HUD states.
+- **Daylight Trail Orange** (`daylight-trail-orange`, `#b23808`): Darkened burnt-blaze accent in Daylight High-Contrast light mode, calibrated for >= 4.5:1 WCAG AA contrast against pure white and mist surfaces as well as solid **Pure White** (`pure-white`, `#ffffff`) `onAccent` button text.
+- **Daylight Trail Orange Soft** (`daylight-trail-orange-soft`, `rgba(178, 56, 8, 0.10)`): 10% warm-blaze wash paired with `daylight-trail-orange` ink and 45–55% accent border for active light-mode pills, chips, and selected list rows.
+
+### Neutral — Alpine Slate (Dark Default)
+- **Midnight Basalt** (`midnight-basalt`, `#0d1014`): Scaffold canvas backdrop, boot splash background, map empty-tile background, `RidgeLogo` tile fill, and `onAccent` text on solid dark orange fills.
+- **Slate Surface** (`slate-surface`, `#151921`): Docked `AppBar`, `NavigationBar`, `NavigationRail`, `RidgeSectionSurface`, `RouteCard`, `AlertDialog`, and modal bottom sheet backgrounds.
+- **Slate Charcoal** (`slate-charcoal`, `#1e2430`): Interactive control fill for `RidgeSecondaryButton`, `RidgeTextField`, `FilterChip`, `BasemapGroupCard`, `RouteThumbnail`, `ThemeSelectorCard` track, `SnackBar`, and empty-state icon wells.
+- **Slate Hover** (`slate-hover`, `#262e3d`): Highest dark tonal step used for `surfaceContainerHighest`, `RidgeSkeletonBox` pulse peak, and the `RidgeLogo` tile stroke rim.
+- **Frosted Slate Glass** (`frosted-slate-glass`, `rgba(21, 25, 33, 0.84)`): Translucent dark surface paired with `12px` blur inside `FrostedHudFrame` for `MapSearchPill` and resting `MapHudControls` (stepping up to `96%` opaque when Reduce Motion disables blur).
+- **Hairline Subtle / Hairline / Hairline Strong** (`hairline-subtle` 8%, `hairline` 14%, `hairline-strong` 24% white alpha): Three-tier translucent white borders separating app bars and inset rows (`8%`), cards, inputs, and sheets (`14%`), and sheet drag handles (`24%`).
+- **Chalk Mist** (`chalk-mist`, `#f3f5f8`): Primary dark-mode ink for headings, titles, active input values, and telemetry figures.
+- **Limestone Secondary** (`limestone-secondary`, `#b4bcc8`): Secondary dark-mode ink for body copy, ghost buttons, unselected chip text, and route telemetry strips.
+- **Granite Muted** (`granite-muted`, `#8e97a6`): Muted dark-mode ink lightened specifically for mobile AA contrast on slate surfaces—used for placeholders, unselected nav labels, chevrons, and timestamps.
+
+### Neutral — Daylight High-Contrast (Light)
+- **Alpine Snow** (`alpine-snow`, `#f7f8fa`): Cool off-white scaffold canvas and light-mode map fallback backdrop that minimizes glare while letting white cards read cleanly.
+- **Pure White** (`pure-white`, `#ffffff`): Primary light-mode surface for `AppBar`, `NavigationBar`, `NavigationRail`, `RidgeSectionSurface`, `RouteCard`, dialogs, modal sheets, and `onAccent` / solid-danger ink.
+- **Mist Surface** (`mist-surface`, `#eceff4`): Recessed light-mode control fill for `RidgeSecondaryButton`, `RidgeTextField`, `FilterChip`, `BasemapGroupCard`, `RouteThumbnail`, and `ThemeSelectorCard` tracks.
+- **Quartz Hover** (`quartz-hover`, `#e0e5ee`): Highest light neutral step for `surfaceContainerHighest` and `RidgeSkeletonBox` shimmer endpoints.
+- **Frosted Daylight Glass** (`frosted-daylight-glass`, `rgba(255, 255, 255, 0.84)`): Translucent white HUD fill paired with `12px` blur over sunlit topographic tiles (`96%` opaque when Reduce Motion disables blur).
+- **Daylight Hairline Subtle / Hairline / Hairline Strong** (`daylight-hairline-subtle` 8%, `daylight-hairline` 14%, `daylight-hairline-strong` 24% obsidian alpha): Cool dark translucent borders matching the exact 8%/14%/24% alpha hierarchy on light surfaces.
+- **Obsidian Ink** (`obsidian-ink`, `#11161f`): Primary high-contrast dark ink for headings, route titles, and telemetry.
+- **Basalt Secondary** (`basalt-secondary`, `#3b4454`): Secondary light-mode ink for body copy, labels, and route telemetry strips.
+- **Shale Muted** (`shale-muted`, `#556070`): Muted light-mode ink verified for AA legibility on white and mist fills.
+
+### Semantic Status
+- **Danger** (`ridge-danger` `#f87171` / `ridge-danger-solid` `#dc2626` / `ridge-danger-soft` 16% dark; `daylight-danger` `#b91c1c` / `daylight-danger-soft` 9.4% light): Destructive logout confirmation, failed sync banners, and input validation errors. Soft fills pair with 35% tinted borders; solid destructive actions always render white ink.
+- **Warning** (`amber-warning` `#f59e0b` / `amber-warning-soft` 16% dark; `daylight-warning` `#92400e` / `daylight-warning-soft` 10% light): Offline cache indicators (`Kopia lokalna`, `Offline`), GPS permission notices, and degraded map config alerts.
+- **Info** (`glacier-info` `#38bdf8` / `glacier-info-soft` 16% dark; `daylight-info` `#075985` / `daylight-info-soft` 9.4% light): Shared route badges (`Wspólna`), photo counters, admin role pills, and informational notices.
+- **Success** (`pine-success` `#22c55e` / `pine-success-soft` 16% dark; `daylight-success` `#166534` / `daylight-success-soft` 9.4% light): Live online session status, offline-ready route badges, and route thumbnail start markers.
+
+### Cartographic Trails (PTTK / OSM — Theme-Invariant)
+- **PTTK Red** (`trail-red`, `#d62828`): Main ridge and long-distance hiking trails.
+- **PTTK Blue** (`trail-blue`, `#1d4ed8`): Long-distance regional routes.
+- **PTTK Green** (`trail-green`, `#15803d`): Approach and scenic connecting trails.
+- **PTTK Yellow** (`trail-yellow`, `#eab308`): Short connector and summit approach trails.
+- **PTTK Black** (`trail-black`, `#1f2937`): Short access trails and steep variants; inside dark-mode legend swatches (`LayerSelectorSheet`), always framed by a `1px` `rgba(255, 255, 255, 0.50)` stroke so the dark bar stays distinct on slate.
+- **Trail Fallback** (`trail-fallback`, `#ff7b00`): Unclassified or non-standard OSM trail color fallback.
+
+### Named Rules
+**The Trail Blaze Rule.** Alpine Trail Orange (dark) and Daylight Trail Orange (light) are reserved for primary field actions, active navigation selection, focused inputs, GPS/compass indicators, and selected states—never for decorative backgrounds or passive chrome.
+
+**The No Dynamic Color Rule.** Material You wallpaper tinting is permanently disabled so Ridge brand tokens, WCAG AA contrast pairs (`#0d1014` on `#f97316` in dark mode; `#ffffff` on `#b23808` in light mode), and PTTK/OSM trail colors remain invariant across devices.
+
+**The Translucent Hairline Rule.** Surface boundaries use 8%, 14%, and 24% alpha steps of pure white (Alpine Slate) or Obsidian Ink (Daylight High-Contrast) rather than opaque gray hexes so dividers adapt cleanly across solid surfaces and frosted map tiles.
+
+**The Quiet Status Wash Rule.** Inline banners, status pills, and route metadata badges pair low-opacity semantic washes (16% dark, 9.4–10% light) with a 35% semantic border and AA-verified semantic ink—never full-bleed saturated bars.
+
+## Typography
+
+**Heading & UI Font:** `Inter` (bundled TTF weights 400, 500, 600, 700; fallback `system-ui, -apple-system, sans-serif`).
+**Telemetry & Mono Font:** `JetBrains Mono` (`JetBrainsMono` bundled TTF weights 500, 600, 700; fallback `ui-monospace, monospace`) with `FontFeature.tabularFigures()` (`tnum`) enforced via `RidgeTokens.telemetryStyle()`.
+
+**Character:** Disciplined, glare-free instrument typography tuned for mobile density and Polish diacritics (`ą, ć, ę, ł, ń, ó, ś, ź, ż`). Every numeric measurement, elevation, zoom level, route count, handle, and server URL snaps cleanly into aligned monospace columns. All sizes below are logical units (`1px` CSS = `1sp` Flutter at `1.0×`) and honor dynamic system font scaling (`textScaler >= 1.3`) via wrapping and `Flexible` layouts.
+
+### Hierarchy
+- **Headline** (`headline`, Inter 600, `22px`, `1.25` line-height, `-0.3px` tracking): Brand title on `LoginScreen` and `SplashScreen`.
+- **Headline Small** (`headline-sm`, Inter 600, `18px`, `1.25` line-height, `-0.25px` tracking): `AlertDialog` titles and `RidgeEmptyState` headings.
+- **Title Large** (`title`, Inter 600, `17px`, `1.3` line-height): `AppBar` titles (`RidgeAppBarTitle`), bottom sheet headers (`Warstwy mapy`), route summary sheet titles, and user display names.
+- **Title Medium** (`title-md`, Inter 600, `15px`, `1.35` line-height): `RouteCard` route names (up to 2 lines) and `RidgeSectionSurface` section headings (`Motyw`, `Serwer`).
+- **Title Small** (`title-sm`, Inter 600, `13px`, `1.35` line-height): `BasemapGroupCard` provider names, `PlaceResultRow` peak/hut names, `MapSearchPill` selected place title, and vector-trails toggle title.
+- **Body Large** (`body-lg`, Inter 400, `15px`, `1.5` line-height): Editable text input values in `RidgeTextField`, route search, and place search fields.
+- **Body Medium** (`body`, Inter 400, `14px`, `1.5` line-height): Primary prose in `RidgeInlineBanner`, `RidgeEmptyState`, `AlertDialog`, `SnackBar`, and `MapSearchPill` placeholder.
+- **Body Small** (`body-sm`, Inter 400, `12px`, `1.45` line-height): Secondary metadata lines such as basemap attributions, place categories, and trail zoom range descriptions.
+- **Label Large** (`label-lg`, Inter 600, `14px`, `1.25` line-height): Labels inside all `RidgePrimaryButton`, `RidgeSecondaryButton`, `RidgeDangerButton`, and `RidgeGhostButton` controls.
+- **Label Medium** (`label`, Inter 600 active / 500 unselected nav, `12px`, `1.2` line-height, `+0.2px` tracking): `NavigationBar` and `NavigationRail` destinations, `RidgeStatusPill`, `FilterChip` text, `RidgeTextField` labels, `ThemeSelectorCard` segments, and sentence-case sheet group headings (`Topograficzne`, `Ostatnie wyszukiwania`).
+- **Label Small** (`label-sm`, Inter 600, `11px`, `1.2` line-height, `+0.4px` tracking): Compact `RouteCard` metadata badges (`Offline`, `Wspólna`, tags) and input validation error lines.
+- **Telemetry** (`telemetry`, JetBrains Mono 500–600, `13px` default with `11px`, `12px`, `14px`, `16px` role overrides, `1.3` line-height, `tnum`): Route distance/ascent/date strips (`12px`), zoom readouts `z16` (`11px`), peak elevations `2499 m n.p.m.` (`11px`), filter chip and photo counts (`11px`), server URLs (`13–14px`), user handles and version labels (`12px`), and profile monogram tiles (`16px`).
+
+### Named Rules
+**The Telemetry Mono Rule.** Every numeric measurement, elevation, zoom level, counter, technical handle, and server URL must render through `RidgeTokens.telemetryStyle()` (`JetBrainsMono` + `FontFeature.tabularFigures()`) so figures align cleanly and never jump during live updates.
+
+**The Gloved Legibility Floor Rule.** Operational mobile copy stays between `11px` (`labelSmall` / compact telemetry) and `22px` (`headlineMedium`), relying on semibold weight (`600`), ink stepping (`ink` → `inkSecondary` → `inkMuted`), and monospace contrast rather than oversized hero display typography.
+
+## Layout
+
+Ridge Mobile runs an edge-to-edge adaptive shell with transparent Android/iOS status and navigation bars (`RidgeTheme.systemOverlayStyle`), system Predictive Back support, and four top-level destinations (`Mapa`, `Trasy`, `Statystyki`, `Profil`):
+
+1. **Adaptive Navigation Shell (`AppShell`, `600dp` breakpoint):**
+   - **Compact (`< 600dp`, phones):** Persistent bottom Material 3 `NavigationBar` (`64dp` height, flat `tokens.surface`, `1px` top `lineSubtle` border, always-visible destination labels).
+   - **Medium / Expanded (`>= 600dp`, tablets & foldables):** Persistent left Material 3 `NavigationRail` inside `SafeArea(right: false)` crowned by a `26dp` bare `RidgeLogo(mark)` and separated from the active branch by a `1px` vertical `lineSubtle` divider.
+2. **Full-Bleed Cartographic Workspace (`MapScreen`):**
+   - MapLibre GL canvas occupies 100% of the tab behind transparent system bars.
+   - A non-interactive top status-bar gradient scrim (`MediaQuery.paddingOf(context).top + 28dp` height; `72% → 36% → 0%` black in dark mode, `84% → 44% → 0%` white in light mode) preserves OS clock/battery legibility over high-contrast map tiles.
+   - Inside `SafeArea` (`12dp` horizontal, `10dp` top, `12dp` bottom padding): `MapSearchPill` (`52dp` min-height) and optional status `RidgeInlineBanner` (`10dp` below) center-align up to `520dp` max width; the bottom row anchors `MapAttributionPill` at bottom-left (`12dp` right clearance) opposite the bottom-right vertical `MapHudControls` stack of three `56×56dp` buttons spaced `10dp` apart.
+3. **Scrollable Lists, Forms & Modal Sheets:**
+   - **Routes List (`RoutesListScreen`):** Flat `AppBar`, `16dp` horizontal margins, full-width search `TextField` (`12dp` top / `8dp` bottom padding), `48dp`-min-height horizontal `FilterChip` strip (`8dp` gaps), and pull-to-refresh `ListView` with `10dp` card spacing.
+   - **Profile & Auth Screens:** Centered single-column scroll views constrained to `560dp` max width (`ProfileScreen`, `16dp` outer padding and section gaps) and `420dp` max width (`LoginScreen`, `24dp` card padding; `RidgeEmptyState`, `20dp` padding).
+   - **Modal Bottom Sheets (`LayerSelectorSheet`, `PlaceSearchSheet`, route summary sheet):** `SafeArea(top: false)`, capped at `78%` (`LayerSelectorSheet`) or `82%` (`PlaceSearchSheet`, padded by `MediaQuery.viewInsetsOf(context).bottom` for the software keyboard) of viewport height.
+
+**Touch Target & Spacing Rhythm:** Built on a strict `4dp` base grid (`4dp` `xs`, `8dp` `sm`, `12dp` `md`, `16dp` `lg`, `20dp` `xl`). Interactive targets enforce a `48×48dp` minimum floor across icon buttons, secondary/danger/ghost buttons, text fields, and chips; primary field CTAs and floating map buttons step up to `56dp` for reliable gloved operation; selectable list rows (`BasemapGroupCard`, `PlaceResultRow`) enforce `54dp` minimum height (`52dp` for `MapSearchPill` and `ThemeSelectorCard` segments).
+
+## Elevation & Depth
+
+Ridge Mobile uses a **hybrid structural depth model** inherited from `apps/web/DESIGN.md` and adapted for Material 3 and outdoor glare:
+
+- **Flat Docked Surfaces:** `AppBar`, `NavigationBar`, `NavigationRail`, `Card`, `RidgeSectionSurface`, `RouteCard`, `BasemapGroupCard`, `AlertDialog`, and modal bottom sheets enforce `elevation: 0`, `scrolledUnderElevation: 0`, and `surfaceTintColor: Colors.transparent`. Hierarchy comes exclusively from the four stepped neutral tones (`canvas` → `surface` → `elevated` → `hover`) and `1px` translucent hairlines—never Material 3 purple/orange elevation washes.
+- **Structural Floating Map Overlays (`FrostedHudFrame`):** Only controls floating directly above the live MapLibre canvas use backdrop blur (`ImageFilter.blur(sigmaX: 12, sigmaY: 12)`, `10` on `MapAttributionPill`) over `84%` (`80%` attribution) surface fill and a directional drop shadow. Solid-accent active HUD controls (`CameraTrackingMode.followCompass`) disable blur and rely on solid accent contrast plus shadow.
+- **Reduce Motion Graceful Degradation:** Whenever `MediaQuery.disableAnimationsOf(context)` is true, `FrostedHudFrame` bypasses `BackdropFilter` blur and raises fill opacity to `96%` (`94%` on attribution) to preserve contrast without GPU blur compositing; `RidgeSkeletonBox` freezes its `1100ms` color pulse; `RidgeMapLibreCanvas` replaces `850ms` fly and `220ms` compass-ease animations with instant `moveCamera`; and `SplashScreen` holds a static progress bar.
+
+### Shadow Vocabulary
+- **Floating HUD Shadow — Dark** (`box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42)`): Structural separation for `MapSearchPill` and `MapHudControls` over dark or dense topographic map tiles in Alpine Slate mode.
+- **Floating HUD Shadow — Light** (`box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16)`): Softer structural lift for `MapSearchPill` and `MapHudControls` over sunlit tiles in Daylight High-Contrast mode.
+
+### Named Rules
+**The Structural Float Rule.** Docked bars, cards, grouped basemap lists, and bottom sheets stay completely shadowless (`elevation: 0`, `surfaceTintColor: Colors.transparent`) and separate via tonal steps and `1px` hairlines. Drop shadows and frosted blur appear exclusively on `FrostedHudFrame` controls floating over the live map.
+
+## Shapes
+
+Corner geometry mirrors Ridge Web's disciplined three-step technical ladder plus full pills (`RidgeTokens`), balancing tactile precision with native Material 3 touch clarity:
+
+- **Tight Technical Controls (`6px` / `sm`):** `RidgeTextField` / `InputDecoration`, `RidgeGhostButton`, `SegmentedButton`, `FilterChip`, `RouteThumbnail`, `_RouteMetaBadge`, `MapAttributionPill`, `PlaceResultRow` leading icon tile (`36×36dp`), `ThemeSelectorCard` active segment, and `RidgeSkeletonBox`.
+- **Interactive Field Controls & List Cards (`10px` / `md`):** `RidgePrimaryButton`, `RidgeSecondaryButton`, `RidgeDangerButton`, `56×56dp` `MapHudControls`, `RouteCard`, `BasemapGroupCard`, `_VectorTrailsToggleCard`, `RidgeInlineBanner`, `SnackBar`, `ThemeSelectorCard` outer track, `PlaceResultRow` touch target, and `52×52dp` profile monogram avatar.
+- **Primary Containers & Sheets (`14px` / `lg`):** `RidgeSectionSurface`, `Card`, `AlertDialog`, `MapSearchPill`, top vertical corners of modal bottom sheets (`LayerSelectorSheet`, `PlaceSearchSheet`, route summary sheet), and `56×56dp` `RidgeEmptyState` icon wells.
+- **Full Pill (`9999px` / `full`):** `RidgeStatusPill`, Material 3 `NavigationBar` / `NavigationRail` active indicators, `36×4dp` modal sheet drag handles, `8×8dp` active vector-trails indicator dot, and `3dp` splash progress track.
+
+Iconography uses crisp Material Rounded/Outlined vector icons (`18–24dp` inside controls, `12–14dp` in compact badges, `26dp` in empty states) plus dedicated `CustomPaint` vectors for `RidgeLogo`, the rotating two-tone `_CompassNeedlePainter` (`tokens.accent` north needle, `tokens.inkMuted` south tail), and `RouteThumbnail` GPS polylines—never Unicode emoji or text-glyph icons (e.g., `RouteTelemetryStrip` draws `Icons.north_east_rounded` rather than `↗`).
+
+## Components
+
+Controls feel **tactile, glove-ready, and mechanically clear**—generous tap dimensions, high-contrast active states, crisp Material ripple feedback bounded by matching corner radii, and zero decorative motion.
+
+### Buttons
+- **Shape:** `10px` (`radiusMd`) for filled/outlined buttons; `6px` (`radiusSm`) for `RidgeGhostButton`.
+- **Primary (`RidgePrimaryButton`):** `56dp` height (full-width default, `48dp` min-width when compact), `20px` horizontal / `14px` vertical padding, `tokens.accent` fill with `tokens.onAccent` (`#0d1014` dark / `#ffffff` light) label and `18dp` icon or `18dp` loading spinner (`strokeWidth: 2`). Disabled drops fill to `40%` alpha and foreground to `70%` alpha while preserving full saturation during `isLoading`.
+- **Secondary (`RidgeSecondaryButton`):** `48dp` height, `16px` horizontal / `12px` vertical padding, `tokens.elevated` fill, `tokens.ink` foreground, and `1px` `tokens.line` border.
+- **Danger (`RidgeDangerButton`):** `48dp` height, `16px` horizontal / `12px` vertical padding. Default soft variant uses `tokens.dangerSoft` fill, `tokens.danger` ink, and `35%` danger border; `solid: true` (confirmed logout dialog action) uses `tokens.dangerSolid` (`#dc2626` dark / `#b91c1c` light) with `#ffffff` ink.
+- **Ghost (`RidgeGhostButton`):** `48×48dp` minimum touch target, `14px` horizontal / `12px` vertical padding, transparent fill, `tokens.inkSecondary` ink; used for dialog cancel buttons and inline banner secondary actions.
+
+### Navigation
+- **Material 3 `NavigationBar` (`< 600dp`):** `64dp` height, flat `tokens.surface`, `1px` top `tokens.lineSubtle` border, `alwaysShow` labels (`12px` Inter), `24dp` outlined-to-rounded icons, full-pill `tokens.accentSoft` active indicator paired with `tokens.accent` icon and semibold `tokens.accent` label (`tokens.inkMuted` at `500` weight when inactive).
+- **Material 3 `NavigationRail` (`>= 600dp`):** Flat `tokens.surface`, `26dp` `RidgeLogo(mark)` header (`12dp` top / `16dp` bottom padding), all labels shown, matching `tokens.accentSoft` active pill and `tokens.accent` active tint, bordered on the right by a `1px` `tokens.lineSubtle` divider.
+- **Docked `AppBar`:** Flat `tokens.surface`, `elevation: 0`, `scrolledUnderElevation: 0`, `1px` bottom `tokens.lineSubtle` divider, left-aligned `RidgeAppBarTitle` pairing a `20dp` bare `RidgeLogo(mark)` with a `10dp` gap and `titleLarge` screen title.
+
+### Inputs / Fields
+- **Style (`RidgeTextField` & `InputDecorationTheme`):** `48dp` minimum height, `6px` (`radiusSm`) corners, `tokens.elevated` fill, `1px` `tokens.line` border, `14px` horizontal and vertical padding, stacked `labelMedium` (`inkSecondary`) label `6dp` above, `bodyLarge` value (`telemetryStyle(14px)` when `monospace: true`, such as server URLs).
+- **Focus & Error:** Focused border shifts to `1.5px` `tokens.accent`; error state shifts border to `tokens.danger` (`1.5px` when focused) with `labelSmall` `tokens.danger` helper text up to 3 lines.
+
+### Chips & Status Feedback
+- **Filter Chips (`RoutesListScreen`):** `48dp` padded touch target, `6px` corners, `showCheckmark: false`, `tokens.elevated` fill with `1px` `tokens.line` border at rest; selected switches to `tokens.accentSoft`, `50%` `tokens.accent` border, and `tokens.accent` ink. Each chip pairs a `labelMedium` Polish label (`Wszystkie`, `Offline`, `Moje`, `Udostępnione`) with an inline `11px` tabular monospace count.
+- **Status Pills (`RidgeStatusPill`):** Full pill (`999px`), `10px` horizontal / `5px` vertical padding, Quiet Status Wash background + `35%` border, `7×7dp` circular status dot (or `14dp` icon such as `cloud_off_rounded` for `Kopia lokalna`), and `labelMedium` semantic ink.
+- **Inline Banners (`RidgeInlineBanner`):** `10px` corners, `14px × 12px` padding, Quiet Status Wash surface, `18dp` semantic icon, `bodyMedium` semantic text, optional right-aligned `RidgeGhostButton` action, and `Semantics(liveRegion: true)` for `danger`/`warning` tones.
+- **Theme Selector (`ThemeSelectorCard`):** `RidgeSectionSurface` housing a recessed `tokens.elevated` `10px` track (`4px` padding, `lineSubtle` border) with three `52dp`-tall equal segments (`Ciemny`, `Jasny`, `System`); selected segment highlights in `tokens.accentSoft` with `55%` accent border, `6px` radius, `tokens.accent` icon, and `tokens.ink` semibold label.
+- **Empty & Skeleton States (`RidgeEmptyState`, `RidgeSkeletonBox`):** Centered empty state (`420dp` max width) with a `56×56dp` `tokens.elevated` `14px`-rounded icon well (`26dp` icon), `headlineSmall` title, `bodyMedium` explanation, optional `RidgeStatusPill`, and `RidgeSecondaryButton`. Tonal `RidgeSkeletonBox` (`6px` default radius) gently interpolates `elevated ↔ hover` over `1100ms` unless Reduce Motion is enabled.
+
+### Map HUD Overlays (Signature Components)
+- **`FrostedHudFrame`:** Shared translucent wrapper clipping to `radius`, applying `12px` `BackdropFilter` blur (skipped under Reduce Motion, raising fill alpha to `96%`), `1px` hairline border, and theme-scaled directional drop shadow (`0 6px 16px` at `42%` dark / `16%` light black).
+- **`MapSearchPill`:** Top-anchored floating trigger (`52dp` min-height, `520dp` max-width, `14px` corners, `84%` surface fill) showing `search_rounded` (`20dp`) and `Szukaj szczytu, schroniska...` placeholder at rest; when a peak or hut is selected, turns the search icon `tokens.accent`, stacks `titleSmall` place name above `11px` tabular telemetry (`Szczyt · 2499 m n.p.m.`), and adds a `48×48dp` clear `IconButton`.
+- **`MapHudControls`:** Bottom-right vertical stack of three `56×56dp` (`10px` radius, `10dp` vertical gap) glove-ready buttons:
+  1. **Layers:** `layers_outlined` (`24dp`) with an `8×8dp` `tokens.accent` indicator dot (`1.5px` `tokens.surface` ring) when vector trails are active.
+  2. **Compass / Reset North:** Custom-painted `_CompassNeedlePainter` rotating opposite `cameraBearing`; shifts from neutral glass to `softAccent` (`Color.alphaBlend(accentSoft, surface 88%)` + `50%` accent border) when rotated `> 2°` off north.
+  3. **GPS Tracking Cycle:** Cycles neutral `free` (`my_location_rounded`, `tokens.ink`) → `softAccent` `followGps` (`gps_fixed_rounded`, `tokens.accent`) → `solidAccent` `followCompass` (`explore_rounded`, solid `tokens.accent` fill without blur, `tokens.onAccent` icon).
+- **`MapAttributionPill`:** Quiet bottom-left frosted pill (`6px` radius, `80%` surface fill, `10px` blur, `elevatedShadow: false`) surfacing active basemap attribution and opening `LayerSelectorSheet` on tap.
+
+### Modal Sheets & Grouped Lists
+- **Sheet Shell (`LayerSelectorSheet`, `PlaceSearchSheet`, route summary sheet):** Flat `tokens.surface`, `14px` top corners, `1px` top `tokens.line` border, centered `36×4dp` pill drag handle (`tokens.lineStrong`), header row with `48×48dp` dismiss/back button, and `1px` `tokens.lineSubtle` divider.
+- **Vector Trails Toggle Card (`_VectorTrailsToggleCard`):** `10px` card switching between `tokens.elevated` (`line` border) and `tokens.accentSoft` (`45%` accent border) with Material `SwitchListTile` (`activeTrackColor: tokens.accent`, `activeThumbColor: tokens.onAccent`), `Oznaczenia PTTK/OSM · z4–z14` subtitle, and an inline 5-swatch PTTK legend strip (`18×5dp` pills, `2.5px` radius, `5px` spacing; dark-mode black swatch outlined in `50%` white).
+- **`BasemapGroupCard`:** Grouped inset container (`tokens.elevated`, `10px` radius, `1px` `tokens.line` border, clipped) ordering groups `Topograficzne → Standardowe → Satelitarne` with `1px` `lineSubtle` dividers indented `14px`. Each `54dp`-min-height row highlights active selection in `tokens.accentSoft` + `tokens.accent` title, shows `11px` tabular max-zoom (`z16`), and ends with a `20dp` `check_circle_rounded` or `radio_button_unchecked_rounded` indicator.
+- **`PlaceResultRow`:** `54dp`-min-height selectable row with a `36×36dp` `tokens.elevated` (`6px` radius) category icon tile (`tokens.accent` icon), `titleSmall` name, `bodySmall` Polish kind label, `11px` tabular elevation (`m n.p.m.`), and trailing `north_east_rounded` arrow or `48×48dp` recent-removal button.
+
+### Cards & Route List (`RouteCard` & `RouteThumbnail`)
+- **`RidgeSectionSurface`:** Shadowless `tokens.surface` container (`14px` radius, `1px` `tokens.line` border, `16px` default padding) grouping settings, auth forms, and profile cards.
+- **`RouteCard`:** Shadowless `tokens.surface` card (`10px` radius, `12px` padding, `lineSubtle` border in dark mode / `line` border in light mode) combining a `48×48dp` `RouteThumbnail`, `12px` gap, `titleMedium` name (max 2 lines), `RouteTelemetryStrip` (`12px` tabular distance, `Icons.north_east_rounded` + ascent, and trip date separated by muted middle dots), trailing `20dp` chevron, and an optional wrapped metadata row (`6px` gaps) of `6px`-rounded quiet badges (`Offline`, monospace photo count, shared role, and up to 3 tags plus `+N` overflow).
+- **`RouteThumbnail`:** `48×48dp` (`52dp` in summary sheet) `6px`-rounded tile (`tokens.elevated` + `lineSubtle` at rest; `tokens.accentSoft` + `45%` accent border when `highlighted`) rendering server-generated `0..44 × 0..44` SVG polyline paths via `CustomPaint` (`2.4px` scaled round stroke in `inkSecondary` or `accent`, `tokens.success` start dot, `tokens.accent` end dot unless loop distance `<= 2.5`, falling back to `route_rounded` icon when path is empty).
+
+### Brand Mark (`RidgeLogo` & `RidgeAppBarTitle`)
+- **`tile` Variant (`512×512` coordinate space):** Rounded Midnight Basalt (`#0d1014`) square (`rx="107"`) stroked with Slate Hover (`#262e3d`, `10` units) housing the Chalk Mist (`#f3f5f8`) and Alpine Trail Orange (`#f97316`) geometric `R` ridge monogram. Mounted directly on `SplashScreen` (`76dp`) and `LoginScreen` (`56dp`), keeping its dark basalt tile across both themes.
+- **`mark` Variant (`560×600` coordinate space):** Transparent-background monogram bound dynamically to `tokens.ink` and `tokens.accent` so it adapts cleanly between Alpine Slate and Daylight High-Contrast; mounted directly at `20dp` inside `RidgeAppBarTitle` and `26dp` at the top of `NavigationRail`—never nested inside an `accentSoft` icon well.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** support both Alpine Slate (dark default) and Daylight High-Contrast (light) via `context.ridgeTokens` and `Theme.of(context)` so every screen passes WCAG AA (`>= 4.5:1` body text, `>= 3:1` UI boundaries) in pre-dawn dark and bright mountain sunlight.
+- **Do** preserve `56dp` height for primary field CTAs (`RidgePrimaryButton`) and `56×56dp` for floating map HUD buttons (`MapHudControls`), with `48×48dp` as the hard touch-target floor for all other interactive controls.
+- **Do** format every distance, ascent, elevation, zoom level, counter, technical handle, and server URL via `RidgeTokens.telemetryStyle()` (`JetBrainsMono` with `FontFeature.tabularFigures()`).
+- **Do** keep docked Material 3 surfaces flat (`elevation: 0`, `surfaceTintColor: Colors.transparent`) and reserve `FrostedHudFrame` blur and directional drop shadows strictly for overlays floating above the MapLibre canvas.
+- **Do** honor `MediaQuery.disableAnimationsOf(context)` across frosted overlays (swap blur for `96%` opaque fill), skeletons, splash progress, and map camera transitions, and allow text to wrap cleanly at `textScaler >= 1.3`.
+- **Do** preserve the exact PTTK/OSM vector trail hex palette (`TrailColors`) with dark/light contrast casings and a white stroke around the black trail swatch in dark mode.
+
+### Don't:
+- **Don't** enable Material You Dynamic Color or rely on Material 3 `surfaceTintColor` overlays—wallpaper tinting breaks both brand identity and PTTK trail-color semantics.
+- **Don't** place pure white text on `#f97316` in Alpine Slate dark mode or use unverified orange tints in Daylight light mode; use `tokens.onAccent` (`#0d1014` dark / `#ffffff` light) paired with `#f97316` (dark) and `#b23808` (light).
+- **Don't** hard-code raw hex colors in feature screens or widgets when a semantic token in `RidgeTokens` or `TrailColors` exists.
+- **Don't** nest `RidgeLogo` inside an `accentSoft` icon well or replace it with a generic mountain icon; mount `tile` directly on splash/auth surfaces and `mark` directly in `AppBar`/`NavigationRail`.
+- **Don't** render numeric telemetry in proportional `Inter` without tabular figures, or use Unicode arrow/emoji glyphs (`↗`, `📷`) in place of drawn Material vector icons.
+- **Don't** introduce decorative gradients, social-fitness gamification chrome, or desktop-only 3D Studio/Admin views into mobile surfaces.

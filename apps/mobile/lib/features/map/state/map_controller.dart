@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme_mode_provider.dart';
 import '../../../shared/api/api_error.dart';
+import '../../../shared/api/realtime_client.dart';
+import '../../../shared/db/daos/routes_dao.dart';
 import '../../../shared/platform/location_adapter.dart';
 import '../../auth/model/auth_models.dart';
 import '../../auth/state/auth_controller.dart';
@@ -24,6 +26,7 @@ final mapControllerProvider = NotifierProvider<MapViewController, MapViewState>(
 /// Manages basemap selection, vector trails toggle, GPS/compass tracking, and fly-to navigation.
 class MapViewController extends Notifier<MapViewState> {
   StreamSubscription<LocationFix>? _fixSub;
+  StreamSubscription<RealtimeEvent>? _realtimeSub;
   int _flySeq = 0;
   bool _initialized = false;
 
@@ -32,6 +35,8 @@ class MapViewController extends Notifier<MapViewState> {
     ref.onDispose(() {
       unawaited(_fixSub?.cancel());
       _fixSub = null;
+      unawaited(_realtimeSub?.cancel());
+      _realtimeSub = null;
     });
 
     ref.listen<AuthState>(authControllerProvider, (prev, next) {
@@ -47,6 +52,12 @@ class MapViewController extends Notifier<MapViewState> {
 
     if (!_initialized) {
       _initialized = true;
+      _realtimeSub = ref.read(realtimeClientProvider).events.listen((event) {
+        if (event is RealtimeMapConfigChangedEvent ||
+            event is RealtimeResyncEvent) {
+          unawaited(loadMapConfig());
+        }
+      });
       unawaited(Future.microtask(_hydrateAndLoad));
     }
 
@@ -66,6 +77,18 @@ class MapViewController extends Notifier<MapViewState> {
       // Proceed with defaults if SharedPreferences fails.
     }
 
+    try {
+      final cachedJson = await ref.read(routesDaoProvider).loadMapConfigJson();
+      final cachedConfig = tryDecodeMapConfigCache(cachedJson);
+      if (cachedConfig != null) {
+        final resolved = cachedConfig.resolveBasemap(state.selectedBasemapId);
+        state = state.copyWith(
+          mapConfig: cachedConfig,
+          selectedBasemapId: resolved?.id ?? state.selectedBasemapId,
+        );
+      }
+    } catch (_) {}
+
     if (ref.read(authControllerProvider).status == AuthStatus.authenticated) {
       await loadMapConfig();
     }
@@ -82,6 +105,12 @@ class MapViewController extends Notifier<MapViewState> {
         selectedBasemapId: resolved?.id ?? state.selectedBasemapId,
         isLoadingConfig: false,
         configError: null,
+      );
+      unawaited(
+        ref
+            .read(routesDaoProvider)
+            .saveMapConfigJson(encodeMapConfigCache(config))
+            .catchError((_) {}),
       );
     } on ApiError catch (err) {
       state = state.copyWith(
@@ -128,10 +157,9 @@ class MapViewController extends Notifier<MapViewState> {
       return;
     }
 
-    final ok = await _ensureLocationStarted();
+    final ok = await _ensureLocationStarted(pendingMode: nextMode);
     if (!ok) return;
 
-    state = state.copyWith(trackingMode: nextMode, locationNotice: null);
     final fix = state.latestFix;
     if (fix != null) {
       _emitFlyTo(
@@ -193,13 +221,16 @@ class MapViewController extends Notifier<MapViewState> {
     }
   }
 
-  Future<bool> _ensureLocationStarted() async {
+  Future<bool> _ensureLocationStarted({
+    required CameraTrackingMode pendingMode,
+  }) async {
     final adapter = ref.read(locationAdapterProvider);
     final permission = await adapter.requestPermission();
     state = state.copyWith(locationPermission: permission);
 
     switch (permission) {
       case LocationPermissionState.granted:
+        state = state.copyWith(trackingMode: pendingMode, locationNotice: null);
         _startFixSubscription(adapter);
         if (state.latestFix == null) {
           final fix = await adapter.getCurrentFix();
