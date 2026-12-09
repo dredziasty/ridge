@@ -79,13 +79,20 @@ class MapConfig {
   List<BasemapProvider> get enabledBasemaps =>
       basemaps.where((b) => b.enabled).toList(growable: false);
 
-  /// Enabled raster basemaps first (preferred for local style assembly with vector trails).
+  /// Enabled topographic raster basemaps first, then any enabled raster basemap.
   BasemapProvider? resolveBasemap(String? preferredId) {
     final enabled = enabledBasemaps;
     if (enabled.isEmpty) return null;
     if (preferredId != null) {
       for (final item in enabled) {
         if (item.id == preferredId) return item;
+      }
+    }
+    for (final item in enabled) {
+      if (item.kind == BasemapKind.raster &&
+          (item.id.toLowerCase().contains('freemap') ||
+              item.group.toLowerCase().contains('topo'))) {
+        return item;
       }
     }
     for (final item in enabled) {

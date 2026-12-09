@@ -84,9 +84,19 @@ class _PlaceSearchSheetState extends ConsumerState<PlaceSearchSheet> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 12, 12),
+                  padding: const EdgeInsets.fromLTRB(6, 4, 16, 12),
                   child: Row(
                     children: [
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        tooltip: 'Zamknij',
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        icon: Icon(Icons.arrow_back_rounded, color: tokens.ink),
+                      ),
+                      const SizedBox(width: 4),
                       Expanded(
                         child: TextField(
                           controller: _inputController,
@@ -97,11 +107,6 @@ class _PlaceSearchSheetState extends ConsumerState<PlaceSearchSheet> {
                           decoration: InputDecoration(
                             hintText:
                                 'Szukaj szczytu, schroniska, przełęczy...',
-                            prefixIcon: Icon(
-                              Icons.search_rounded,
-                              size: 20,
-                              color: tokens.inkMuted,
-                            ),
                             suffixIcon: search.isLoading
                                 ? Padding(
                                     padding: const EdgeInsets.all(14),
@@ -131,19 +136,6 @@ class _PlaceSearchSheetState extends ConsumerState<PlaceSearchSheet> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      IconButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        tooltip: 'Zamknij',
-                        constraints: const BoxConstraints(
-                          minWidth: 48,
-                          minHeight: 48,
-                        ),
-                        icon: Icon(
-                          Icons.close_rounded,
-                          color: tokens.inkSecondary,
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -169,10 +161,9 @@ class _PlaceSearchSheetState extends ConsumerState<PlaceSearchSheet> {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            'OSTATNIE WYSZUKIWANIA',
-                            style: textTheme.labelSmall?.copyWith(
-                              color: tokens.inkMuted,
-                              letterSpacing: 0.6,
+                            'Ostatnie wyszukiwania',
+                            style: textTheme.labelMedium?.copyWith(
+                              color: tokens.inkSecondary,
                             ),
                           ),
                         ),

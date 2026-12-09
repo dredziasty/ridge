@@ -26,7 +26,7 @@ abstract final class RidgePalette {
   static const Color lightInk = Color(0xFF11161F);
   static const Color lightInkSecondary = Color(0xFF3B4454);
   static const Color lightInkMuted = Color(0xFF556070);
-  static const Color lightAccent = Color(0xFFC2410C);
+  static const Color lightAccent = Color(0xFFB23808);
   static const Color lightOnAccent = Color(0xFFFFFFFF);
   static const Color lightDanger = Color(0xFFB91C1C);
   static const Color lightDangerSolid = Color(0xFFB91C1C);
@@ -136,7 +136,7 @@ class RidgeTokens extends ThemeExtension<RidgeTokens> {
     inkSecondary: RidgePalette.lightInkSecondary,
     inkMuted: RidgePalette.lightInkMuted,
     accent: RidgePalette.lightAccent,
-    accentSoft: Color(0x1CC2410C),
+    accentSoft: Color(0x1AB23808),
     onAccent: RidgePalette.lightOnAccent,
     danger: RidgePalette.lightDanger,
     dangerSolid: RidgePalette.lightDangerSolid,

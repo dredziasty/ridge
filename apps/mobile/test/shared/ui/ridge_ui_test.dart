@@ -26,6 +26,20 @@ void main() {
           greaterThanOrEqualTo(4.5),
         );
         expect(
+          _contrastRatio(
+            tokens.accent,
+            _alphaComposite(tokens.accentSoft, tokens.surface),
+          ),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          _contrastRatio(
+            tokens.accent,
+            _alphaComposite(tokens.accentSoft, tokens.canvas),
+          ),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
           _contrastRatio(Colors.white, tokens.dangerSolid),
           greaterThanOrEqualTo(4.5),
         );

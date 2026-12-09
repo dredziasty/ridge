@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../shared/geo/trail_colors.dart';
 import '../../../shared/ui/ui.dart';
 import '../model/map_models.dart';
+import 'basemap_group_card.dart';
 
 /// Material 3 modal sheet for selecting the active basemap and vector trails overlay.
 class LayerSelectorSheet extends StatelessWidget {
@@ -33,8 +34,8 @@ class LayerSelectorSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.ridgeTokens;
     final textTheme = Theme.of(context).textTheme;
-
     final viewportHeight = MediaQuery.sizeOf(context).height;
+    final sortedGroups = sortBasemapGroups(groupedBasemaps);
 
     return SafeArea(
       top: false,
@@ -92,32 +93,16 @@ class LayerSelectorSheet extends StatelessWidget {
               Divider(color: tokens.lineSubtle),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        'NAKŁADKI',
-                        style: textTheme.labelSmall?.copyWith(
-                          color: tokens.inkMuted,
-                          letterSpacing: 0.7,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
                       _VectorTrailsToggleCard(
                         enabled: showVectorTrails,
                         available: trailsAvailable,
                         onChanged: onToggleVectorTrails,
                       ),
-                      const SizedBox(height: 20),
-                      Text(
-                        'PODKŁAD MAPY',
-                        style: textTheme.labelSmall?.copyWith(
-                          color: tokens.inkMuted,
-                          letterSpacing: 0.7,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 16),
                       if (errorMessage != null) ...[
                         RidgeInlineBanner(
                           message: errorMessage!,
@@ -127,11 +112,11 @@ class LayerSelectorSheet extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                       ],
-                      if (isLoading && groupedBasemaps.isEmpty) ...[
+                      if (isLoading && sortedGroups.isEmpty) ...[
                         const RidgeSkeletonBox(height: 56),
                         const SizedBox(height: 8),
                         const RidgeSkeletonBox(height: 56),
-                      ] else if (groupedBasemaps.isEmpty) ...[
+                      ] else if (sortedGroups.isEmpty) ...[
                         RidgeEmptyState(
                           icon: Icons.layers_clear_outlined,
                           title: 'Brak podkładów mapy',
@@ -141,24 +126,22 @@ class LayerSelectorSheet extends StatelessWidget {
                           onAction: onRetryLoad,
                         ),
                       ] else ...[
-                        for (final entry in groupedBasemaps.entries) ...[
+                        for (var i = 0; i < sortedGroups.length; i++) ...[
+                          if (i > 0) const SizedBox(height: 14),
                           Padding(
-                            padding: const EdgeInsets.only(top: 6, bottom: 6),
+                            padding: const EdgeInsets.only(left: 2, bottom: 6),
                             child: Text(
-                              entry.key,
+                              localizeBasemapGroupLabel(sortedGroups[i].key),
                               style: textTheme.labelMedium?.copyWith(
                                 color: tokens.inkSecondary,
                               ),
                             ),
                           ),
-                          for (final basemap in entry.value) ...[
-                            _BasemapRow(
-                              basemap: basemap,
-                              selected: basemap.id == activeBasemapId,
-                              onTap: () => onSelectBasemap(basemap.id),
-                            ),
-                            const SizedBox(height: 8),
-                          ],
+                          BasemapGroupCard(
+                            basemaps: sortedGroups[i].value,
+                            activeBasemapId: activeBasemapId,
+                            onSelectBasemap: onSelectBasemap,
+                          ),
                         ],
                       ],
                     ],
@@ -188,6 +171,7 @@ class _VectorTrailsToggleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.ridgeTokens;
     final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Material(
       color: enabled && available ? tokens.accentSoft : tokens.elevated,
@@ -223,103 +207,26 @@ class _VectorTrailsToggleCard extends StatelessWidget {
                 children: [
                   for (final hex in TrailColors.pttkSwatchHex) ...[
                     Container(
-                      width: 16,
-                      height: 4,
+                      width: 18,
+                      height: 5,
                       decoration: BoxDecoration(
                         color: Color(hex),
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(2.5),
+                        border: Border.all(
+                          color: isDark && hex == TrailColors.blackHex
+                              ? Colors.white.withValues(alpha: 0.5)
+                              : tokens.lineStrong,
+                          width: isDark && hex == TrailColors.blackHex
+                              ? 1.0
+                              : 0.6,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 5),
                   ],
                 ],
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BasemapRow extends StatelessWidget {
-  const _BasemapRow({
-    required this.basemap,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final BasemapProvider basemap;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.ridgeTokens;
-    final textTheme = Theme.of(context).textTheme;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: selected ? tokens.accentSoft : tokens.elevated,
-        borderRadius: BorderRadius.circular(RidgeTokens.radiusMd),
-        border: Border.all(
-          color: selected ? tokens.accent.withValues(alpha: 0.5) : tokens.line,
-        ),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(RidgeTokens.radiusMd),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 54),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          basemap.name,
-                          style: textTheme.titleSmall?.copyWith(
-                            color: selected ? tokens.accent : tokens.ink,
-                          ),
-                        ),
-                        if (basemap.attribution.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            basemap.attribution,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.bodySmall,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    'z${basemap.maxZoom}',
-                    style: tokens.telemetryStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: selected ? tokens.accent : tokens.inkMuted,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Icon(
-                    selected
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    size: 20,
-                    color: selected ? tokens.accent : tokens.inkMuted,
-                  ),
-                ],
-              ),
-            ),
           ),
         ),
       ),

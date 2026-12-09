@@ -68,7 +68,9 @@ class RidgeAppBarTitle extends StatelessWidget {
       children: [
         const RidgeLogo(variant: RidgeLogoVariant.mark, size: 20),
         const SizedBox(width: 10),
-        Text(title),
+        Flexible(
+          child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
       ],
     );
   }

@@ -7,6 +7,7 @@ import '../../auth/state/auth_controller.dart';
 import '../model/map_style_builder.dart';
 import '../state/map_controller.dart';
 import '../widgets/layer_selector_sheet.dart';
+import '../widgets/map_attribution_pill.dart';
 import '../widgets/map_hud_controls.dart';
 import '../widgets/map_libre_canvas.dart';
 import '../widgets/place_search_sheet.dart';
@@ -21,10 +22,13 @@ class MapScreen extends ConsumerStatefulWidget {
 
 class _MapScreenState extends ConsumerState<MapScreen> {
   int _northResetSeq = 0;
+  bool _searchSheetOpen = false;
 
   void _openLayersSheet() {
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => Consumer(
@@ -51,17 +55,27 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
-  void _openSearchSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => PlaceSearchSheet(
-        onSelectPlace: (place) {
-          ref.read(mapControllerProvider.notifier).selectPlace(place);
-        },
-      ),
-    );
+  Future<void> _openSearchSheet() async {
+    if (_searchSheetOpen) return;
+    setState(() => _searchSheetOpen = true);
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        useSafeArea: true,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => PlaceSearchSheet(
+          onSelectPlace: (place) {
+            ref.read(mapControllerProvider.notifier).selectPlace(place);
+          },
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _searchSheetOpen = false);
+      }
+    }
   }
 
   void _handleResetNorth() {
@@ -107,60 +121,120 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               ),
             ),
           ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: MediaQuery.paddingOf(context).top + 28,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.55, 1.0],
+                    colors: [
+                      (isDark ? Colors.black : Colors.white).withValues(
+                        alpha: isDark ? 0.72 : 0.84,
+                      ),
+                      (isDark ? Colors.black : Colors.white).withValues(
+                        alpha: isDark ? 0.36 : 0.44,
+                      ),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 520),
-                    child: MapSearchPill(
-                      selectedPlace: mapState.selectedPlace,
-                      onTapSearch: _openSearchSheet,
-                      onClearPlace: notifier.clearSelectedPlace,
+                  if (!_searchSheetOpen)
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 520),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: MapSearchPill(
+                            selectedPlace: mapState.selectedPlace,
+                            onTapSearch: _openSearchSheet,
+                            onClearPlace: notifier.clearSelectedPlace,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
                   if (mapState.locationNotice != null) ...[
                     const SizedBox(height: 10),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 520),
-                      child: RidgeInlineBanner(
-                        message: mapState.locationNotice!,
-                        tone: RidgeTone.warning,
-                        actionLabel: needsSettingsAction
-                            ? 'Ustawienia'
-                            : 'Zamknij',
-                        onAction: needsSettingsAction
-                            ? notifier.openPermissionSettings
-                            : notifier.dismissLocationNotice,
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 520),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: RidgeInlineBanner(
+                            message: mapState.locationNotice!,
+                            tone: RidgeTone.warning,
+                            actionLabel: needsSettingsAction
+                                ? 'Ustawienia'
+                                : 'Zamknij',
+                            onAction: needsSettingsAction
+                                ? notifier.openPermissionSettings
+                                : notifier.dismissLocationNotice,
+                          ),
+                        ),
                       ),
                     ),
                   ] else if (mapState.configError != null &&
                       mapState.mapConfig == null) ...[
                     const SizedBox(height: 10),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 520),
-                      child: RidgeInlineBanner(
-                        message: mapState.configError!,
-                        tone: RidgeTone.warning,
-                        actionLabel: 'Ponów',
-                        onAction: notifier.loadMapConfig,
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 520),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: RidgeInlineBanner(
+                            message: mapState.configError!,
+                            tone: RidgeTone.warning,
+                            actionLabel: 'Ponów',
+                            onAction: notifier.loadMapConfig,
+                          ),
+                        ),
                       ),
                     ),
                   ],
                   const Spacer(),
-                  Align(
-                    alignment: Alignment.bottomRight,
-                    child: MapHudControls(
-                      trackingMode: mapState.trackingMode,
-                      cameraBearing: mapState.cameraBearing,
-                      showVectorTrails: mapState.showVectorTrails,
-                      trailsAvailable: mapState.trailsAvailable,
-                      onOpenLayers: _openLayersSheet,
-                      onResetNorth: _handleResetNorth,
-                      onCycleTracking: notifier.cycleTrackingMode,
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.bottomLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: MapAttributionPill(
+                              attribution:
+                                  mapState.activeBasemap?.attribution ?? '',
+                              onTap: _openLayersSheet,
+                            ),
+                          ),
+                        ),
+                      ),
+                      MapHudControls(
+                        trackingMode: mapState.trackingMode,
+                        cameraBearing: mapState.cameraBearing,
+                        showVectorTrails: mapState.showVectorTrails,
+                        trailsAvailable: mapState.trailsAvailable,
+                        onOpenLayers: _openLayersSheet,
+                        onResetNorth: _handleResetNorth,
+                        onCycleTracking: notifier.cycleTrackingMode,
+                      ),
+                    ],
                   ),
                 ],
               ),
