@@ -17,20 +17,45 @@ tippecanoe := if os() == "windows" { "wsl -e tippecanoe" } else { "tippecanoe" }
 default:
     @just --list
 
-# Check all projects, or only server or web.
+# Check all projects, or only server, web, or mobile.
 [group("dev")]
 check app="all":
     @just {{quote("check-" + app)}}
 
-# Clean build artifacts and caches for all projects, or only rust or web.
+# Clean build artifacts and caches for all projects, or only rust, web, or mobile.
 [group("dev")]
 clean app="all":
     @just {{quote("clean-" + app)}}
 
-# Run Rust tests for the workspace, or a single crate (e.g. `just test ridge-stl`).
+# Run tests for the Rust workspace (and mobile when omitted), a single crate, or `mobile`.
 [group("dev")]
 test pkg="":
-    cargo test {{ if pkg == "" { "--workspace" } else { "-p " + quote(pkg) } }} --all-features
+    @if [ "{{pkg}}" = "mobile" ]; then \
+        just test-mobile; \
+    elif [ "{{pkg}}" = "" ]; then \
+        status=0; \
+        cargo test --workspace --all-features || status=1; \
+        just test-mobile || status=1; \
+        exit "$status"; \
+    else \
+        cargo test -p "{{pkg}}" --all-features; \
+    fi
+
+# Run Flutter unit and widget tests for apps/mobile.
+[group("dev")]
+[windows]
+[working-directory("apps/mobile")]
+[script("cmd.exe", "/D", "/C")]
+[extension(".cmd")]
+test-mobile:
+    @call flutter.bat test
+
+# Run Flutter unit and widget tests for apps/mobile.
+[group("dev")]
+[unix]
+[working-directory("apps/mobile")]
+test-mobile:
+    flutter test
 
 # Verify architectural invariants across the monorepo (strict mode by default).
 [group("dev")]
@@ -51,9 +76,9 @@ verify-arch *args="--strict":
 build-wasm:
     wasm-pack build crates/ridge-stl-wasm --target web --release --out-dir ../../apps/web/src/lib/wasm/ridge-stl --out-name ridge_stl_wasm
 
-# Run server or web in development mode with hot reload.
+# Run all environments in separate terminals, or only server, web, or mobile.
 [group("dev")]
-dev app:
+dev app="all":
     @just {{quote("dev-" + app)}}
 
 # Run the release server or preview the production web build.
@@ -66,6 +91,7 @@ check-all:
     @status=0; \
         cargo check --workspace || status=1; \
         just check-web || status=1; \
+        just check-mobile || status=1; \
         exit "$status"
 
 [private]
@@ -75,8 +101,29 @@ check-server:
 [private]
 check-web: (web-run "check")
 
+# Format-check and analyze the Flutter mobile app.
+[group("dev")]
+[windows]
+[working-directory("apps/mobile")]
+[script("cmd.exe", "/D", "/C")]
+[extension(".cmd")]
+check-mobile:
+    @echo off
+    call dart.bat format --output=none --set-exit-if-changed lib test
+    if errorlevel 1 exit /b %errorlevel%
+    call flutter.bat analyze
+    if errorlevel 1 exit /b %errorlevel%
+
+# Format-check and analyze the Flutter mobile app.
+[group("dev")]
+[unix]
+[working-directory("apps/mobile")]
+check-mobile:
+    dart format --output=none --set-exit-if-changed lib test
+    flutter analyze
+
 [private]
-clean-all: clean-rust clean-web
+clean-all: clean-rust clean-web clean-mobile
 
 [private]
 clean-rust:
@@ -85,6 +132,20 @@ clean-rust:
 [private]
 clean-web:
     node -e "const fs = require('fs'); for (const p of ['apps/web/.svelte-check', 'apps/web/dist', 'apps/web/node_modules/.vite', 'apps/web/node_modules/.tmp']) fs.rmSync(p, { recursive: true, force: true });"
+
+[private]
+[windows]
+[working-directory("apps/mobile")]
+[script("cmd.exe", "/D", "/C")]
+[extension(".cmd")]
+clean-mobile:
+    @call flutter.bat clean
+
+[private]
+[unix]
+[working-directory("apps/mobile")]
+clean-mobile:
+    flutter clean
 
 [private]
 ensure-watchexec:
@@ -96,6 +157,87 @@ dev-server: ensure-watchexec
 
 [private]
 dev-web: (web-run "dev")
+
+# Run the Flutter mobile app in development mode.
+[group("dev")]
+[windows]
+[working-directory("apps/mobile")]
+[script("cmd.exe", "/D", "/C")]
+[extension(".cmd")]
+dev-mobile:
+    @call flutter.bat run
+
+# Run the Flutter mobile app in development mode.
+[group("dev")]
+[unix]
+[working-directory("apps/mobile")]
+dev-mobile:
+    flutter run
+
+# Start PostgreSQL and spawn terminals running server, web, and mobile in development mode.
+[group("dev")]
+[windows]
+[script("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File")]
+[extension(".ps1")]
+dev-all: db-up
+    $ErrorActionPreference = 'Stop'
+    $root = (Get-Location).Path
+    $shell = if (Get-Command pwsh -ErrorAction SilentlyContinue) { 'pwsh.exe' } else { 'powershell.exe' }
+    $services = @(
+        @{ Title = 'Ridge: Server'; Command = 'just dev server' },
+        @{ Title = 'Ridge: Web';    Command = 'just dev web' },
+        @{ Title = 'Ridge: Mobile'; Command = 'just dev mobile' }
+    )
+    if (Get-Command wt.exe -ErrorAction SilentlyContinue) {
+        $escapedRoot = ($root -replace '"', '\"') -replace '\\$', '\\'
+        $tabs = foreach ($svc in $services) {
+            "new-tab --title `"$($svc.Title)`" --suppressApplicationTitle -d `"$escapedRoot`" -- $shell -NoExit -Command `"$($svc.Command)`""
+        }
+        $wtArgs = '-w new ' + ($tabs -join ' ; ')
+        Start-Process -FilePath 'wt.exe' -ArgumentList $wtArgs
+    } else {
+        foreach ($svc in $services) {
+            $cmd = "`$Host.UI.RawUI.WindowTitle = '$($svc.Title)'; $($svc.Command)"
+            Start-Process -FilePath $shell -WorkingDirectory $root -ArgumentList '-NoExit', '-Command', $cmd
+        }
+    }
+    Write-Host 'Spawned development terminals for server, web, and mobile.'
+
+# Start PostgreSQL and spawn terminals running server, web, and mobile in development mode.
+[group("dev")]
+[unix]
+[script("bash")]
+dev-all: db-up
+    set -euo pipefail
+    root="$(pwd)"
+    spawn_cmd() {
+        local title="$1"
+        local cmd="$2"
+        if [ "$(uname -s)" = "Darwin" ]; then
+            osascript -e "tell application \"Terminal\" to do script \"cd $(printf '%q' "$root") && $cmd\""
+        elif [ -n "${TMUX:-}" ]; then
+            tmux new-window -n "$title" -c "$root" "$SHELL -ic '$cmd; exec $SHELL'"
+        elif command -v kitty >/dev/null 2>&1; then
+            kitty --detach --directory "$root" --title "$title" "$SHELL" -ic "$cmd; exec $SHELL"
+        elif command -v alacritty >/dev/null 2>&1; then
+            alacritty --working-directory "$root" --title "$title" -e "$SHELL" -ic "$cmd; exec $SHELL" >/dev/null 2>&1 &
+        elif command -v gnome-terminal >/dev/null 2>&1; then
+            gnome-terminal --working-directory="$root" --title="$title" -- "$SHELL" -ic "$cmd; exec $SHELL"
+        elif command -v konsole >/dev/null 2>&1; then
+            konsole --workdir "$root" -p "tabtitle=$title" -e "$SHELL" -ic "$cmd; exec $SHELL" >/dev/null 2>&1 &
+        elif command -v x-terminal-emulator >/dev/null 2>&1; then
+            x-terminal-emulator -T "$title" -e "$SHELL" -ic "cd $(printf '%q' "$root") && $cmd; exec $SHELL" >/dev/null 2>&1 &
+        elif command -v xterm >/dev/null 2>&1; then
+            xterm -T "$title" -e "$SHELL" -ic "cd $(printf '%q' "$root") && $cmd; exec $SHELL" >/dev/null 2>&1 &
+        else
+            echo "No supported terminal emulator found. Run 'just dev server', 'just dev web', and 'just dev mobile' in separate terminals." >&2
+            exit 1
+        fi
+    }
+    spawn_cmd "Ridge: Server" "just dev server"
+    spawn_cmd "Ridge: Web" "just dev web"
+    spawn_cmd "Ridge: Mobile" "just dev mobile"
+    echo "Spawned development terminals for server, web, and mobile."
 
 [private]
 prod-server:

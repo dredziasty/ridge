@@ -3,17 +3,18 @@
 Automated architectural verifier for the Ridge monorepo.
 
 Checks invariants derived from the architectural audit and AGENTS.md:
-  1. Circular dependencies (Rust apps/server, crates/*; TS/Svelte apps/web)
+  1. Circular dependencies (Rust apps/server, crates/*; TS/Svelte apps/web; Dart apps/mobile)
   2. Direct SQL queries outside repo.rs / repo/ in apps/server (ridge-tools allowed)
   3. Transport/HTTP (axum::, StatusCode, HeaderMap, etc.) leakage in services, repos, dem, crypto
   4. Cross-domain repo imports (e.g. pub mod repo / importing another domain's repo)
   5. DB entities (#[derive(FromRow)]) combined with serde Serialize/Deserialize
   6. Direct fetch()/apiFetch() in .svelte components or *.svelte.ts stores, and alert() in stores
   7. Pure UI boundary violation (imports out of ui/ into features/state/api/router) & raw <button> outside shared/ui primitives
-  8. Known dead template files (Counter.svelte, starter assets, ridge-core/src/map/camera.rs)
-  9. Production file size budgets (>350 LOC in apps/*, >450 LOC in crates/*; excluding test files & wasm)
- 10. Raw sqlx::Error exposure in apps/server/src/error.rs HTTP 500 body
- 11. Inline tests inside production source files (tests must live in separate files)
+  8. Mobile (apps/mobile/lib/) pure shared/ui boundary & ban on direct Dio/http/Drift in screens/ and widgets/
+  9. Known dead template files (Counter.svelte, starter assets, ridge-core/src/map/camera.rs)
+ 10. Production file size budgets (>350 LOC in apps/*, >450 LOC in crates/*; excluding test files, generated Dart, & wasm)
+ 11. Raw sqlx::Error exposure in apps/server/src/error.rs HTTP 500 body
+ 12. Inline tests inside production source files (tests must live in separate files)
 
 Usage:
   python scripts/verify-architecture.py --report     # Full report (always exits 0)
@@ -265,6 +266,57 @@ def check_web_cycles() -> list[str]:
     return violations
 
 
+DART_DIRECTIVE_RE = re.compile(
+    r"""^\s*(?:import|export|part)\s+['"]([^'"]+)['"]""",
+    re.MULTILINE,
+)
+
+
+def is_generated_dart(filename: str) -> bool:
+    return filename.endswith((".g.dart", ".freezed.dart"))
+
+
+def resolve_dart_import(src_file: Path, uri: str) -> str | None:
+    mobile_lib = ROOT / "apps" / "mobile" / "lib"
+    if uri.startswith("package:ridge_mobile/"):
+        target = mobile_lib / uri[len("package:ridge_mobile/") :]
+    elif uri.startswith(("dart:", "package:")):
+        return None
+    else:
+        target = (src_file.parent / uri).resolve()
+
+    if target.is_file():
+        try:
+            return target.relative_to(ROOT).as_posix()
+        except ValueError:
+            return None
+    return None
+
+
+def check_mobile_cycles() -> list[str]:
+    violations: list[str] = []
+    mobile_lib = ROOT / "apps" / "mobile" / "lib"
+    if not mobile_lib.exists():
+        return violations
+
+    edges: dict[str, set[str]] = collections.defaultdict(set)
+    for dp, _, fn in os.walk(mobile_lib):
+        for f in fn:
+            if not f.endswith(".dart") or is_generated_dart(f):
+                continue
+            full = Path(dp) / f
+            rel = full.relative_to(ROOT).as_posix()
+            txt = full.read_text(encoding="utf-8", errors="ignore")
+            for m in DART_DIRECTIVE_RE.finditer(txt):
+                tgt = resolve_dart_import(full, m.group(1))
+                if tgt and tgt != rel:
+                    edges[rel].add(tgt)
+
+    for cyc in find_cycles(edges):
+        violations.append(f"[apps/mobile] file cycle: {' -> '.join(cyc)}")
+    return violations
+
+
 def check_all_cycles() -> list[str]:
     out: list[str] = []
     for label, rel in [
@@ -275,6 +327,7 @@ def check_all_cycles() -> list[str]:
     ]:
         out.extend(check_rust_cycles(label, ROOT / rel))
     out.extend(check_web_cycles())
+    out.extend(check_mobile_cycles())
     return out
 
 
@@ -486,6 +539,88 @@ def check_web_rules() -> list[str]:
     return violations
 
 
+MOBILE_PURE_UI_FORBIDDEN_PREFIXES = (
+    "apps/mobile/lib/features/",
+    "apps/mobile/lib/shared/api/",
+    "apps/mobile/lib/shared/db/",
+    "apps/mobile/lib/shared/geo/",
+    "apps/mobile/lib/shared/platform/",
+    "apps/mobile/lib/app/",
+)
+
+MOBILE_UI_FORBIDDEN_PACKAGES = (
+    "package:dio/",
+    "package:http/",
+    "package:drift/",
+)
+
+MOBILE_UI_DIRECT_IO_RE = re.compile(
+    r"\b(Dio|HttpClient|DriftDatabase|NativeDatabase)\s*\("
+)
+
+
+def check_mobile_rules() -> list[str]:
+    violations: list[str] = []
+    mobile_lib = ROOT / "apps" / "mobile" / "lib"
+    if not mobile_lib.exists():
+        return violations
+
+    for dp, _, fn in os.walk(mobile_lib):
+        for f in fn:
+            if not f.endswith(".dart") or is_generated_dart(f):
+                continue
+            full = Path(dp) / f
+            rel = full.relative_to(ROOT).as_posix()
+            parts = rel.split("/")
+            txt = full.read_text(encoding="utf-8", errors="ignore")
+
+            is_shared_ui = rel.startswith("apps/mobile/lib/shared/ui/")
+            is_screen_or_widget = "screens" in parts[:-1] or "widgets" in parts[:-1]
+
+            for m in DART_DIRECTIVE_RE.finditer(txt):
+                uri = m.group(1)
+                tgt = resolve_dart_import(full, uri)
+
+                if is_shared_ui:
+                    if tgt and not tgt.startswith("apps/mobile/lib/shared/ui/"):
+                        violations.append(
+                            f"{rel}: pure shared/ui module imports non-UI `{tgt}`"
+                        )
+                    elif tgt and tgt.startswith(MOBILE_PURE_UI_FORBIDDEN_PREFIXES):
+                        violations.append(
+                            f"{rel}: pure shared/ui module imports forbidden layer `{tgt}`"
+                        )
+                    elif uri.startswith(MOBILE_UI_FORBIDDEN_PACKAGES):
+                        violations.append(
+                            f"{rel}: pure shared/ui module imports forbidden package `{uri}`"
+                        )
+
+                if is_screen_or_widget:
+                    if uri.startswith(MOBILE_UI_FORBIDDEN_PACKAGES):
+                        violations.append(
+                            f"{rel}: direct network/DB package import `{uri}` inside screens/widgets"
+                        )
+                    if tgt and (
+                        tgt.startswith("apps/mobile/lib/shared/db/")
+                        or tgt == "apps/mobile/lib/shared/api/api_client.dart"
+                    ):
+                        violations.append(
+                            f"{rel}: direct transport/DB module `{tgt}` imported inside screens/widgets"
+                        )
+
+            if is_screen_or_widget:
+                for lineno, line in enumerate(txt.splitlines(), 1):
+                    stripped = line.strip()
+                    if stripped.startswith("//"):
+                        continue
+                    if MOBILE_UI_DIRECT_IO_RE.search(line):
+                        violations.append(
+                            f"{rel}:{lineno}: direct Dio/HttpClient/Drift usage inside screens/widgets: {stripped[:80]}"
+                        )
+
+    return violations
+
+
 def check_dead_files() -> list[str]:
     candidates = [
         "apps/web/src/lib/Counter.svelte",
@@ -506,6 +641,7 @@ def check_file_sizes() -> list[str]:
     scan_specs = [
         ("apps/server/src", (".rs",), APP_MAX_PROD_LOC),
         ("apps/web/src", (".ts", ".js", ".svelte"), APP_MAX_PROD_LOC),
+        ("apps/mobile/lib", (".dart",), APP_MAX_PROD_LOC),
         ("crates", (".rs",), CRATE_MAX_PROD_LOC),
     ]
     for rel_dir, exts, limit in scan_specs:
@@ -513,11 +649,16 @@ def check_file_sizes() -> list[str]:
         if not base.exists():
             continue
         for dp, dn, fn in os.walk(base):
-            dn[:] = [d for d in dn if d not in ("wasm", "target", "node_modules")]
+            dn[:] = [d for d in dn if d not in ("wasm", "target", "node_modules", ".dart_tool", "build")]
             for f in fn:
                 if not f.endswith(exts):
                     continue
-                if f == "tests.rs" or f.endswith("_tests.rs") or f.endswith((".test.ts", ".spec.ts")):
+                if (
+                    f == "tests.rs"
+                    or f.endswith("_tests.rs")
+                    or f.endswith((".test.ts", ".spec.ts"))
+                    or is_generated_dart(f)
+                ):
                     continue
                 full = Path(dp) / f
                 rel = full.relative_to(ROOT).as_posix()
@@ -570,6 +711,7 @@ CHECKS = {
     "cross_repo": ("Cross-domain repo exposure/imports", check_cross_domain_repos),
     "entities": ("DB entity serialization & SQL error leak", check_entities_and_error_leaks),
     "web": ("Frontend store/UI transport & purity rules", check_web_rules),
+    "mobile": ("Mobile Flutter UI purity & transport isolation", check_mobile_rules),
     "dead_files": ("Known dead template/unused files", check_dead_files),
     "inline_tests": ("Inline tests inside production files", check_inline_tests),
     "file_sizes": ("Production file size budgets", check_file_sizes),

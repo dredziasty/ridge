@@ -41,6 +41,7 @@ All implementation work in Ridge must be self-documenting through Issues and Pul
 | Rust modules in `apps/server` (new feature, repo, handler, service, domain boundaries, `crypto`/`db`) | [docs/architecture/backend-patterns.md](docs/architecture/backend-patterns.md) |
 | New endpoints, API contract changes, domain error handling, or DTO mapping (backend and frontend) | [docs/architecture/error-and-dto-patterns.md](docs/architecture/error-and-dto-patterns.md) |
 | Feature layout, components, stores, API clients, or 3D engine in `apps/web` | [docs/architecture/frontend-patterns.md](docs/architecture/frontend-patterns.md) |
+| Flutter feature layout, pure `shared/ui`, DTOs, themes, or testing in `apps/mobile` | [docs/architecture/mobile-patterns.md](docs/architecture/mobile-patterns.md) |
 | Shared workspace crates in `crates/*` (`ridge-core`, `ridge-cache`, `ridge-stl`, `ridge-stl-wasm`, `ridge-tools`) | [docs/architecture/crates-and-boundaries.md](docs/architecture/crates-and-boundaries.md) |
 | Recording or revisiting major architectural, algorithmic, or cross-cutting trade-offs (conflict-free ADRs) | [docs/adr/README.md](docs/adr/README.md) |
 
