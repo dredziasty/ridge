@@ -1,21 +1,172 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/platform/location_adapter.dart';
 import '../../../shared/ui/ui.dart';
+import '../../auth/state/auth_controller.dart';
+import '../model/map_style_builder.dart';
+import '../state/map_controller.dart';
+import '../widgets/layer_selector_sheet.dart';
+import '../widgets/map_hud_controls.dart';
+import '../widgets/map_libre_canvas.dart';
+import '../widgets/place_search_sheet.dart';
 
-class MapScreen extends StatelessWidget {
+/// Full-bleed MapLibre Native map tab with basemaps, vector trails, GPS/compass, and place search.
+class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
 
   @override
+  ConsumerState<MapScreen> createState() => _MapScreenState();
+}
+
+class _MapScreenState extends ConsumerState<MapScreen> {
+  int _northResetSeq = 0;
+
+  void _openLayersSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => Consumer(
+        builder: (sheetContext, sheetRef, _) {
+          final mapState = sheetRef.watch(mapControllerProvider);
+          final notifier = sheetRef.read(mapControllerProvider.notifier);
+          return LayerSelectorSheet(
+            groupedBasemaps: mapState.groupedBasemaps,
+            activeBasemapId: mapState.activeBasemap?.id,
+            showVectorTrails: mapState.showVectorTrails,
+            trailsAvailable: mapState.trailsAvailable,
+            isLoading: mapState.isLoadingConfig,
+            errorMessage: mapState.configError,
+            onSelectBasemap: (id) {
+              notifier.selectBasemap(id);
+            },
+            onToggleVectorTrails: (visible) {
+              notifier.setShowVectorTrails(visible);
+            },
+            onRetryLoad: notifier.loadMapConfig,
+          );
+        },
+      ),
+    );
+  }
+
+  void _openSearchSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => PlaceSearchSheet(
+        onSelectPlace: (place) {
+          ref.read(mapControllerProvider.notifier).selectPlace(place);
+        },
+      ),
+    );
+  }
+
+  void _handleResetNorth() {
+    setState(() => _northResetSeq++);
+    ref.read(mapControllerProvider.notifier).resetNorth();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final auth = ref.watch(authControllerProvider);
+    final mapState = ref.watch(mapControllerProvider);
+    final notifier = ref.read(mapControllerProvider.notifier);
+    final canvasBuilder = ref.watch(mapCanvasBuilderProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final styleJson = MapStyleBuilder.buildStyleJson(
+      serverUrl: auth.serverConfig?.apiBaseUrl,
+      basemap: mapState.activeBasemap,
+      showVectorTrails: mapState.showVectorTrails,
+      trailsTilesUrl: mapState.mapConfig?.trailsTilesUrl,
+      isDarkTheme: isDark,
+    );
+
+    final needsSettingsAction =
+        mapState.locationPermission == LocationPermissionState.deniedForever ||
+        mapState.locationPermission == LocationPermissionState.serviceDisabled;
+
     return Scaffold(
-      appBar: AppBar(title: const RidgeAppBarTitle('Mapa')),
-      body: const SafeArea(
-        top: false,
-        child: RidgeEmptyState(
-          icon: Icons.terrain_outlined,
-          title: 'Mapa w przygotowaniu',
-          description: 'Szlaki i nawigacja pojawią się wkrótce.',
-        ),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: canvasBuilder(
+              context,
+              MapCanvasProps(
+                styleJson: styleJson,
+                trackingMode: mapState.trackingMode,
+                latestFix: mapState.latestFix,
+                selectedPlace: mapState.selectedPlace,
+                flyToRequest: mapState.flyToRequest,
+                northResetSeq: _northResetSeq,
+                onUserStoppedTracking: notifier.onUserGestureStoppedTracking,
+                onCameraBearingChanged: notifier.onCameraBearingChanged,
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: MapSearchPill(
+                      selectedPlace: mapState.selectedPlace,
+                      onTapSearch: _openSearchSheet,
+                      onClearPlace: notifier.clearSelectedPlace,
+                    ),
+                  ),
+                  if (mapState.locationNotice != null) ...[
+                    const SizedBox(height: 10),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: RidgeInlineBanner(
+                        message: mapState.locationNotice!,
+                        tone: RidgeTone.warning,
+                        actionLabel: needsSettingsAction
+                            ? 'Ustawienia'
+                            : 'Zamknij',
+                        onAction: needsSettingsAction
+                            ? notifier.openPermissionSettings
+                            : notifier.dismissLocationNotice,
+                      ),
+                    ),
+                  ] else if (mapState.configError != null &&
+                      mapState.mapConfig == null) ...[
+                    const SizedBox(height: 10),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: RidgeInlineBanner(
+                        message: mapState.configError!,
+                        tone: RidgeTone.warning,
+                        actionLabel: 'Ponów',
+                        onAction: notifier.loadMapConfig,
+                      ),
+                    ),
+                  ],
+                  const Spacer(),
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: MapHudControls(
+                      trackingMode: mapState.trackingMode,
+                      cameraBearing: mapState.cameraBearing,
+                      showVectorTrails: mapState.showVectorTrails,
+                      trailsAvailable: mapState.trailsAvailable,
+                      onOpenLayers: _openLayersSheet,
+                      onResetNorth: _handleResetNorth,
+                      onCycleTracking: notifier.cycleTrackingMode,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

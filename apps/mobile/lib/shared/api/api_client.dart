@@ -110,6 +110,7 @@ class RidgeApiClient {
 
   Future<Map<String, dynamic>> getJson(
     String path, {
+    Map<String, Object?>? queryParameters,
     String? baseUrlOverride,
     bool skipAuth = false,
     bool notifyUnauthorized = true,
@@ -117,6 +118,7 @@ class RidgeApiClient {
     try {
       final resp = await _dio.get<Object?>(
         _resolveUrl(path, baseUrlOverride: baseUrlOverride),
+        queryParameters: queryParameters,
         options: Options(
           extra: {
             'skipAuth': skipAuth,
@@ -125,6 +127,35 @@ class RidgeApiClient {
         ),
       );
       return _expectJsonObject(resp.data);
+    } on DioException catch (err) {
+      throw mapDioException(err);
+    }
+  }
+
+  Future<List<dynamic>> getJsonList(
+    String path, {
+    Map<String, Object?>? queryParameters,
+    String? baseUrlOverride,
+    bool skipAuth = false,
+    bool notifyUnauthorized = true,
+  }) async {
+    try {
+      final resp = await _dio.get<Object?>(
+        _resolveUrl(path, baseUrlOverride: baseUrlOverride),
+        queryParameters: queryParameters,
+        options: Options(
+          extra: {
+            'skipAuth': skipAuth,
+            'notifyUnauthorized': notifyUnauthorized,
+          },
+        ),
+      );
+      if (resp.data is List<dynamic>) {
+        return resp.data! as List<dynamic>;
+      }
+      throw const InvalidResponseApiError(
+        message: 'Expected JSON array response',
+      );
     } on DioException catch (err) {
       throw mapDioException(err);
     }
@@ -150,6 +181,51 @@ class RidgeApiClient {
         ),
       );
       return _expectJsonObject(resp.data);
+    } on DioException catch (err) {
+      throw mapDioException(err);
+    }
+  }
+
+  Future<void> postNoContent(
+    String path, {
+    Map<String, Object?>? body,
+    String? baseUrlOverride,
+    bool skipAuth = false,
+    bool notifyUnauthorized = true,
+  }) async {
+    try {
+      await _dio.post<Object?>(
+        _resolveUrl(path, baseUrlOverride: baseUrlOverride),
+        data: body,
+        options: Options(
+          contentType: Headers.jsonContentType,
+          extra: {
+            'skipAuth': skipAuth,
+            'notifyUnauthorized': notifyUnauthorized,
+          },
+        ),
+      );
+    } on DioException catch (err) {
+      throw mapDioException(err);
+    }
+  }
+
+  Future<void> deleteNoContent(
+    String path, {
+    String? baseUrlOverride,
+    bool skipAuth = false,
+    bool notifyUnauthorized = true,
+  }) async {
+    try {
+      await _dio.delete<Object?>(
+        _resolveUrl(path, baseUrlOverride: baseUrlOverride),
+        options: Options(
+          extra: {
+            'skipAuth': skipAuth,
+            'notifyUnauthorized': notifyUnauthorized,
+          },
+        ),
+      );
     } on DioException catch (err) {
       throw mapDioException(err);
     }

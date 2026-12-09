@@ -1,0 +1,260 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/theme_mode_provider.dart';
+import '../../../shared/api/api_error.dart';
+import '../../../shared/platform/location_adapter.dart';
+import '../../auth/model/auth_models.dart';
+import '../../auth/state/auth_controller.dart';
+import '../api/places_api.dart';
+import '../api/tiles_api.dart';
+import '../model/map_models.dart';
+import 'map_view_state.dart';
+
+export 'map_view_state.dart';
+
+const String _basemapPrefKey = 'ridge_map_basemap_id';
+const String _trailsOverlayPrefKey = 'ridge_map_show_vector_trails';
+
+final mapControllerProvider = NotifierProvider<MapViewController, MapViewState>(
+  MapViewController.new,
+);
+
+/// Manages basemap selection, vector trails toggle, GPS/compass tracking, and fly-to navigation.
+class MapViewController extends Notifier<MapViewState> {
+  StreamSubscription<LocationFix>? _fixSub;
+  int _flySeq = 0;
+  bool _initialized = false;
+
+  @override
+  MapViewState build() {
+    ref.onDispose(() {
+      unawaited(_fixSub?.cancel());
+      _fixSub = null;
+    });
+
+    ref.listen<AuthState>(authControllerProvider, (prev, next) {
+      if (prev?.status != AuthStatus.authenticated &&
+          next.status == AuthStatus.authenticated) {
+        unawaited(loadMapConfig());
+      } else if (next.status == AuthStatus.unauthenticated) {
+        unawaited(_fixSub?.cancel());
+        _fixSub = null;
+        state = const MapViewState();
+      }
+    });
+
+    if (!_initialized) {
+      _initialized = true;
+      unawaited(Future.microtask(_hydrateAndLoad));
+    }
+
+    return const MapViewState();
+  }
+
+  Future<void> _hydrateAndLoad() async {
+    try {
+      final prefs = await ref.read(sharedPreferencesProvider.future);
+      final savedBasemap = prefs.getString(_basemapPrefKey);
+      final savedTrails = prefs.getBool(_trailsOverlayPrefKey);
+      state = state.copyWith(
+        selectedBasemapId: savedBasemap,
+        showVectorTrails: savedTrails ?? true,
+      );
+    } catch (_) {
+      // Proceed with defaults if SharedPreferences fails.
+    }
+
+    if (ref.read(authControllerProvider).status == AuthStatus.authenticated) {
+      await loadMapConfig();
+    }
+  }
+
+  Future<void> loadMapConfig() async {
+    if (state.isLoadingConfig) return;
+    state = state.copyWith(isLoadingConfig: true, configError: null);
+    try {
+      final config = await ref.read(tilesApiProvider).fetchMapConfig();
+      final resolved = config.resolveBasemap(state.selectedBasemapId);
+      state = state.copyWith(
+        mapConfig: config,
+        selectedBasemapId: resolved?.id ?? state.selectedBasemapId,
+        isLoadingConfig: false,
+        configError: null,
+      );
+    } on ApiError catch (err) {
+      state = state.copyWith(
+        isLoadingConfig: false,
+        configError: err.userMessage,
+      );
+    } catch (_) {
+      state = state.copyWith(
+        isLoadingConfig: false,
+        configError: 'Nie udało się wczytać konfiguracji mapy.',
+      );
+    }
+  }
+
+  Future<void> selectBasemap(String basemapId) async {
+    state = state.copyWith(selectedBasemapId: basemapId);
+    try {
+      final prefs = await ref.read(sharedPreferencesProvider.future);
+      await prefs.setString(_basemapPrefKey, basemapId);
+    } catch (_) {}
+  }
+
+  Future<void> setShowVectorTrails(bool visible) async {
+    state = state.copyWith(showVectorTrails: visible);
+    try {
+      final prefs = await ref.read(sharedPreferencesProvider.future);
+      await prefs.setBool(_trailsOverlayPrefKey, visible);
+    } catch (_) {}
+  }
+
+  /// Cycles GPS camera tracking: `free -> followGps -> followCompass -> free`.
+  Future<void> cycleTrackingMode() async {
+    final nextMode = switch (state.trackingMode) {
+      CameraTrackingMode.free => CameraTrackingMode.followGps,
+      CameraTrackingMode.followGps => CameraTrackingMode.followCompass,
+      CameraTrackingMode.followCompass => CameraTrackingMode.free,
+    };
+
+    if (nextMode == CameraTrackingMode.free) {
+      state = state.copyWith(
+        trackingMode: CameraTrackingMode.free,
+        locationNotice: null,
+      );
+      return;
+    }
+
+    final ok = await _ensureLocationStarted();
+    if (!ok) return;
+
+    state = state.copyWith(trackingMode: nextMode, locationNotice: null);
+    final fix = state.latestFix;
+    if (fix != null) {
+      _emitFlyTo(
+        lon: fix.longitude,
+        lat: fix.latitude,
+        zoom: 14.5,
+        bearing: nextMode == CameraTrackingMode.followCompass
+            ? fix.headingDegrees
+            : 0,
+      );
+    }
+  }
+
+  /// Resets map bearing to north (0°), or switches out of compass-follow mode.
+  void resetNorth() {
+    final nextTracking = state.trackingMode == CameraTrackingMode.followCompass
+        ? CameraTrackingMode.followGps
+        : state.trackingMode;
+    state = state.copyWith(trackingMode: nextTracking, cameraBearing: 0);
+  }
+
+  void onUserGestureStoppedTracking() {
+    if (state.trackingMode == CameraTrackingMode.free) return;
+    state = state.copyWith(trackingMode: CameraTrackingMode.free);
+  }
+
+  void onCameraBearingChanged(double bearing) {
+    if ((state.cameraBearing - bearing).abs() < 0.5) return;
+    state = state.copyWith(cameraBearing: bearing);
+  }
+
+  void selectPlace(PlaceResult place) {
+    state = state.copyWith(
+      selectedPlace: place,
+      trackingMode: CameraTrackingMode.free,
+    );
+    _emitFlyTo(lon: place.lon, lat: place.lat, zoom: place.defaultFlyZoom);
+    unawaited(
+      ref.read(placesApiProvider).recordRecentPlace(place).catchError((_) {}),
+    );
+  }
+
+  void clearSelectedPlace() {
+    if (state.selectedPlace == null) return;
+    state = state.copyWith(selectedPlace: null);
+  }
+
+  void dismissLocationNotice() {
+    if (state.locationNotice == null) return;
+    state = state.copyWith(locationNotice: null);
+  }
+
+  Future<void> openPermissionSettings() async {
+    final adapter = ref.read(locationAdapterProvider);
+    if (state.locationPermission == LocationPermissionState.serviceDisabled) {
+      await adapter.openLocationSettings();
+    } else {
+      await adapter.openAppSettings();
+    }
+  }
+
+  Future<bool> _ensureLocationStarted() async {
+    final adapter = ref.read(locationAdapterProvider);
+    final permission = await adapter.requestPermission();
+    state = state.copyWith(locationPermission: permission);
+
+    switch (permission) {
+      case LocationPermissionState.granted:
+        _startFixSubscription(adapter);
+        if (state.latestFix == null) {
+          final fix = await adapter.getCurrentFix();
+          if (fix != null) {
+            state = state.copyWith(latestFix: fix);
+          }
+        }
+        return true;
+      case LocationPermissionState.serviceDisabled:
+        state = state.copyWith(
+          trackingMode: CameraTrackingMode.free,
+          locationNotice:
+              'Usługi lokalizacji (GPS) są wyłączone na urządzeniu.',
+        );
+        return false;
+      case LocationPermissionState.denied:
+        state = state.copyWith(
+          trackingMode: CameraTrackingMode.free,
+          locationNotice: 'Brak uprawnień do lokalizacji GPS.',
+        );
+        return false;
+      case LocationPermissionState.deniedForever:
+        state = state.copyWith(
+          trackingMode: CameraTrackingMode.free,
+          locationNotice:
+              'Uprawnienie lokalizacji zablokowane — włącz je w ustawieniach aplikacji.',
+        );
+        return false;
+      case LocationPermissionState.unknown:
+        return false;
+    }
+  }
+
+  void _startFixSubscription(LocationAdapter adapter) {
+    if (_fixSub != null) return;
+    _fixSub = adapter.watchFixes().listen((fix) {
+      state = state.copyWith(latestFix: fix);
+    }, onError: (_) {});
+  }
+
+  void _emitFlyTo({
+    required double lon,
+    required double lat,
+    double? zoom,
+    double? bearing,
+  }) {
+    _flySeq++;
+    state = state.copyWith(
+      flyToRequest: MapFlyToRequest(
+        seq: _flySeq,
+        lon: lon,
+        lat: lat,
+        zoom: zoom,
+        bearing: bearing,
+      ),
+    );
+  }
+}
