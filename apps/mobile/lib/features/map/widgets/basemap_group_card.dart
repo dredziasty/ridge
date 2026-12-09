@@ -65,57 +65,38 @@ class _BasemapRow extends StatelessWidget {
     final tokens = context.ridgeTokens;
     final textTheme = Theme.of(context).textTheme;
 
-    return ColoredBox(
-      color: selected ? tokens.accentSoft : Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 54),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        basemap.name,
-                        style: textTheme.titleSmall?.copyWith(
-                          color: selected ? tokens.accent : tokens.ink,
-                        ),
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: ColoredBox(
+        color: selected ? tokens.accentSoft : Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      basemap.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                        color: selected ? tokens.accent : tokens.ink,
                       ),
-                      if (basemap.attribution.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          basemap.attribution,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodySmall,
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  'z${basemap.maxZoom}',
-                  style: tokens.telemetryStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: selected ? tokens.accent : tokens.inkMuted,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Icon(
-                  selected
-                      ? Icons.check_circle_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  size: 20,
-                  color: selected ? tokens.accent : tokens.inkMuted,
-                ),
-              ],
+                  if (selected) ...[
+                    const SizedBox(width: 12),
+                    Icon(Icons.check_rounded, size: 20, color: tokens.accent),
+                  ],
+                ],
+              ),
             ),
           ),
         ),

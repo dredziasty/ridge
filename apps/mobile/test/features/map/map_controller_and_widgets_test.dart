@@ -296,9 +296,11 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(find.text('Warstwy mapy'), findsOneWidget);
-          expect(find.text('Szlaki piesze (wektorowe)'), findsOneWidget);
+          expect(find.text('Szlaki piesze'), findsOneWidget);
           expect(find.text('Freemap Outdoor'), findsOneWidget);
           expect(find.text('OpenStreetMap'), findsOneWidget);
+          expect(find.text('© Freemap Slovakia'), findsNothing);
+          expect(find.text('z16'), findsNothing);
 
           await tester.ensureVisible(find.text('OpenStreetMap'));
           await tester.pumpAndSettle();
