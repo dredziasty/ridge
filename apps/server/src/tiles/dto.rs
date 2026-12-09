@@ -63,6 +63,8 @@ pub struct MapConfig {
     pub dem_url: String,
     pub hiking_overlay_url: String,
     pub mtb_overlay_url: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trails_tiles_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]

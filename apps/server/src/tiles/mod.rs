@@ -3,19 +3,27 @@ pub mod error;
 mod handler;
 mod repo;
 mod service;
+pub mod trails;
 
 pub use service::sync_allowed_hosts;
+pub use trails::TrailTilesService;
 
 use crate::state::AppState;
 use axum::{
-    Router,
+    Extension, Router,
     routing::{get, post, put},
 };
+use std::sync::Arc;
 
-pub fn user_router() -> Router<AppState> {
+pub fn user_router(trail_tiles: Arc<TrailTilesService>) -> Router<AppState> {
     Router::new()
         .route("/tiles", get(handler::proxy_tile))
         .route("/tiles/providers", get(handler::get_providers))
+        .route(
+            "/tiles/trails/{z}/{x}/{y_pbf}",
+            get(handler::get_trail_tile),
+        )
+        .layer(Extension(trail_tiles))
 }
 
 pub fn admin_router() -> Router<AppState> {
