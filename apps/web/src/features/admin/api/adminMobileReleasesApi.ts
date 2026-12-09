@@ -20,13 +20,11 @@ interface ReleaseStorageStatsDto {
 interface AdminMobileReleasesResponseDto {
   releases: MobileReleaseDto[];
   storage: ReleaseStorageStatsDto;
-  max_upload_mb: number;
 }
 
 export interface AdminMobileReleasesPayload {
   releases: MobileRelease[];
   storage: ReleaseStorageStats;
-  maxUploadMb: number;
 }
 
 function mapStorageStatsFromDto(dto: ReleaseStorageStatsDto): ReleaseStorageStats {
@@ -47,7 +45,6 @@ export async function fetchAdminMobileReleases(): Promise<AdminMobileReleasesPay
   return {
     releases: dto.releases.map(mapReleaseFromDto),
     storage: mapStorageStatsFromDto(dto.storage),
-    maxUploadMb: dto.max_upload_mb,
   };
 }
 

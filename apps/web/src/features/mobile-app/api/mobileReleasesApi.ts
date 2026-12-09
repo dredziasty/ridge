@@ -22,7 +22,6 @@ export interface MobileReleaseDto {
   version_code: number;
   changelog: string;
   published_at: string;
-  published_by_name?: string | null;
   artifacts: MobileReleaseArtifactDto[];
   recommended_artifact?: MobileReleaseArtifactDto | null;
 }
@@ -54,7 +53,6 @@ export function mapReleaseFromDto(dto: MobileReleaseDto): MobileRelease {
     version_code: dto.version_code,
     changelog: dto.changelog,
     published_at: dto.published_at,
-    published_by_name: dto.published_by_name ?? null,
     artifacts: dto.artifacts.map(mapArtifactFromDto),
     recommended_artifact: dto.recommended_artifact
       ? mapArtifactFromDto(dto.recommended_artifact)

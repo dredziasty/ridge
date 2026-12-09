@@ -34,14 +34,12 @@ struct ParsedReleaseMultipart {
 pub async fn list_admin_releases(
     State(db): State<PgPool>,
     State(release_storage): State<Arc<dyn ReleaseStorage>>,
-    Extension(config): Extension<Arc<ReleaseConfig>>,
 ) -> Result<Json<AdminMobileReleasesResponseDto>, ApiError> {
     let releases = service::list_releases(&db, None, Some(50)).await?;
     let stats = service::get_storage_stats(release_storage.as_ref()).await?;
     Ok(Json(AdminMobileReleasesResponseDto {
         releases: releases.iter().map(|r| to_release_dto(r, None)).collect(),
         storage: ReleaseStorageStatsDto::from(stats),
-        max_upload_mb: config.max_upload_mb(),
     }))
 }
 
@@ -94,7 +92,6 @@ pub async fn publish_release(
             abi: parsed.abi,
             changelog: parsed.changelog,
             expected_sha256: parsed.expected_sha256,
-            published_by: None,
             staged,
         },
     )

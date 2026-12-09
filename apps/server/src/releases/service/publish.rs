@@ -25,7 +25,6 @@ pub struct PublishReleaseInput {
     pub abi: String,
     pub changelog: String,
     pub expected_sha256: Option<String>,
-    pub published_by: Option<Uuid>,
     pub staged: StagedReleaseFile,
 }
 
@@ -97,7 +96,6 @@ async fn publish_release_inner(
                 version_name: &version_name,
                 version_code: input.version_code,
                 changelog: &changelog,
-                published_by: input.published_by,
             },
         )
         .await?;

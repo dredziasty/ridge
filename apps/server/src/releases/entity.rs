@@ -60,7 +60,6 @@ pub struct MobileReleaseRow {
     pub version_name: String,
     pub version_code: i32,
     pub changelog: String,
-    pub published_by_name: Option<String>,
     pub published_at: DateTime<Utc>,
 }
 
@@ -113,7 +112,6 @@ pub struct MobileRelease {
     pub version_name: String,
     pub version_code: i32,
     pub changelog: String,
-    pub published_by_name: Option<String>,
     pub published_at: DateTime<Utc>,
     pub artifacts: Vec<MobileReleaseArtifact>,
 }
@@ -124,7 +122,6 @@ pub struct InsertReleaseParams<'a> {
     pub version_name: &'a str,
     pub version_code: i32,
     pub changelog: &'a str,
-    pub published_by: Option<Uuid>,
 }
 
 pub struct InsertArtifactParams<'a> {

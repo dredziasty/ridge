@@ -6,7 +6,6 @@ CREATE TABLE mobile_releases (
     version_name TEXT NOT NULL,
     version_code INTEGER NOT NULL CHECK (version_code > 0),
     changelog    TEXT NOT NULL DEFAULT '',
-    published_by UUID REFERENCES users(id) ON DELETE SET NULL,
     published_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (platform, version_code)
 );

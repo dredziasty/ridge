@@ -183,7 +183,6 @@ pub(super) async fn hydrate_releases(
                 version_name: row.version_name,
                 version_code: row.version_code,
                 changelog: row.changelog,
-                published_by_name: row.published_by_name,
                 published_at: row.published_at,
                 artifacts,
             }

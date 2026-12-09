@@ -41,7 +41,6 @@ pub struct MobileReleaseDto {
     pub version_code: i32,
     pub changelog: String,
     pub published_at: String,
-    pub published_by_name: Option<String>,
     pub artifacts: Vec<MobileReleaseArtifactDto>,
     pub recommended_artifact: Option<MobileReleaseArtifactDto>,
 }
@@ -56,7 +55,6 @@ pub fn to_release_dto(release: &MobileRelease, preferred_abi: Option<&str>) -> M
         version_code: release.version_code,
         changelog: release.changelog.clone(),
         published_at: release.published_at.to_rfc3339(),
-        published_by_name: release.published_by_name.clone(),
         artifacts: release
             .artifacts
             .iter()
@@ -114,7 +112,6 @@ impl From<ReleaseStorageStats> for ReleaseStorageStatsDto {
 pub struct AdminMobileReleasesResponseDto {
     pub releases: Vec<MobileReleaseDto>,
     pub storage: ReleaseStorageStatsDto,
-    pub max_upload_mb: usize,
 }
 
 #[derive(Debug, Deserialize)]

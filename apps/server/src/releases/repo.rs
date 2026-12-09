@@ -10,11 +10,8 @@ pub async fn find_latest_release(
 ) -> Result<Option<MobileReleaseRow>, sqlx::Error> {
     sqlx::query_as::<_, MobileReleaseRow>(
         r#"
-        SELECT r.id, r.platform, r.version_name, r.version_code, r.changelog,
-               COALESCE(NULLIF(TRIM(u.display_name), ''), u.username) AS published_by_name,
-               r.published_at
+        SELECT r.id, r.platform, r.version_name, r.version_code, r.changelog, r.published_at
         FROM mobile_releases r
-        LEFT JOIN users u ON u.id = r.published_by
         WHERE r.platform = $1
           AND EXISTS (
               SELECT 1 FROM mobile_release_artifacts a WHERE a.release_id = r.id
@@ -35,11 +32,8 @@ pub async fn list_releases(
 ) -> Result<Vec<MobileReleaseRow>, sqlx::Error> {
     sqlx::query_as::<_, MobileReleaseRow>(
         r#"
-        SELECT r.id, r.platform, r.version_name, r.version_code, r.changelog,
-               COALESCE(NULLIF(TRIM(u.display_name), ''), u.username) AS published_by_name,
-               r.published_at
+        SELECT r.id, r.platform, r.version_name, r.version_code, r.changelog, r.published_at
         FROM mobile_releases r
-        LEFT JOIN users u ON u.id = r.published_by
         WHERE ($1::TEXT IS NULL OR r.platform = $1)
         ORDER BY r.version_code DESC, r.published_at DESC
         LIMIT $2
@@ -57,11 +51,8 @@ pub async fn find_release_by_id(
 ) -> Result<Option<MobileReleaseRow>, sqlx::Error> {
     sqlx::query_as::<_, MobileReleaseRow>(
         r#"
-        SELECT r.id, r.platform, r.version_name, r.version_code, r.changelog,
-               COALESCE(NULLIF(TRIM(u.display_name), ''), u.username) AS published_by_name,
-               r.published_at
+        SELECT r.id, r.platform, r.version_name, r.version_code, r.changelog, r.published_at
         FROM mobile_releases r
-        LEFT JOIN users u ON u.id = r.published_by
         WHERE r.id = $1
         "#,
     )
@@ -131,8 +122,8 @@ pub async fn insert_release_tx(
 ) -> Result<(), sqlx::Error> {
     sqlx::query(
         r#"
-        INSERT INTO mobile_releases (id, platform, version_name, version_code, changelog, published_by)
-        VALUES ($1, $2, $3, $4, $5, $6)
+        INSERT INTO mobile_releases (id, platform, version_name, version_code, changelog)
+        VALUES ($1, $2, $3, $4, $5)
         "#,
     )
     .bind(params.id)
@@ -140,7 +131,6 @@ pub async fn insert_release_tx(
     .bind(params.version_name)
     .bind(params.version_code)
     .bind(params.changelog)
-    .bind(params.published_by)
     .execute(&mut **tx)
     .await?;
     Ok(())
