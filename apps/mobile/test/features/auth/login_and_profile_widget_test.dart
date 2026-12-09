@@ -17,9 +17,15 @@ class _FixedAuthController extends AuthController {
 
   final AuthState _initial;
   int logoutCalls = 0;
+  String? lastSignInUrl;
 
   @override
   AuthState build() => _initial;
+
+  @override
+  Future<void> signInWithSso(String rawUrl) async {
+    lastSignInUrl = rawUrl;
+  }
 
   @override
   Future<void> logout() async {
@@ -235,4 +241,46 @@ void main() {
 
     expect(capturedRef.read(themeModeProvider), ThemeMode.light);
   });
+
+  testWidgets(
+    'LoginScreen hides server URL input and signs in using locked server URL when configured',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final fakeAuth = _FixedAuthController(
+        const AuthState(status: AuthStatus.unauthenticated),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            lockedServerUrlProvider.overrideWithValue(
+              'https://ridge.tatry.example',
+            ),
+            authControllerProvider.overrideWith(() => fakeAuth),
+          ],
+          child: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+            child: MaterialApp(
+              theme: RidgeTheme.dark(),
+              home: const LoginScreen(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Adres serwera'), findsNothing);
+      expect(find.byType(RidgeTextField), findsNothing);
+      expect(find.text('Zaloguj się przez SSO'), findsOneWidget);
+
+      await tester.tap(find.text('Zaloguj się przez SSO'));
+      await tester.pump();
+
+      expect(fakeAuth.lastSignInUrl, 'https://ridge.tatry.example');
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

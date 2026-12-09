@@ -1,7 +1,9 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/updates/state/update_controller.dart';
 import '../shared/ui/ui.dart';
 
 class _ShellDestination {
@@ -41,10 +43,12 @@ const List<_ShellDestination> _destinations = [
 
 /// Adaptive 4-destination Material 3 shell: NavigationBar on phones (<600 dp),
 /// NavigationRail on tablets and foldables (>=600 dp).
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
+
+  static const int _profileDestinationIndex = 3;
 
   void _onSelect(int index) {
     navigationShell.goBranch(
@@ -53,10 +57,26 @@ class AppShell extends StatelessWidget {
     );
   }
 
+  Widget _destinationIcon(
+    IconData icon, {
+    required bool showBadge,
+    required RidgeTokens tokens,
+  }) {
+    if (!showBadge) return Icon(icon);
+    return Badge(
+      backgroundColor: tokens.accent,
+      smallSize: 8,
+      child: Icon(icon),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final brightness = Theme.of(context).brightness;
     final tokens = context.ridgeTokens;
+    final hasUpdate = ref.watch(
+      updateControllerProvider.select((state) => state.hasAvailableUpdate),
+    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: RidgeTheme.systemOverlayStyle(brightness),
@@ -80,11 +100,21 @@ class AppShell extends StatelessWidget {
                         ),
                       ),
                       destinations: [
-                        for (final dest in _destinations)
+                        for (var i = 0; i < _destinations.length; i++)
                           NavigationRailDestination(
-                            icon: Icon(dest.icon),
-                            selectedIcon: Icon(dest.selectedIcon),
-                            label: Text(dest.label),
+                            icon: _destinationIcon(
+                              _destinations[i].icon,
+                              showBadge:
+                                  hasUpdate && i == _profileDestinationIndex,
+                              tokens: tokens,
+                            ),
+                            selectedIcon: _destinationIcon(
+                              _destinations[i].selectedIcon,
+                              showBadge:
+                                  hasUpdate && i == _profileDestinationIndex,
+                              tokens: tokens,
+                            ),
+                            label: Text(_destinations[i].label),
                           ),
                       ],
                     ),
@@ -110,11 +140,19 @@ class AppShell extends StatelessWidget {
                 selectedIndex: navigationShell.currentIndex,
                 onDestinationSelected: _onSelect,
                 destinations: [
-                  for (final dest in _destinations)
+                  for (var i = 0; i < _destinations.length; i++)
                     NavigationDestination(
-                      icon: Icon(dest.icon),
-                      selectedIcon: Icon(dest.selectedIcon),
-                      label: dest.label,
+                      icon: _destinationIcon(
+                        _destinations[i].icon,
+                        showBadge: hasUpdate && i == _profileDestinationIndex,
+                        tokens: tokens,
+                      ),
+                      selectedIcon: _destinationIcon(
+                        _destinations[i].selectedIcon,
+                        showBadge: hasUpdate && i == _profileDestinationIndex,
+                        tokens: tokens,
+                      ),
+                      label: _destinations[i].label,
                     ),
                 ],
               ),

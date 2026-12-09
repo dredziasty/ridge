@@ -56,6 +56,7 @@ services:
       RIDGE_BIND_ADDR: 0.0.0.0:3001
       RIDGE_GRAPH_PATH: /app/data/poland-trails.bin
       RIDGE_PHOTOS_DIR: /app/data/photos
+      RIDGE_RELEASES_DIR: /app/data/releases
     volumes:
       - ./data:/app/data
     dns:

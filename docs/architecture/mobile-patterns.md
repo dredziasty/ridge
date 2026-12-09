@@ -28,7 +28,7 @@ apps/mobile/lib/
 ├── shared/
 │   ├── ui/                       # 100% PURE Material 3 Design System (theme, logo, buttons, states, inputs)
 │   ├── api/                      # ServerConfig, ApiError (sealed), ApiClient (Dio + Bearer + X-Ridge-Client-Id)
-│   ├── platform/                 # SecureTokenStore (Keystore/Keychain), OIDC Custom Tab launcher, device info
+│   ├── platform/                 # SecureTokenStore (Keystore/Keychain), OIDC Custom Tab launcher, AppUpdaterPlatform
 │   ├── db/                       # Offline SQLite/Drift database (Stage 2+)
 │   └── geo/                      # Offline geo math, elevation, trail helpers (Stage 2+)
 └── features/
@@ -36,7 +36,8 @@ apps/mobile/lib/
     ├── map/                      # Map tab & vector trail layers (Stage 2+)
     ├── routes/                   # Routes list, details, offline packs (Stage 2+)
     ├── stats/                    # Activity statistics (Stage 5+)
-    └── profile/                  # Account overview, connection status, theme selector, logout
+    ├── updates/                  # Self-hosted APK update check, SHA-256 verification, native installer handoff
+    └── profile/                  # Account overview, connection status, theme selector, update card, logout
 ```
 
 ---
@@ -70,6 +71,7 @@ apps/mobile/lib/
    - Screens and widgets operate exclusively on mapped domain models, never raw `Map<String, dynamic>` payloads.
 3. **Offline resilience:**
    - The auth guard validates sessions via `GET /auth/me`, clears credentials only on explicit `401 Unauthorized` / `403 Forbidden` (or logout), and falls back cleanly to the Keystore/Keychain cached `UserProfile` when offline so airplane mode in the mountains never locks a hiker out of the app.
+   - Background self-update checks (`features/updates/`) run only when online (6-hour throttle) and silently swallow network errors; downloaded APKs are verified with streaming SHA-256 before invoking Android's `FileProvider` package installer.
 
 ---
 

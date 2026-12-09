@@ -73,6 +73,10 @@ final class RealtimePhotoDeletedEvent extends RealtimeEvent {
   final String photoId;
 }
 
+final class RealtimeMobileReleasesChangedEvent extends RealtimeEvent {
+  const RealtimeMobileReleasesChangedEvent();
+}
+
 final class RealtimeUnknownEvent extends RealtimeEvent {
   const RealtimeUnknownEvent(this.type);
 
@@ -120,6 +124,7 @@ RealtimeEvent? parseRealtimeEvent(String rawFrame) {
       routeId: decoded['route_id'] as String? ?? '',
       photoId: decoded['photo_id'] as String? ?? '',
     ),
+    'mobile_releases_changed' => const RealtimeMobileReleasesChangedEvent(),
     _ => RealtimeUnknownEvent(type),
   };
 }

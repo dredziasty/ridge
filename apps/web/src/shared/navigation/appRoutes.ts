@@ -7,6 +7,7 @@ export function isKnownAppRoute(pathname: string): boolean {
   return (
     lower === "/" ||
     lower === "/admin" ||
+    lower === "/app" ||
     lower === "/dashboard" ||
     /^\/studio\/[^/]+$/.test(lower)
   );

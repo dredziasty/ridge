@@ -2,6 +2,7 @@
   import { HardDrive } from "@lucide/svelte";
   import { formatBytes } from "../lib/formatters";
   import { adminState } from "../state/admin.svelte";
+  import { adminMobileReleasesState } from "../state/adminMobileReleases.svelte";
   import AdminCacheSection from "./AdminCacheSection.svelte";
   import AdminDatabaseSection from "./AdminDatabaseSection.svelte";
   import AdminPhotosSection from "./AdminPhotosSection.svelte";
@@ -15,12 +16,14 @@
   }
 
   let photosBytes = $derived(adminState.photoStats?.total_bytes ?? 0);
+  let releasesBytes = $derived(adminMobileReleasesState.storage?.total_bytes ?? 0);
   let cacheBytes = $derived(adminState.cacheStats?.disk_bytes ?? 0);
   let dbBytes = $derived(adminState.dbStats?.total_bytes ?? 0);
-  let totalDiskBytes = $derived(photosBytes + cacheBytes + dbBytes);
+  let totalDiskBytes = $derived(photosBytes + releasesBytes + cacheBytes + dbBytes);
 
   let anyLoaded = $derived(
     adminState.photoStats !== null ||
+      adminMobileReleasesState.storage !== null ||
       adminState.cacheStats !== null ||
       adminState.dbStats !== null,
   );
@@ -32,6 +35,13 @@
       bytes: photosBytes,
       dotClass: "bg-accent",
       barClass: "bg-accent",
+    },
+    {
+      id: "releases",
+      label: "Wydania mobilne",
+      bytes: releasesBytes,
+      dotClass: "bg-warning",
+      barClass: "bg-warning",
     },
     {
       id: "cache",

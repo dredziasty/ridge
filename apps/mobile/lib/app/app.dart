@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/auth/model/auth_models.dart';
 import '../features/auth/state/auth_controller.dart';
+import '../features/updates/state/update_controller.dart';
 import '../shared/api/api_client.dart';
 import '../shared/api/realtime_client.dart';
 import '../shared/ui/ui.dart';
@@ -18,15 +21,27 @@ class RidgeApp extends ConsumerStatefulWidget {
 
 class _RidgeAppState extends ConsumerState<RidgeApp>
     with WidgetsBindingObserver {
+  StreamSubscription<RealtimeEvent>? _realtimeSub;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _realtimeSub = ref.read(realtimeClientProvider).events.listen((event) {
+      if (event is RealtimeMobileReleasesChangedEvent) {
+        unawaited(
+          ref
+              .read(updateControllerProvider.notifier)
+              .checkForUpdates(force: true, showCheckingState: false),
+        );
+      }
+    });
     Future.microtask(_syncRealtimeWithAuth);
   }
 
   @override
   void dispose() {
+    _realtimeSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -41,6 +56,7 @@ class _RidgeAppState extends ConsumerState<RidgeApp>
         realtime.onAppPaused();
       case AppLifecycleState.resumed:
         realtime.onAppResumed();
+        unawaited(ref.read(updateControllerProvider.notifier).onAppResumed());
       case AppLifecycleState.detached:
         realtime.stop();
     }
@@ -72,8 +88,14 @@ class _RidgeAppState extends ConsumerState<RidgeApp>
               .handleSessionRevoked(reason);
         },
       );
+      if (auth.connectionMode == ConnectionMode.online) {
+        unawaited(
+          ref.read(updateControllerProvider.notifier).checkForUpdates(),
+        );
+      }
     } else if (auth.status == AuthStatus.unauthenticated) {
       realtime.stop();
+      ref.read(updateControllerProvider.notifier).resetForLogout();
     }
   }
 

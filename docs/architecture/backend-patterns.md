@@ -6,7 +6,7 @@ This document defines the layered structure, domain boundaries, and engineering 
 
 ## 1. Feature-Scoped Structure (Canonical Module Layout)
 
-Each domain context (`routes`, `places`, `presets`, `tiles`, `dem`, `routing`, `auth`, `admin`) lives in its own folder under `src/<feature>/`:
+Each domain context (`routes`, `places`, `presets`, `tiles`, `dem`, `routing`, `auth`, `admin`, `releases`) lives in its own folder under `src/<feature>/`:
 
 ```text
 src/<feature>/
@@ -62,6 +62,7 @@ src/<feature>/
    - `places` owns `places`, `place_aliases`, `user_recent_place_searches`.
    - `tiles` owns `basemap_providers`.
    - `presets` owns `studio_presets`.
+   - `releases` owns `mobile_releases`, `mobile_release_artifacts` (with binary storage behind `storage::ReleaseStorage`).
    - `water_features` belongs to the geodata context (`dem`), not `routes/repo.rs`.
 2. **Cross-domain communication goes exclusively through public service APIs (or lower-level shared modules), never through `repo`:**
    - `admin` revokes user sessions through `auth::service` rather than `auth::repo`.

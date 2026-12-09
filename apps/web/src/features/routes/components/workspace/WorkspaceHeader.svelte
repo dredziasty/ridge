@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChartColumn, PanelLeftClose, Settings } from "@lucide/svelte";
+  import { ChartColumn, PanelLeftClose, Settings, Smartphone } from "@lucide/svelte";
   import { navigateTo, preloadRoute } from "@/shared/navigation";
   import { Button, RidgeLogo, SegmentedControl } from "@/shared/ui";
   import UserMenu from "@/features/auth/components/UserMenu.svelte";
@@ -40,6 +40,17 @@
       class="h-8 w-8"
     >
       <ChartColumn size={15} />
+    </Button>
+    <Button
+      size="icon"
+      variant="ghost"
+      onclick={() => navigateTo("/app")}
+      onpointerenter={() => void preloadRoute("/app")}
+      title="Aplikacja na Androida"
+      aria-label="Aplikacja na Androida"
+      class="h-8 w-8"
+    >
+      <Smartphone size={15} />
     </Button>
     {#if authState.isAdmin}
       <Button

@@ -5,6 +5,8 @@ import '../../../app/theme_mode_provider.dart';
 import '../../../shared/ui/ui.dart';
 import '../../auth/model/auth_models.dart';
 import '../../auth/state/auth_controller.dart';
+import '../../updates/state/update_controller.dart';
+import '../../updates/widgets/update_section_card.dart';
 import '../widgets/theme_selector_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -50,6 +52,9 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final installedInfo = ref.watch(
+      updateControllerProvider.select((state) => state.installedInfo),
+    );
     final tokens = context.ridgeTokens;
     final textTheme = Theme.of(context).textTheme;
     final user = auth.user;
@@ -188,6 +193,8 @@ class ProfileScreen extends ConsumerWidget {
                         ref.read(themeModeProvider.notifier).setThemeMode(mode),
                   ),
                   const SizedBox(height: RidgeTokens.spaceLg),
+                  const UpdateSectionCard(),
+                  const SizedBox(height: RidgeTokens.spaceLg),
                   RidgeDangerButton(
                     label: 'Wyloguj',
                     icon: Icons.logout_rounded,
@@ -196,7 +203,7 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: RidgeTokens.spaceXl),
                   Text(
-                    'Ridge 1.0.0',
+                    'Ridge ${installedInfo.displayVersion}',
                     textAlign: TextAlign.center,
                     style: tokens.telemetryStyle(
                       fontSize: 12,

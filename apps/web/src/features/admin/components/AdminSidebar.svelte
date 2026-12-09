@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { HardDrive, Map, Users } from "@lucide/svelte";
+  import { HardDrive, Map, Smartphone, Users } from "@lucide/svelte";
   import { Pressable } from "@/shared/ui";
   import type { AdminSectionId } from "../model/photoStorageStats";
 
@@ -8,6 +8,7 @@
     onSelect: (section: AdminSectionId) => void;
     usersCount: number;
     providersCount: number;
+    latestMobileVersion: string | null;
     totalDiskLabel: string | null;
   }
 
@@ -16,6 +17,7 @@
     onSelect,
     usersCount,
     providersCount,
+    latestMobileVersion,
     totalDiskLabel,
   }: Props = $props();
 
@@ -31,6 +33,12 @@
       label: "Mapy bazowe",
       meta: providersCount > 0 ? providersCount.toLocaleString("pl-PL") : null,
       icon: Map,
+    },
+    {
+      id: "mobile" as const,
+      label: "Aplikacja mobilna",
+      meta: latestMobileVersion,
+      icon: Smartphone,
     },
     {
       id: "storage" as const,

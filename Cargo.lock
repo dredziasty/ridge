@@ -2605,6 +2605,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tiff",
  "tokio",
+ "tokio-util",
  "tower",
  "tracing",
  "tracing-opentelemetry",

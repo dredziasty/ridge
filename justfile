@@ -281,6 +281,35 @@ alias web-check := check-web
 [private]
 web-build: (web-run "build")
 
+# Build a signed Android release APK (default ABI: arm64-v8a; set RIDGE_DEFAULT_SERVER_URL to lock the APK to a single server).
+[group("mobile")]
+[windows]
+build-mobile abi="arm64-v8a":
+    python scripts/build-mobile-release.py --abi "{{abi}}"
+
+# Build a signed Android release APK (default ABI: arm64-v8a; set RIDGE_DEFAULT_SERVER_URL to lock the APK to a single server).
+[group("mobile")]
+[unix]
+build-mobile abi="arm64-v8a":
+    python3 scripts/build-mobile-release.py --abi "{{abi}}"
+
+# Publish the last built Android APK to a self-hosted Ridge server (requires RIDGE_RELEASE_UPLOAD_TOKEN).
+[group("mobile")]
+[windows]
+publish-mobile server changelog="":
+    python scripts/publish-mobile-release.py --server "{{server}}" --changelog "{{changelog}}"
+
+# Publish the last built Android APK to a self-hosted Ridge server (requires RIDGE_RELEASE_UPLOAD_TOKEN).
+[group("mobile")]
+[unix]
+publish-mobile server changelog="":
+    python3 scripts/publish-mobile-release.py --server "{{server}}" --changelog "{{changelog}}"
+
+# Generate a new Android release signing keystore in apps/mobile/android/ridge-release.jks (run once; back it up safely).
+[group("mobile")]
+mobile-keygen:
+    keytool -genkeypair -v -keystore apps/mobile/android/ridge-release.jks -storetype JKS -keyalg RSA -keysize 4096 -validity 10000 -alias ridge
+
 # Start PostgreSQL.
 [group("db")]
 db-up:

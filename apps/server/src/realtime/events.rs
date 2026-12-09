@@ -9,6 +9,7 @@ pub const EVENT_TILE_CACHE_CHANGED: &str = "tile_cache_changed";
 pub const EVENT_DB_STATS_CHANGED: &str = "db_stats_changed";
 pub const EVENT_MAP_CONFIG_CHANGED: &str = "map_config_changed";
 pub const EVENT_RECENT_PLACES_CHANGED: &str = "recent_places_changed";
+pub const EVENT_MOBILE_RELEASES_CHANGED: &str = "mobile_releases_changed";
 
 const MAX_CLIENT_ID_LEN: usize = 64;
 

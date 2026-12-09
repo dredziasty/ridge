@@ -30,6 +30,30 @@ adb reverse tcp:3001 tcp:3001
 
 Then enter `http://localhost:5173` on the login screen.
 
+## Self-Hosted Android Release Signing & Distribution
+
+Ridge Mobile is distributed directly from your self-hosted Ridge server (`/app` for authenticated downloads, `/admin#mobile` for release management, and in-app SHA-256-verified self-updates on Android).
+
+1. **Generate a release keystore once** (keep it outside git and back it up safely — losing the keystore prevents in-place Android updates):
+   ```powershell
+   just mobile-keygen
+   ```
+   Copy `apps/mobile/android/key.properties.example` to `apps/mobile/android/key.properties` (gitignored) and fill in your credentials, or export `RIDGE_KEYSTORE_PATH`, `RIDGE_KEYSTORE_PASSWORD`, `RIDGE_KEY_ALIAS`, and `RIDGE_KEY_PASSWORD`. Release builds fail closed if signing credentials are missing.
+
+2. **Build a signed release APK** (defaults to `arm64-v8a` for compact size and exact `pubspec.yaml` `versionCode`):
+   ```powershell
+   # Optional: bind and lock the APK to a single Ridge server URL (hides the server input on LoginScreen)
+   $env:RIDGE_DEFAULT_SERVER_URL = "https://ridge.example.com"
+   just build-mobile
+   ```
+   Artifacts (`ridge-v<versionName>+<versionCode>-<abi>.apk`, `.sha256`, and `release-manifest.json`) are written to `apps/mobile/build/releases/`.
+
+3. **Publish the release** from your deployment pipeline / CLI (web admin sessions cannot upload APKs):
+   ```powershell
+   $env:RIDGE_RELEASE_UPLOAD_TOKEN = "<server-upload-token>"
+   just publish-mobile https://ridge.example.com "Release notes summary"
+   ```
+
 ## Architecture & Product Docs
 
 - [docs/architecture/mobile-patterns.md](../../docs/architecture/mobile-patterns.md) — feature-scoped architecture, layer DAG, pure `shared/ui/` rules, DTO boundaries, and testing guidelines.
