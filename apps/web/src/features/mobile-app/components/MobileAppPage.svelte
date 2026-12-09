@@ -135,23 +135,10 @@
             Brak opublikowanych wydań aplikacji
           </h2>
           <p class="m-0 text-xs leading-relaxed text-ink-muted">
-            Administrator tej instancji Ridge nie opublikował jeszcze pliku instalacyjnego
-            Android (APK).
+            Plik instalacyjny Android (APK) pojawi się tutaj automatycznie po
+            pierwszym wdrożeniu wydania mobilnego na serwer.
           </p>
         </div>
-        {#if authState.isAdmin}
-          <Button
-            variant="primary"
-            size="md"
-            onclick={async () => {
-              await navigateTo("/admin");
-              if (typeof window !== "undefined") window.location.hash = "#mobile";
-            }}
-          >
-            <Settings size={15} />
-            <span>Opublikuj pierwsze wydanie w panelu admina</span>
-          </Button>
-        {/if}
       </section>
     {:else}
       {@const release = mobileAppState.latest}

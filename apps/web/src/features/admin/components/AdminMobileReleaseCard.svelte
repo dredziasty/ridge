@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Pencil, Plus, Trash2 } from "@lucide/svelte";
+  import { Pencil, Trash2 } from "@lucide/svelte";
   import { Badge, Button } from "@/shared/ui";
   import {
     formatFileSize,
@@ -11,7 +11,6 @@
   interface Props {
     release: MobileRelease;
     isLatest: boolean;
-    onAttachAbi: (release: MobileRelease) => void;
     onSaveChangelog: (releaseId: string, changelog: string) => Promise<void>;
     onRequestDeleteRelease: (release: MobileRelease) => void;
     onRequestDeleteArtifact: (
@@ -23,7 +22,6 @@
   let {
     release,
     isLatest,
-    onAttachAbi,
     onSaveChangelog,
     onRequestDeleteRelease,
     onRequestDeleteArtifact,
@@ -67,22 +65,11 @@
         <Badge tone="neutral">{release.platform}</Badge>
       </div>
       <span class="text-[11px] text-ink-muted">
-        Opublikowano {formatReleaseDate(release.published_at)}
-        {#if release.published_by_name}
-          · {release.published_by_name}
-        {:else}
-          · CLI / token
-        {/if}
+        Opublikowano {formatReleaseDate(release.published_at)} · Deploy
       </span>
     </div>
 
     <div class="flex items-center gap-1.5">
-      {#if release.artifacts.length < 4}
-        <Button size="sm" variant="ghost" onclick={() => onAttachAbi(release)}>
-          <Plus size={13} />
-          <span>Dodaj ABI</span>
-        </Button>
-      {/if}
       <Button size="sm" variant="ghost" onclick={startEdit}>
         <Pencil size={13} />
         <span>Opis</span>

@@ -48,7 +48,7 @@ Ridge Mobile is distributed directly from your self-hosted Ridge server (`/app` 
    ```
    Artifacts (`ridge-v<versionName>+<versionCode>-<abi>.apk`, `.sha256`, and `release-manifest.json`) are written to `apps/mobile/build/releases/`.
 
-3. **Publish the release** either through the Ridge Web Admin Panel (`/admin#mobile`) or via CLI:
+3. **Publish the release** from your deployment pipeline / CLI (web admin sessions cannot upload APKs):
    ```powershell
    $env:RIDGE_RELEASE_UPLOAD_TOKEN = "<server-upload-token>"
    just publish-mobile https://ridge.example.com "Release notes summary"

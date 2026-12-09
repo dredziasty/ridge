@@ -9,7 +9,7 @@ use super::{
 };
 use crate::{
     auth::{
-        AuthState, CurrentUser,
+        AuthState,
         cookies::{AuthTransport, check_csrf_headers, extract_session_token},
         crypto::constant_time_eq,
         error::AuthError,
@@ -32,21 +32,6 @@ use tokio_util::io::ReaderStream;
 use uuid::Uuid;
 
 pub const RELEASE_TOKEN_HEADER: &str = "x-ridge-release-token";
-
-#[derive(Debug, Clone)]
-pub enum ReleasePublisher {
-    Admin(CurrentUser),
-    Token,
-}
-
-impl ReleasePublisher {
-    pub fn user_id(&self) -> Option<Uuid> {
-        match self {
-            Self::Admin(user) => Some(user.id),
-            Self::Token => None,
-        }
-    }
-}
 
 impl From<ReleaseError> for ApiError {
     fn from(err: ReleaseError) -> Self {
@@ -102,41 +87,50 @@ impl From<ReleaseError> for ApiError {
     }
 }
 
-pub async fn require_admin_or_release_token(
+/// Enforces strict separation between deploy-only APK publishing and admin inspection/cleanup:
+/// - `POST` endpoints accept ONLY `X-Ridge-Release-Token` matching `RIDGE_RELEASE_UPLOAD_TOKEN`
+///   (admin OIDC sessions cannot upload APKs from the web UI).
+/// - `GET`, `PATCH`, and `DELETE` endpoints require an authenticated Admin OIDC session
+///   and reject `X-Ridge-Release-Token`.
+pub async fn require_deploy_token_for_publish_or_admin(
     State(auth_state): State<AuthState>,
     Extension(release_config): Extension<Arc<ReleaseConfig>>,
     mut req: Request,
     next: Next,
 ) -> Result<Response, ApiError> {
-    if let Some(raw_header) = req.headers().get(RELEASE_TOKEN_HEADER) {
-        if *req.method() != Method::POST {
+    if *req.method() == Method::POST {
+        let Some(expected) = release_config.upload_token.as_deref() else {
             return Err(ApiError::forbidden(
-                "release_token_post_only",
-                "Release upload token is only allowed for POST upload endpoints",
+                "release_publish_disabled",
+                "Publishing mobile releases requires RIDGE_RELEASE_UPLOAD_TOKEN configured on the server",
             ));
-        }
-        let provided = raw_header
-            .to_str()
-            .ok()
+        };
+        let provided = req
+            .headers()
+            .get(RELEASE_TOKEN_HEADER)
+            .and_then(|v| v.to_str().ok())
             .map(str::trim)
             .filter(|v| !v.is_empty())
             .ok_or_else(|| {
-                ApiError::unauthorized("invalid_release_token", "Invalid release upload token")
+                ApiError::unauthorized(
+                    "release_token_required",
+                    "APK publishing is restricted to deployment automation via X-Ridge-Release-Token",
+                )
             })?;
-        let Some(expected) = release_config.upload_token.as_deref() else {
-            return Err(ApiError::unauthorized(
-                "release_token_disabled",
-                "Release upload token authentication is not enabled on this server",
-            ));
-        };
         if !constant_time_eq(provided.as_bytes(), expected.as_bytes()) {
             return Err(ApiError::unauthorized(
                 "invalid_release_token",
                 "Invalid release upload token",
             ));
         }
-        req.extensions_mut().insert(ReleasePublisher::Token);
         return Ok(next.run(req).await);
+    }
+
+    if req.headers().contains_key(RELEASE_TOKEN_HEADER) {
+        return Err(ApiError::forbidden(
+            "release_token_post_only",
+            "Release upload token is only allowed for POST publish endpoints",
+        ));
     }
 
     let extracted = extract_session_token(req.headers(), auth_state.config.session_cookie_name());
@@ -145,7 +139,7 @@ pub async fn require_admin_or_release_token(
     if !is_bearer
         && matches!(
             *req.method(),
-            Method::POST | Method::PUT | Method::PATCH | Method::DELETE
+            Method::PUT | Method::PATCH | Method::DELETE
         )
     {
         check_csrf_headers(req.headers(), &auth_state.config)?;
@@ -159,7 +153,6 @@ pub async fn require_admin_or_release_token(
     }
 
     tracing::Span::current().record("user.id", tracing::field::display(user.id));
-    req.extensions_mut().insert(ReleasePublisher::Admin(user.clone()));
     req.extensions_mut().insert(user);
     Ok(next.run(req).await)
 }

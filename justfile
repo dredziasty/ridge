@@ -293,13 +293,13 @@ build-mobile abi="arm64-v8a":
 build-mobile abi="arm64-v8a":
     python3 scripts/build-mobile-release.py --abi "{{abi}}"
 
-# Publish the last built Android APK to a self-hosted Ridge server (requires RIDGE_RELEASE_UPLOAD_TOKEN or RIDGE_BEARER_TOKEN).
+# Publish the last built Android APK to a self-hosted Ridge server (requires RIDGE_RELEASE_UPLOAD_TOKEN).
 [group("mobile")]
 [windows]
 publish-mobile server changelog="":
     python scripts/publish-mobile-release.py --server "{{server}}" --changelog "{{changelog}}"
 
-# Publish the last built Android APK to a self-hosted Ridge server (requires RIDGE_RELEASE_UPLOAD_TOKEN or RIDGE_BEARER_TOKEN).
+# Publish the last built Android APK to a self-hosted Ridge server (requires RIDGE_RELEASE_UPLOAD_TOKEN).
 [group("mobile")]
 [unix]
 publish-mobile server changelog="":

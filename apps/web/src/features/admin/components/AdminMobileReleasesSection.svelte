@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ExternalLink, Plus, RefreshCw, Smartphone } from "@lucide/svelte";
+  import { ExternalLink, RefreshCw, Smartphone } from "@lucide/svelte";
   import { navigateTo } from "@/shared/navigation";
   import { Button, Modal } from "@/shared/ui";
   import {
@@ -9,10 +9,7 @@
   } from "@/features/mobile-app/model/mobileReleaseTypes";
   import { adminMobileReleasesState } from "../state/adminMobileReleases.svelte";
   import AdminMobileReleaseCard from "./AdminMobileReleaseCard.svelte";
-  import MobileReleaseUploadModal from "./MobileReleaseUploadModal.svelte";
 
-  let uploadOpen = $state(false);
-  let attachTarget = $state<MobileRelease | null>(null);
   let deleteReleaseTarget = $state<MobileRelease | null>(null);
   let deleteArtifactTarget = $state<{
     release: MobileRelease;
@@ -20,16 +17,6 @@
   } | null>(null);
   let deleteBusy = $state(false);
   let actionError = $state<string | null>(null);
-
-  function openNewReleaseModal() {
-    attachTarget = null;
-    uploadOpen = true;
-  }
-
-  function openAttachModal(release: MobileRelease) {
-    attachTarget = release;
-    uploadOpen = true;
-  }
 
   async function handleSaveChangelog(releaseId: string, changelog: string) {
     actionError = null;
@@ -86,8 +73,8 @@
         </h2>
       </div>
       <p class="m-0 text-xs text-ink-muted">
-        Self-hosted dystrybucja podpisanych plików APK (limit {adminMobileReleasesState.maxUploadMb} MB,
-        zajęte: {formatFileSize(adminMobileReleasesState.storage?.total_bytes ?? 0)}).
+        Pliki APK publikowane są wyłącznie podczas deployu (zajęte miejsce na dysku:
+        {formatFileSize(adminMobileReleasesState.storage?.total_bytes ?? 0)}).
       </p>
     </div>
 
@@ -103,10 +90,6 @@
         onclick={() => void adminMobileReleasesState.load()}
       >
         <RefreshCw size={14} />
-      </Button>
-      <Button size="sm" variant="primary" onclick={openNewReleaseModal}>
-        <Plus size={14} />
-        <span>Opublikuj wydanie</span>
       </Button>
     </div>
   </div>
@@ -124,16 +107,12 @@
     <p class="m-0 py-8 text-center text-xs text-ink-muted">Ładowanie wydań…</p>
   {:else if adminMobileReleasesState.releases.length === 0}
     <div
-      class="flex flex-col items-center gap-3 rounded-md border border-dashed border-line bg-elevated/40 px-5 py-10 text-center"
+      class="flex flex-col items-center gap-2 rounded-md border border-dashed border-line bg-elevated/40 px-5 py-10 text-center"
     >
       <p class="m-0 text-xs text-ink-muted">
-        Brak opublikowanych wydań. Wgraj podpisany plik APK, aby udostępnić
-        aplikację użytkownikom na stronie <code class="font-mono text-ink">/app</code>.
+        Brak opublikowanych wydań. Nowe pliki APK pojawią się tutaj automatycznie po
+        wdrożeniu wydania ze skryptu deployu.
       </p>
-      <Button size="sm" variant="primary" onclick={openNewReleaseModal}>
-        <Plus size={14} />
-        <span>Opublikuj pierwsze wydanie</span>
-      </Button>
     </div>
   {:else}
     <div class="flex flex-col gap-3">
@@ -141,7 +120,6 @@
         <AdminMobileReleaseCard
           {release}
           isLatest={idx === 0}
-          onAttachAbi={openAttachModal}
           onSaveChangelog={handleSaveChangelog}
           onRequestDeleteRelease={(r) => (deleteReleaseTarget = r)}
           onRequestDeleteArtifact={(r, a) =>
@@ -151,12 +129,6 @@
     </div>
   {/if}
 </section>
-
-<MobileReleaseUploadModal
-  bind:open={uploadOpen}
-  {attachTarget}
-  onClose={() => (attachTarget = null)}
-/>
 
 <Modal
   open={deleteReleaseTarget !== null}

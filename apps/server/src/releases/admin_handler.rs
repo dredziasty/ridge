@@ -5,7 +5,6 @@ use super::{
         UpdateMobileReleasePayload, to_release_dto,
     },
     error::ReleaseError,
-    handler::ReleasePublisher,
     service::{self, AttachArtifactInput, PublishReleaseInput},
 };
 use crate::{
@@ -51,7 +50,6 @@ pub async fn publish_release(
     State(release_storage): State<Arc<dyn ReleaseStorage>>,
     State(realtime): State<Arc<RealtimeHub>>,
     Extension(config): Extension<Arc<ReleaseConfig>>,
-    Extension(publisher): Extension<ReleasePublisher>,
     client_id: ClientId,
     multipart: Multipart,
 ) -> Result<(StatusCode, Json<MobileReleaseDto>), ApiError> {
@@ -96,7 +94,7 @@ pub async fn publish_release(
             abi: parsed.abi,
             changelog: parsed.changelog,
             expected_sha256: parsed.expected_sha256,
-            published_by: publisher.user_id(),
+            published_by: None,
             staged,
         },
     )

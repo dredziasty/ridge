@@ -3,8 +3,8 @@
 Stream-upload a built Android release APK to a self-hosted Ridge server.
 
 Uses Python standard library only (`http.client`) and streams the APK in 64 KiB
-chunks so large binaries never spike memory usage. Authenticates via
-`X-Ridge-Release-Token` (recommended for CLI/automation) or `Authorization: Bearer`.
+chunks so large binaries never spike memory usage. Authenticates strictly via
+`X-Ridge-Release-Token` (`RIDGE_RELEASE_UPLOAD_TOKEN`).
 """
 
 from __future__ import annotations
@@ -156,11 +156,6 @@ def main() -> int:
         default=os.environ.get("RIDGE_RELEASE_UPLOAD_TOKEN", "").strip() or None,
         help="Upload token sent in X-Ridge-Release-Token (or env RIDGE_RELEASE_UPLOAD_TOKEN)",
     )
-    parser.add_argument(
-        "--bearer-token",
-        default=os.environ.get("RIDGE_BEARER_TOKEN", "").strip() or None,
-        help="Admin session token sent in Authorization: Bearer (or env RIDGE_BEARER_TOKEN)",
-    )
     args = parser.parse_args()
 
     manifest: dict[str, object] = {}
@@ -183,15 +178,11 @@ def main() -> int:
     if args.changelog_file:
         changelog = args.changelog_file.read_text(encoding="utf-8")
 
-    auth_headers: dict[str, str] = {}
-    if args.release_token:
-        auth_headers["X-Ridge-Release-Token"] = args.release_token
-    elif args.bearer_token:
-        auth_headers["Authorization"] = f"Bearer {args.bearer_token}"
-    else:
+    if not args.release_token:
         raise ValueError(
-            "Provide --release-token (or RIDGE_RELEASE_UPLOAD_TOKEN) or --bearer-token (or RIDGE_BEARER_TOKEN)."
+            "Provide --release-token or set RIDGE_RELEASE_UPLOAD_TOKEN."
         )
+    auth_headers: dict[str, str] = {"X-Ridge-Release-Token": args.release_token}
 
     local_sha256 = sha256_file(apk_path)
     fields: list[tuple[str, str]] = [

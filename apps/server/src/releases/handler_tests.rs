@@ -1,4 +1,4 @@
-use super::{RELEASE_TOKEN_HEADER, ReleasePublisher, require_admin_or_release_token};
+use super::{RELEASE_TOKEN_HEADER, require_deploy_token_for_publish_or_admin};
 use crate::{
     auth::{
         AuthState, OidcClient,
@@ -9,7 +9,7 @@ use crate::{
 use axum::{
     Extension, Router,
     body::Body,
-    http::{Method, Request, StatusCode},
+    http::{Method, Request, StatusCode, header},
     middleware,
     routing::get,
 };
@@ -59,28 +59,21 @@ fn build_token_test_router(upload_token: Option<&str>) -> Router {
     Router::new()
         .route(
             "/admin/mobile/releases",
-            get(|| async { StatusCode::OK }).post(
-                |Extension(pub_kind): Extension<ReleasePublisher>| async move {
-                    match pub_kind {
-                        ReleasePublisher::Token => StatusCode::CREATED,
-                        ReleasePublisher::Admin(_) => StatusCode::OK,
-                    }
-                },
-            ),
+            get(|| async { StatusCode::OK }).post(|| async { StatusCode::CREATED }),
         )
         .layer(middleware::from_fn_with_state(
             auth_state,
-            require_admin_or_release_token,
+            require_deploy_token_for_publish_or_admin,
         ))
         .layer(Extension(cfg))
 }
 
 #[tokio::test]
-async fn upload_token_allows_only_post_and_validates_secret() {
+async fn deploy_token_is_required_for_post_and_blocked_for_non_post() {
     let token = "0123456789abcdef0123456789abcdef";
     let app = build_token_test_router(Some(token));
 
-    // Valid token on POST succeeds
+    // Valid deploy token on POST succeeds
     let ok_post = app
         .clone()
         .oneshot(
@@ -94,6 +87,22 @@ async fn upload_token_allows_only_post_and_validates_secret() {
         .await
         .unwrap();
     assert_eq!(ok_post.status(), StatusCode::CREATED);
+
+    // POST without deploy token (even with cookie/CSRF headers) is rejected with 401
+    let cookie_post = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/admin/mobile/releases")
+                .header(header::COOKIE, "ridge_session=some-admin-cookie")
+                .header("x-requested-with", "ridge")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(cookie_post.status(), StatusCode::UNAUTHORIZED);
 
     // Wrong token on POST -> 401
     let bad_post = app
@@ -110,7 +119,7 @@ async fn upload_token_allows_only_post_and_validates_secret() {
         .unwrap();
     assert_eq!(bad_post.status(), StatusCode::UNAUTHORIZED);
 
-    // Valid token on GET -> 403 (POST-only scope)
+    // Valid deploy token on GET -> 403 (POST-only scope)
     let bad_get = app
         .clone()
         .oneshot(
@@ -125,7 +134,7 @@ async fn upload_token_allows_only_post_and_validates_secret() {
         .unwrap();
     assert_eq!(bad_get.status(), StatusCode::FORBIDDEN);
 
-    // Missing token and missing session -> 401
+    // Missing token and missing session on GET -> 401
     let no_auth = app
         .oneshot(
             Request::builder()
@@ -140,7 +149,7 @@ async fn upload_token_allows_only_post_and_validates_secret() {
 }
 
 #[tokio::test]
-async fn upload_token_is_rejected_when_disabled() {
+async fn publish_post_is_forbidden_when_deploy_token_is_not_configured() {
     let app = build_token_test_router(None);
     let resp = app
         .oneshot(
@@ -153,5 +162,5 @@ async fn upload_token_is_rejected_when_disabled() {
         )
         .await
         .unwrap();
-    assert_eq!(resp.status(), StatusCode::UNAUTHORIZED);
+    assert_eq!(resp.status(), StatusCode::FORBIDDEN);
 }

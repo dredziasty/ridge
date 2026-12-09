@@ -57,7 +57,7 @@ pub fn admin_router(config: Arc<ReleaseConfig>, auth_state: AuthState) -> Router
         )
         .layer(middleware::from_fn_with_state(
             auth_state,
-            handler::require_admin_or_release_token,
+            handler::require_deploy_token_for_publish_or_admin,
         ))
         .layer(Extension(config))
 }
