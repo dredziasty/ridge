@@ -46,9 +46,3 @@ class ThemeModeController extends Notifier<ThemeMode> {
     };
   }
 }
-
-final appBootstrapProvider = FutureProvider<bool>((ref) async {
-  final prefs = await ref.watch(sharedPreferencesProvider.future);
-  await ref.read(themeModeProvider.notifier).hydrate(prefs);
-  return true;
-});
