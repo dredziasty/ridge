@@ -1,5 +1,5 @@
 use super::{
-    cookies::{check_csrf_headers, extract_cookie},
+    cookies::{AuthTransport, check_csrf_headers, extract_session_token},
     error::AuthError,
     model::CurrentUser,
     service,
@@ -46,15 +46,20 @@ pub async fn require_auth(
     mut req: Request,
     next: Next,
 ) -> Result<Response, ApiError> {
-    if matches!(
-        *req.method(),
-        Method::POST | Method::PUT | Method::PATCH | Method::DELETE
-    ) {
+    let extracted = extract_session_token(req.headers(), auth.config.session_cookie_name());
+    let is_bearer = matches!(extracted, Some((_, AuthTransport::Bearer)));
+
+    if !is_bearer
+        && matches!(
+            *req.method(),
+            Method::POST | Method::PUT | Method::PATCH | Method::DELETE
+        )
+    {
         check_csrf_headers(req.headers(), &auth.config)?;
     }
 
-    let raw_token = extract_cookie(req.headers(), auth.config.session_cookie_name())
-        .ok_or(AuthError::Unauthorized("Not authenticated"))?;
+    let (raw_token, _transport) =
+        extracted.ok_or(AuthError::Unauthorized("Not authenticated"))?;
 
     let user = service::validate_session(&auth.db, &auth.config, &raw_token).await?;
 
@@ -75,3 +80,7 @@ pub async fn require_admin(req: Request, next: Next) -> Result<Response, ApiErro
 
     Ok(next.run(req).await)
 }
+
+#[cfg(test)]
+#[path = "middleware_tests.rs"]
+mod tests;

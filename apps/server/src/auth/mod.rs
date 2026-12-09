@@ -5,6 +5,7 @@ pub mod dto;
 pub mod error;
 mod handler;
 pub mod middleware;
+mod mobile_handler;
 pub mod model;
 pub mod oidc;
 mod repo;
@@ -39,6 +40,11 @@ where
                 .layer(DefaultBodyLimit::max(4 * 1024)),
         )
         .route("/auth/callback", get(handler::callback))
+        .route("/auth/mobile/login", get(mobile_handler::mobile_login))
+        .route(
+            "/auth/mobile/exchange",
+            post(mobile_handler::mobile_exchange).layer(DefaultBodyLimit::max(4 * 1024)),
+        )
         .route("/auth/logout", post(handler::logout))
         .route(
             "/auth/backchannel-logout",
@@ -66,10 +72,13 @@ pub fn spawn_cleanup_task(db: PgPool) {
         loop {
             interval.tick().await;
             match service::cleanup_expired(&db).await {
-                Ok(counts) if counts.sessions > 0 || counts.requests > 0 => {
+                Ok(counts)
+                    if counts.sessions > 0 || counts.requests > 0 || counts.mobile_codes > 0 =>
+                {
                     tracing::debug!(
                         sessions = counts.sessions,
                         requests = counts.requests,
+                        mobile_codes = counts.mobile_codes,
                         "Cleaned up expired auth records"
                     );
                 }

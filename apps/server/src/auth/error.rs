@@ -8,6 +8,10 @@ pub enum AuthError {
     Forbidden(&'static str),
     #[error("Invalid OIDC issuer")]
     InvalidIssuer,
+    #[error("Disallowed mobile redirect URI")]
+    InvalidRedirectUri,
+    #[error("{0}")]
+    InvalidPkce(&'static str),
     #[error("OIDC error: {0}")]
     Oidc(String),
     #[error("Internal auth error: {0}")]

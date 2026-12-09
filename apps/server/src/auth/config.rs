@@ -1,12 +1,15 @@
 use reqwest::Url;
 use std::collections::HashSet;
 
+pub const DEFAULT_MOBILE_REDIRECT_URI: &str = "ridge://auth/callback";
+
 #[derive(Debug, Clone)]
 pub struct AuthConfig {
     pub oidc_issuer_url: String,
     pub oidc_client_id: String,
     pub oidc_client_secret: Option<String>,
     pub oidc_redirect_uri: String,
+    pub mobile_redirect_uris: HashSet<String>,
     pub app_origin: Option<String>,
     pub oidc_scopes: String,
     pub oidc_groups_claim: String,
@@ -26,6 +29,9 @@ impl AuthConfig {
             .to_string();
         let oidc_client_id = required_env("RIDGE_OIDC_CLIENT_ID")?;
         let oidc_redirect_uri = required_env("RIDGE_OIDC_REDIRECT_URI")?;
+        let mobile_redirect_uris = parse_mobile_redirect_uris(
+            std::env::var("RIDGE_MOBILE_REDIRECT_URIS").ok().as_deref(),
+        )?;
         let app_origin = extract_origin(&oidc_redirect_uri);
         let default_secure = oidc_redirect_uri.starts_with("https://");
 
@@ -86,6 +92,7 @@ impl AuthConfig {
             oidc_client_id,
             oidc_client_secret,
             oidc_redirect_uri,
+            mobile_redirect_uris,
             app_origin,
             oidc_scopes,
             oidc_groups_claim,
@@ -97,6 +104,13 @@ impl AuthConfig {
             session_ttl_days,
             session_max_age_days,
         })
+    }
+
+    pub fn is_allowed_mobile_redirect_uri(&self, uri: &str) -> bool {
+        !uri.is_empty()
+            && !uri.contains('*')
+            && !uri.chars().any(|c| c.is_control() || c.is_whitespace())
+            && self.mobile_redirect_uris.contains(uri)
     }
 
     pub fn matches_issuer(&self, iss: &str) -> bool {
@@ -174,6 +188,61 @@ fn parse_bool_env(key: &str, default: bool) -> bool {
             )
         })
         .unwrap_or(default)
+}
+
+pub fn parse_mobile_redirect_uris(raw: Option<&str>) -> Result<HashSet<String>, String> {
+    let trimmed = raw.map(str::trim).filter(|s| !s.is_empty());
+    let entries: Vec<&str> = match trimmed {
+        Some(value) => value
+            .split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .collect(),
+        None => vec![DEFAULT_MOBILE_REDIRECT_URI],
+    };
+
+    if entries.is_empty() {
+        return Err("RIDGE_MOBILE_REDIRECT_URIS must contain at least one valid URI".into());
+    }
+
+    let mut out = HashSet::with_capacity(entries.len());
+    for entry in entries {
+        validate_mobile_redirect_uri_entry(entry)?;
+        out.insert(entry.to_string());
+    }
+    Ok(out)
+}
+
+fn validate_mobile_redirect_uri_entry(entry: &str) -> Result<(), String> {
+    if entry.contains('*') {
+        return Err(format!(
+            "RIDGE_MOBILE_REDIRECT_URIS entry must not contain wildcards: {entry}"
+        ));
+    }
+    if entry.chars().any(|c| c.is_control() || c.is_whitespace()) {
+        return Err(format!(
+            "RIDGE_MOBILE_REDIRECT_URIS entry contains invalid characters: {entry}"
+        ));
+    }
+    let parsed = Url::parse(entry)
+        .map_err(|err| format!("Invalid RIDGE_MOBILE_REDIRECT_URIS entry '{entry}': {err}"))?;
+    let scheme = parsed.scheme();
+    if matches!(scheme, "javascript" | "data" | "file" | "vbscript" | "blob") {
+        return Err(format!(
+            "Disallowed scheme '{scheme}' in RIDGE_MOBILE_REDIRECT_URIS entry '{entry}'"
+        ));
+    }
+    if parsed.fragment().is_some() || parsed.query().is_some() {
+        return Err(format!(
+            "RIDGE_MOBILE_REDIRECT_URIS entry must not include query or fragment: {entry}"
+        ));
+    }
+    if parsed.host_str().is_none() {
+        return Err(format!(
+            "RIDGE_MOBILE_REDIRECT_URIS entry must include a host/authority: {entry}"
+        ));
+    }
+    Ok(())
 }
 
 #[cfg(test)]

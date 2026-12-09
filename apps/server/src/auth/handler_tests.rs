@@ -1,5 +1,7 @@
-use super::redirect_found;
-use crate::auth::{AuthConfig, AuthState, OidcClient, public_router};
+use crate::auth::{
+    AuthConfig, AuthState, OidcClient, config::DEFAULT_MOBILE_REDIRECT_URI,
+    cookies::redirect_found, public_router,
+};
 use axum::{
     Router,
     http::{HeaderMap, HeaderValue, StatusCode, header},
@@ -30,6 +32,9 @@ async fn spawn_auth_test_server(issuer_url: String) -> String {
         oidc_client_id: "ridge".into(),
         oidc_client_secret: None,
         oidc_redirect_uri: "http://localhost:5173/api/auth/callback".into(),
+        mobile_redirect_uris: [DEFAULT_MOBILE_REDIRECT_URI.to_string()]
+            .into_iter()
+            .collect(),
         app_origin: Some("http://localhost:5173".into()),
         oidc_scopes: "openid profile groups".into(),
         oidc_groups_claim: "groups".into(),
@@ -195,5 +200,54 @@ async fn unverified_callback_access_denied_redirects_302_without_clearing_sessio
     assert!(
         !set_cookies.iter().any(|c| c.starts_with("ridge_session=")),
         "unverified callback error must not clear an existing session cookie: {set_cookies:?}"
+    );
+}
+
+#[tokio::test]
+async fn mobile_login_validates_redirect_uri_and_pkce_and_redirects_on_unavailable_oidc() {
+    let issuer = spawn_unavailable_oidc_stub().await;
+    let base = spawn_auth_test_server(issuer).await;
+    let client = no_redirect_client();
+    let valid_challenge = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
+
+    let bad_uri = Url::parse_with_params(
+        &format!("{base}/auth/mobile/login"),
+        &[
+            ("code_challenge", valid_challenge),
+            ("redirect_uri", "evil://callback"),
+        ],
+    )
+    .unwrap();
+    let resp = client.get(bad_uri).send().await.unwrap();
+    assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+    let body: Value = resp.json().await.unwrap();
+    assert_eq!(body["code"], "invalid_redirect_uri");
+
+    let bad_pkce = Url::parse_with_params(
+        &format!("{base}/auth/mobile/login"),
+        &[
+            ("code_challenge", "too-short"),
+            ("redirect_uri", DEFAULT_MOBILE_REDIRECT_URI),
+        ],
+    )
+    .unwrap();
+    let resp = client.get(bad_pkce).send().await.unwrap();
+    assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+    let body: Value = resp.json().await.unwrap();
+    assert_eq!(body["code"], "invalid_pkce");
+
+    let ok_url = Url::parse_with_params(
+        &format!("{base}/auth/mobile/login"),
+        &[
+            ("code_challenge", valid_challenge),
+            ("redirect_uri", DEFAULT_MOBILE_REDIRECT_URI),
+        ],
+    )
+    .unwrap();
+    let resp = client.get(ok_url).send().await.unwrap();
+    assert_eq!(resp.status(), StatusCode::FOUND);
+    assert_eq!(
+        resp.headers().get(header::LOCATION).unwrap(),
+        "ridge://auth/callback?error=oidc_unavailable"
     );
 }

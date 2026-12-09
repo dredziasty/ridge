@@ -1,3 +1,9 @@
+mod mobile;
+
+#[cfg(test)]
+pub use mobile::delete_user_by_id;
+pub use mobile::{consume_mobile_auth_code, find_user_by_id, insert_mobile_auth_code};
+
 use chrono::{DateTime, Utc};
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -18,6 +24,8 @@ pub struct OidcAuthRequestRow {
     pub nonce: String,
     pub pkce_verifier: String,
     pub return_to: String,
+    pub mobile_code_challenge: Option<String>,
+    pub mobile_redirect_uri: Option<String>,
 }
 
 #[derive(FromRow)]
@@ -35,25 +43,42 @@ pub struct PeerUserRow {
     pub display_name: String,
 }
 
+pub struct InsertAuthRequestParams<'a> {
+    pub state_hash: &'a [u8],
+    pub tx_hash: &'a [u8],
+    pub nonce: &'a str,
+    pub pkce_verifier: &'a str,
+    pub return_to: &'a str,
+    pub mobile_code_challenge: Option<&'a str>,
+    pub mobile_redirect_uri: Option<&'a str>,
+    pub expires_at: DateTime<Utc>,
+}
+
 pub async fn insert_auth_request(
     db: &PgPool,
-    state_hash: &[u8],
-    tx_hash: &[u8],
-    nonce: &str,
-    pkce_verifier: &str,
-    return_to: &str,
-    expires_at: DateTime<Utc>,
+    params: InsertAuthRequestParams<'_>,
 ) -> Result<(), sqlx::Error> {
     sqlx::query(
-        "INSERT INTO oidc_auth_requests (state_hash, tx_hash, nonce, pkce_verifier, return_to, expires_at)
-         VALUES ($1, $2, $3, $4, $5, $6)",
+        "INSERT INTO oidc_auth_requests (
+             state_hash,
+             tx_hash,
+             nonce,
+             pkce_verifier,
+             return_to,
+             mobile_code_challenge,
+             mobile_redirect_uri,
+             expires_at
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
     )
-    .bind(state_hash)
-    .bind(tx_hash)
-    .bind(nonce)
-    .bind(pkce_verifier)
-    .bind(return_to)
-    .bind(expires_at)
+    .bind(params.state_hash)
+    .bind(params.tx_hash)
+    .bind(params.nonce)
+    .bind(params.pkce_verifier)
+    .bind(params.return_to)
+    .bind(params.mobile_code_challenge)
+    .bind(params.mobile_redirect_uri)
+    .bind(params.expires_at)
     .execute(db)
     .await?;
     Ok(())
@@ -69,7 +94,7 @@ pub async fn consume_auth_request(
          WHERE state_hash = $1
            AND tx_hash = $2
            AND expires_at > NOW()
-         RETURNING nonce, pkce_verifier, return_to",
+         RETURNING nonce, pkce_verifier, return_to, mobile_code_challenge, mobile_redirect_uri",
     )
     .bind(state_hash)
     .bind(tx_hash)
@@ -259,6 +284,7 @@ pub async fn update_user_map_settings(
 pub struct CleanupCounts {
     pub sessions: u64,
     pub requests: u64,
+    pub mobile_codes: u64,
 }
 
 pub async fn cleanup_expired(db: &PgPool) -> Result<CleanupCounts, sqlx::Error> {
@@ -270,5 +296,13 @@ pub async fn cleanup_expired(db: &PgPool) -> Result<CleanupCounts, sqlx::Error> 
         .execute(db)
         .await?
         .rows_affected();
-    Ok(CleanupCounts { sessions, requests })
+    let mobile_codes = sqlx::query("DELETE FROM mobile_auth_codes WHERE expires_at <= NOW()")
+        .execute(db)
+        .await?
+        .rows_affected();
+    Ok(CleanupCounts {
+        sessions,
+        requests,
+        mobile_codes,
+    })
 }
