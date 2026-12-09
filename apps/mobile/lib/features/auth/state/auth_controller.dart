@@ -49,9 +49,23 @@ class AuthController extends Notifier<AuthState> {
     final configStore = ref.read(serverConfigStoreProvider);
     final tokenStore = ref.read(tokenStoreProvider);
     final sessionCtx = ref.read(authSessionContextProvider);
+    final lockedUrl = ref.read(lockedServerUrlProvider);
+    final normalizedLocked = lockedUrl != null
+        ? normalizeServerUrl(lockedUrl).normalized
+        : null;
 
-    final config = await configStore.load();
-    final stored = await tokenStore.readSession();
+    var config = await configStore.load();
+    var stored = await tokenStore.readSession();
+
+    // If this build is locked to a fixed server, discard stale state from other hosts.
+    if (normalizedLocked != null &&
+        config != null &&
+        config.displayUrl != normalizedLocked) {
+      await tokenStore.clearSession();
+      await configStore.clear();
+      config = null;
+      stored = null;
+    }
 
     if (config == null || stored == null) {
       sessionCtx
@@ -133,6 +147,8 @@ class AuthController extends Notifier<AuthState> {
   Future<void> signInWithSso(String rawUrl) async {
     if (state.status == AuthStatus.authenticating) return;
 
+    final effectiveRawUrl = ref.read(lockedServerUrlProvider) ?? rawUrl;
+
     state = state.copyWith(
       status: AuthStatus.authenticating,
       errorMessage: null,
@@ -140,7 +156,7 @@ class AuthController extends Notifier<AuthState> {
     );
 
     final authApi = ref.read(authApiProvider);
-    final health = await authApi.checkHealth(rawUrl);
+    final health = await authApi.checkHealth(effectiveRawUrl);
     if (!health.ok || health.config == null) {
       state = state.copyWith(
         status: AuthStatus.unauthenticated,

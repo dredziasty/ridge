@@ -42,7 +42,7 @@ Ridge Mobile is distributed directly from your self-hosted Ridge server (`/app` 
 
 2. **Build a signed release APK** (defaults to `arm64-v8a` for compact size and exact `pubspec.yaml` `versionCode`):
    ```powershell
-   # Optional: pre-fill the server URL on first launch (still editable by the user)
+   # Optional: bind and lock the APK to a single Ridge server URL (hides the server input on LoginScreen)
    $env:RIDGE_DEFAULT_SERVER_URL = "https://ridge.example.com"
    just build-mobile
    ```

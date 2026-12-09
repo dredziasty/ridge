@@ -3,13 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme_mode_provider.dart';
+import '../../../shared/api/server_config.dart';
 import '../../../shared/ui/ui.dart';
 import '../model/auth_models.dart';
 import '../state/auth_controller.dart';
-
-const String _defaultServerUrlFromEnv = String.fromEnvironment(
-  'RIDGE_DEFAULT_SERVER_URL',
-);
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -25,13 +22,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    final lockedUrl = ref.read(lockedServerUrlProvider);
     final savedUrl = ref.read(authControllerProvider).serverConfig?.displayUrl;
-    final defaultUrl = _defaultServerUrlFromEnv.trim();
-    final initialUrl = (savedUrl != null && savedUrl.isNotEmpty)
-        ? savedUrl
-        : defaultUrl;
+    final initialUrl = lockedUrl ?? savedUrl ?? '';
     _urlController = TextEditingController(text: initialUrl);
-    _hydratedUrl = savedUrl != null && savedUrl.isNotEmpty;
+    _hydratedUrl = initialUrl.isNotEmpty;
   }
 
   @override
@@ -48,25 +43,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _onSignIn() async {
     FocusScope.of(context).unfocus();
-    await ref
-        .read(authControllerProvider.notifier)
-        .signInWithSso(_urlController.text);
+    final targetUrl = ref.read(lockedServerUrlProvider) ?? _urlController.text;
+    await ref.read(authControllerProvider.notifier).signInWithSso(targetUrl);
   }
 
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
+    final lockedServerUrl = ref.watch(lockedServerUrlProvider);
+    final isServerLocked = lockedServerUrl != null;
     final tokens = context.ridgeTokens;
     final textTheme = Theme.of(context).textTheme;
     final brightness = Theme.of(context).brightness;
     final isDark = brightness == Brightness.dark;
 
-    if (!_hydratedUrl && auth.serverConfig != null) {
+    if (!isServerLocked && !_hydratedUrl && auth.serverConfig != null) {
       _hydratedUrl = true;
       final saved = auth.serverConfig!.displayUrl;
-      if (saved.isNotEmpty &&
-          (_urlController.text.isEmpty ||
-              _urlController.text == _defaultServerUrlFromEnv.trim())) {
+      if (saved.isNotEmpty && _urlController.text.isEmpty) {
         _urlController.text = saved;
       }
     }
@@ -133,27 +127,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            const SizedBox(height: 24),
-                            RidgeTextField(
-                              label: 'Adres serwera',
-                              controller: _urlController,
-                              hintText: 'https://ridge.twojadomena.pl',
-                              keyboardType: TextInputType.url,
-                              textInputAction: TextInputAction.done,
-                              monospace: true,
-                              enabled: !isBusy,
-                              prefixIcon: Icon(
-                                Icons.dns_outlined,
-                                size: 20,
-                                color: tokens.inkMuted,
+                            if (!isServerLocked) ...[
+                              const SizedBox(height: 24),
+                              RidgeTextField(
+                                label: 'Adres serwera',
+                                controller: _urlController,
+                                hintText: 'https://ridge.twojadomena.pl',
+                                keyboardType: TextInputType.url,
+                                textInputAction: TextInputAction.done,
+                                monospace: true,
+                                enabled: !isBusy,
+                                prefixIcon: Icon(
+                                  Icons.dns_outlined,
+                                  size: 20,
+                                  color: tokens.inkMuted,
+                                ),
+                                onChanged: (_) {
+                                  ref
+                                      .read(authControllerProvider.notifier)
+                                      .clearMessages();
+                                },
+                                onSubmitted: (_) => _onSignIn(),
                               ),
-                              onChanged: (_) {
-                                ref
-                                    .read(authControllerProvider.notifier)
-                                    .clearMessages();
-                              },
-                              onSubmitted: (_) => _onSignIn(),
-                            ),
+                            ],
                             if (auth.errorMessage != null) ...[
                               const SizedBox(height: 16),
                               RidgeInlineBanner(

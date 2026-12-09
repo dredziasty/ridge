@@ -1,8 +1,23 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _displayUrlPrefKey = 'ridge_server_display_url';
 const String _apiBaseUrlPrefKey = 'ridge_server_api_base_url';
+
+/// Optional build-time server URL injected via `--dart-define=RIDGE_DEFAULT_SERVER_URL=...`.
+///
+/// When non-empty, the mobile app locks authentication strictly to this server
+/// and hides the server address input on the login screen.
+const String buildTimeServerUrl = String.fromEnvironment(
+  'RIDGE_DEFAULT_SERVER_URL',
+);
+
+/// Non-null when this build is bound to a single fixed Ridge server URL.
+final lockedServerUrlProvider = Provider<String?>((ref) {
+  final trimmed = buildTimeServerUrl.trim();
+  return trimmed.isEmpty ? null : trimmed;
+});
 
 /// Persisted self-hosted Ridge server endpoint configuration.
 class ServerConfig {

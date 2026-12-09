@@ -281,13 +281,13 @@ alias web-check := check-web
 [private]
 web-build: (web-run "build")
 
-# Build a signed Android release APK (default ABI: arm64-v8a; set RIDGE_DEFAULT_SERVER_URL to pre-fill login URL).
+# Build a signed Android release APK (default ABI: arm64-v8a; set RIDGE_DEFAULT_SERVER_URL to lock the APK to a single server).
 [group("mobile")]
 [windows]
 build-mobile abi="arm64-v8a":
     python scripts/build-mobile-release.py --abi "{{abi}}"
 
-# Build a signed Android release APK (default ABI: arm64-v8a; set RIDGE_DEFAULT_SERVER_URL to pre-fill login URL).
+# Build a signed Android release APK (default ABI: arm64-v8a; set RIDGE_DEFAULT_SERVER_URL to lock the APK to a single server).
 [group("mobile")]
 [unix]
 build-mobile abi="arm64-v8a":

@@ -100,7 +100,7 @@ def main() -> int:
     parser.add_argument(
         "--default-server-url",
         default=os.environ.get("RIDGE_DEFAULT_SERVER_URL", "").strip() or None,
-        help="Optional default server URL pre-filled on LoginScreen via --dart-define",
+        help="Optional fixed server URL baked into the APK via --dart-define (locks LoginScreen to this host)",
     )
     parser.add_argument(
         "--output-dir",
