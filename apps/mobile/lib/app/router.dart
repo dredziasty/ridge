@@ -7,7 +7,7 @@ import '../features/auth/screens/login_screen.dart';
 import '../features/auth/state/auth_controller.dart';
 import '../features/map/screens/map_screen.dart';
 import '../features/profile/screens/profile_screen.dart';
-import '../features/routes/screens/routes_screen.dart';
+import '../features/routes/screens/routes_list_screen.dart';
 import '../features/stats/screens/stats_screen.dart';
 import 'app_shell.dart';
 import 'splash_screen.dart';
@@ -86,7 +86,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.routes,
-                builder: (context, state) => const RoutesScreen(),
+                builder: (context, state) => const RoutesListScreen(),
               ),
             ],
           ),

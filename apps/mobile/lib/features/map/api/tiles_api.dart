@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/api/api_client.dart';
@@ -131,5 +133,45 @@ class TilesApi {
   Future<MapConfig> fetchMapConfig() async {
     final json = await _client.getJson('/tiles/providers');
     return MapConfigDto.fromJson(json).toDomain();
+  }
+}
+
+/// Serializes [MapConfig] to JSON for local Drift `cached_map_config` persistence.
+String encodeMapConfigCache(MapConfig config) {
+  return jsonEncode(<String, Object?>{
+    'basemaps': config.basemaps
+        .map(
+          (b) => <String, Object?>{
+            'id': b.id,
+            'name': b.name,
+            'group': b.group,
+            'kind': b.kind == BasemapKind.vector ? 'vector' : 'raster',
+            'url': b.url,
+            'tile_size': b.tileSize,
+            'max_zoom': b.maxZoom,
+            'attribution': b.attribution,
+            'enabled': b.enabled,
+          },
+        )
+        .toList(growable: false),
+    'dem_url': config.demUrl,
+    'hiking_overlay_url': config.hikingOverlayUrl,
+    'mtb_overlay_url': config.mtbOverlayUrl,
+    if (config.trailsTilesUrl != null)
+      'trails_tiles_url': config.trailsTilesUrl,
+  });
+}
+
+/// Attempts to decode cached `MapConfig` JSON from Drift SQLite.
+MapConfig? tryDecodeMapConfigCache(String? rawJson) {
+  if (rawJson == null || rawJson.isEmpty) return null;
+  try {
+    final decoded = jsonDecode(rawJson);
+    if (decoded is Map<String, dynamic>) {
+      return MapConfigDto.fromJson(decoded).toDomain();
+    }
+    return null;
+  } catch (_) {
+    return null;
   }
 }
