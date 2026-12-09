@@ -190,44 +190,34 @@ class _VectorTrailsToggleCard extends StatelessWidget {
         activeThumbColor: tokens.onAccent,
         activeTrackColor: tokens.accent,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        title: Text('Szlaki piesze (wektorowe)', style: textTheme.titleSmall),
+        title: Text('Szlaki piesze', style: textTheme.titleSmall),
         subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                available
-                    ? 'Oznaczenia PTTK/OSM · z4–z14'
-                    : 'Archiwum szlaków niedostępne na serwerze',
-                style: textTheme.bodySmall,
-              ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  for (final hex in TrailColors.pttkSwatchHex) ...[
-                    Container(
-                      width: 18,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: Color(hex),
-                        borderRadius: BorderRadius.circular(2.5),
-                        border: Border.all(
-                          color: isDark && hex == TrailColors.blackHex
-                              ? Colors.white.withValues(alpha: 0.5)
-                              : tokens.lineStrong,
-                          width: isDark && hex == TrailColors.blackHex
-                              ? 1.0
-                              : 0.6,
+          padding: const EdgeInsets.only(top: 6),
+          child: available
+              ? Row(
+                  children: [
+                    for (final hex in TrailColors.pttkSwatchHex) ...[
+                      Container(
+                        width: 18,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: Color(hex),
+                          borderRadius: BorderRadius.circular(2.5),
+                          border: Border.all(
+                            color: isDark && hex == TrailColors.blackHex
+                                ? Colors.white.withValues(alpha: 0.5)
+                                : tokens.lineStrong,
+                            width: isDark && hex == TrailColors.blackHex
+                                ? 1.0
+                                : 0.6,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 5),
+                      const SizedBox(width: 5),
+                    ],
                   ],
-                ],
-              ),
-            ],
-          ),
+                )
+              : Text('Niedostępne na serwerze', style: textTheme.bodySmall),
         ),
       ),
     );
