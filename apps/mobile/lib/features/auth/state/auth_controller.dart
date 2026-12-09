@@ -6,6 +6,7 @@ import '../../../app/theme_mode_provider.dart';
 import '../../../shared/api/api_client.dart';
 import '../../../shared/api/api_error.dart';
 import '../../../shared/api/server_config.dart';
+import '../../../shared/platform/map_network_auth.dart';
 import '../../../shared/platform/secure_token_store.dart';
 import '../../../shared/platform/sso_launcher.dart';
 import '../api/auth_api.dart';
@@ -54,6 +55,7 @@ class AuthController extends Notifier<AuthState> {
       sessionCtx
         ..apiBaseUrl = config?.apiBaseUrl
         ..bearerToken = null;
+      ref.read(mapNetworkAuthProvider).clearCredentials();
       state = AuthState(
         status: AuthStatus.unauthenticated,
         serverConfig: config,
@@ -64,6 +66,9 @@ class AuthController extends Notifier<AuthState> {
     sessionCtx
       ..apiBaseUrl = config.apiBaseUrl
       ..bearerToken = stored.token;
+    ref
+        .read(mapNetworkAuthProvider)
+        .setCredentials(apiBaseUrl: config.apiBaseUrl, token: stored.token);
 
     final cachedProfile = UserProfile.tryFromCacheJson(stored.cachedUserJson);
     await _validateStoredSession(config: config, cachedProfile: cachedProfile);
@@ -89,6 +94,7 @@ class AuthController extends Notifier<AuthState> {
     } on UnauthorizedApiError catch (err) {
       await tokenStore.clearSession();
       sessionCtx.bearerToken = null;
+      ref.read(mapNetworkAuthProvider).clearCredentials();
       state = AuthState(
         status: AuthStatus.unauthenticated,
         serverConfig: config,
@@ -97,6 +103,7 @@ class AuthController extends Notifier<AuthState> {
     } on ForbiddenApiError catch (err) {
       await tokenStore.clearSession();
       sessionCtx.bearerToken = null;
+      ref.read(mapNetworkAuthProvider).clearCredentials();
       state = AuthState(
         status: AuthStatus.unauthenticated,
         serverConfig: config,
@@ -207,6 +214,12 @@ class AuthController extends Notifier<AuthState> {
             cachedUserJson: session.user.toCacheJson(),
           );
       sessionCtx.bearerToken = session.sessionToken;
+      ref
+          .read(mapNetworkAuthProvider)
+          .setCredentials(
+            apiBaseUrl: config.apiBaseUrl,
+            token: session.sessionToken,
+          );
       state = AuthState(
         status: AuthStatus.authenticated,
         user: session.user,
@@ -250,6 +263,7 @@ class AuthController extends Notifier<AuthState> {
 
     await ref.read(tokenStoreProvider).clearSession();
     ref.read(authSessionContextProvider).bearerToken = null;
+    ref.read(mapNetworkAuthProvider).clearCredentials();
     state = AuthState(
       status: AuthStatus.unauthenticated,
       serverConfig: state.serverConfig,
@@ -260,6 +274,7 @@ class AuthController extends Notifier<AuthState> {
     if (state.status != AuthStatus.authenticated) return;
     unawaited(ref.read(tokenStoreProvider).clearSession());
     ref.read(authSessionContextProvider).bearerToken = null;
+    ref.read(mapNetworkAuthProvider).clearCredentials();
     state = AuthState(
       status: AuthStatus.unauthenticated,
       serverConfig: state.serverConfig,

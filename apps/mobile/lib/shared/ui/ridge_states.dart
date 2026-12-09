@@ -186,6 +186,8 @@ class RidgeStatusPill extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: Theme.of(
                   context,
                 ).textTheme.labelMedium?.copyWith(color: ink),

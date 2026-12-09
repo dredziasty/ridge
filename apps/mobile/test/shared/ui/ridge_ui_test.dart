@@ -26,6 +26,20 @@ void main() {
           greaterThanOrEqualTo(4.5),
         );
         expect(
+          _contrastRatio(
+            tokens.accent,
+            _alphaComposite(tokens.accentSoft, tokens.surface),
+          ),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          _contrastRatio(
+            tokens.accent,
+            _alphaComposite(tokens.accentSoft, tokens.canvas),
+          ),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
           _contrastRatio(Colors.white, tokens.dangerSolid),
           greaterThanOrEqualTo(4.5),
         );
@@ -102,6 +116,12 @@ void main() {
     expect(light.brightness, Brightness.light);
     expect(light.scaffoldBackgroundColor, RidgePalette.lightCanvas);
     expect(light.colorScheme.primary, RidgePalette.lightAccent);
+
+    for (final theme in [dark, light]) {
+      expect(theme.navigationBarTheme.indicatorColor, Colors.transparent);
+      expect(theme.navigationRailTheme.useIndicator, isFalse);
+      expect(theme.navigationRailTheme.indicatorColor, Colors.transparent);
+    }
 
     final telemetry = RidgeTokens.dark.telemetryStyle();
     expect(telemetry.fontFamily, 'JetBrainsMono');
