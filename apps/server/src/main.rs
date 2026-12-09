@@ -74,6 +74,7 @@ async fn main() {
         TieredTileCache::open("data/tile_cache.redb", CacheConfig::server_default())
             .expect("Failed to initialize server tile cache"),
     );
+    let trail_tiles = Arc::new(tiles::TrailTilesService::open_from_env().await);
 
     let db_for_metrics = db.clone();
     let cache_for_metrics = Arc::clone(&tile_cache);
@@ -185,7 +186,7 @@ async fn main() {
         .merge(photos::router(photo_config))
         .merge(places::router())
         .merge(presets::router(export_limiter))
-        .merge(tiles::user_router())
+        .merge(tiles::user_router(trail_tiles))
         .merge(admin_routes)
         .layer(middleware::from_fn_with_state(
             auth_state,

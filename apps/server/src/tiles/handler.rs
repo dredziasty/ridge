@@ -5,6 +5,7 @@ use super::{
     },
     error::TileError,
     service,
+    trails::{TrailTilesService, parse_pbf_y},
 };
 use crate::{
     error::ApiError,
@@ -12,9 +13,9 @@ use crate::{
     state::AppState,
 };
 use axum::{
-    Json,
+    Extension, Json,
     extract::{Path, Query, State},
-    http::{HeaderMap, HeaderName, StatusCode, header},
+    http::{HeaderMap, HeaderName, HeaderValue, StatusCode, header},
     response::IntoResponse,
 };
 use ridge_cache::{CachePolicy, CacheStatus, TieredTileCache};
@@ -25,6 +26,10 @@ impl From<TileError> for ApiError {
     fn from(err: TileError) -> Self {
         match err {
             TileError::NotFound => Self::not_found("provider_not_found", "Provider not found"),
+            TileError::TrailsUnavailable => Self::not_found(
+                "trails_unavailable",
+                "Vector trails archive is not available",
+            ),
             TileError::Forbidden(msg) => Self::forbidden("forbidden", msg),
             TileError::InvalidInput(msg) => Self::bad_request("invalid_input", msg),
             TileError::Upstream { status, message } => {
@@ -49,6 +54,7 @@ impl From<TileError> for ApiError {
 
 const STALE_CACHE_CONTROL: &str =
     "private, max-age=120, stale-while-revalidate=604800, stale-if-error=604800";
+const TRAILS_CACHE_CONTROL: &str = "private, max-age=604800";
 const MAX_BROWSER_CACHE_AGE_SECS: u64 = 30 * 24 * 3600;
 const X_CACHE_HEADER: HeaderName = HeaderName::from_static("x-cache");
 
@@ -132,8 +138,60 @@ pub async fn clear_cache(
     Ok(StatusCode::NO_CONTENT)
 }
 
-pub async fn get_providers(State(db): State<PgPool>) -> Result<Json<MapConfig>, ApiError> {
-    let config = service::get_map_config(&db).await?;
+pub async fn get_trail_tile(
+    Extension(trail_tiles): Extension<Arc<TrailTilesService>>,
+    headers: HeaderMap,
+    Path((z, x, y_pbf)): Path<(u8, u32, String)>,
+) -> Result<impl IntoResponse, ApiError> {
+    let y = parse_pbf_y(&y_pbf)?;
+    let Some(tile) = trail_tiles.get_trail_tile(z, x, y).await? else {
+        return Ok((
+            StatusCode::NO_CONTENT,
+            [(header::CACHE_CONTROL, TRAILS_CACHE_CONTROL)],
+        )
+            .into_response());
+    };
+
+    let if_none_match = headers
+        .get(header::IF_NONE_MATCH)
+        .and_then(|v| v.to_str().ok());
+
+    if if_none_match.is_some_and(|inm| etag_matches(inm, &tile.etag)) {
+        return Ok((
+            StatusCode::NOT_MODIFIED,
+            [
+                (header::ETAG, tile.etag),
+                (header::CACHE_CONTROL, TRAILS_CACHE_CONTROL.to_string()),
+            ],
+        )
+            .into_response());
+    }
+
+    let mut resp_headers = HeaderMap::new();
+    resp_headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/x-protobuf"),
+    );
+    resp_headers.insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static(TRAILS_CACHE_CONTROL),
+    );
+    if let Ok(etag_val) = HeaderValue::from_str(&tile.etag) {
+        resp_headers.insert(header::ETAG, etag_val);
+    }
+    if tile.gzipped {
+        resp_headers.insert(header::CONTENT_ENCODING, HeaderValue::from_static("gzip"));
+        resp_headers.insert(header::VARY, HeaderValue::from_static("Accept-Encoding"));
+    }
+
+    Ok((StatusCode::OK, resp_headers, tile.bytes).into_response())
+}
+
+pub async fn get_providers(
+    State(db): State<PgPool>,
+    Extension(trail_tiles): Extension<Arc<TrailTilesService>>,
+) -> Result<Json<MapConfig>, ApiError> {
+    let config = service::get_map_config(&db, trail_tiles.tiles_url()).await?;
     Ok(Json(config))
 }
 

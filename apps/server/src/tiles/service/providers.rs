@@ -36,7 +36,10 @@ pub async fn sync_allowed_hosts(db: &PgPool, core: &RidgeCore) -> Result<(), sql
     Ok(())
 }
 
-pub async fn get_map_config(db: &PgPool) -> Result<MapConfig, TileError> {
+pub async fn get_map_config(
+    db: &PgPool,
+    trails_tiles_url: Option<String>,
+) -> Result<MapConfig, TileError> {
     let rows = repo::find_all(db).await?;
     let basemaps = rows.into_iter().map(to_dto).collect();
 
@@ -45,6 +48,7 @@ pub async fn get_map_config(db: &PgPool) -> Result<MapConfig, TileError> {
         dem_url: DEM_URL.into(),
         hiking_overlay_url: HIKING_OVERLAY_URL.into(),
         mtb_overlay_url: MTB_OVERLAY_URL.into(),
+        trails_tiles_url,
     })
 }
 
