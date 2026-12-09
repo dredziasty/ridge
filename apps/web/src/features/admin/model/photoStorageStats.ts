@@ -1,4 +1,4 @@
-export type AdminSectionId = "users" | "providers" | "storage";
+export type AdminSectionId = "users" | "providers" | "mobile" | "storage";
 
 export interface PhotoStorageBucket {
   files: number;

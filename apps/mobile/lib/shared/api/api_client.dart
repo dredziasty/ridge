@@ -231,6 +231,40 @@ class RidgeApiClient {
     }
   }
 
+  /// Streams a binary resource to [savePath] with Bearer auth and progress callback.
+  Future<void> downloadFile(
+    String path,
+    String savePath, {
+    ProgressCallback? onReceiveProgress,
+    CancelToken? cancelToken,
+    String? baseUrlOverride,
+    bool skipAuth = false,
+    bool notifyUnauthorized = true,
+  }) async {
+    try {
+      await _dio.download(
+        _resolveUrl(path, baseUrlOverride: baseUrlOverride),
+        savePath,
+        onReceiveProgress: onReceiveProgress,
+        cancelToken: cancelToken,
+        deleteOnError: true,
+        options: Options(
+          receiveTimeout: const Duration(minutes: 5),
+          headers: const {'Accept': '*/*'},
+          extra: {
+            'skipAuth': skipAuth,
+            'notifyUnauthorized': notifyUnauthorized,
+          },
+        ),
+      );
+    } on DioException catch (err) {
+      if (CancelToken.isCancel(err)) {
+        rethrow;
+      }
+      throw mapDioException(err);
+    }
+  }
+
   Map<String, dynamic> _expectJsonObject(Object? data) {
     if (data is Map<String, dynamic>) {
       return data;

@@ -8,6 +8,7 @@ mod photos;
 mod places;
 mod presets;
 mod realtime;
+mod releases;
 mod routes;
 mod routing;
 mod state;
@@ -31,13 +32,14 @@ use photos::{PhotoConfig, PhotoProcessJobHandler, PhotoProcessor};
 use realtime::{
     EVENT_ADMIN_USERS_CHANGED, EVENT_DB_STATS_CHANGED, RealtimeHub, SessionRevokedReason,
 };
+use releases::ReleaseConfig;
 use ridge_cache::{CacheConfig, TieredTileCache};
 use ridge_core::RidgeCore;
 use routes::ExportConcurrencyLimiter;
 use sqlx::postgres::PgPoolOptions;
 use state::AppState;
 use std::sync::Arc;
-use storage::{LocalPhotoStorage, PhotoStorage};
+use storage::{LocalPhotoStorage, LocalReleaseStorage, PhotoStorage, ReleaseStorage};
 use telemetry::{TelemetryConfig, WebTelemetryService};
 use tracing::info;
 
@@ -96,6 +98,15 @@ async fn main() {
     );
     let photo_storage: Arc<dyn PhotoStorage> =
         Arc::new(LocalPhotoStorage::new(photo_config.storage_dir.clone()));
+    let release_config = Arc::new(ReleaseConfig::from_env());
+    info!(
+        dir = %release_config.storage_dir.display(),
+        max_upload_mb = release_config.max_upload_mb(),
+        upload_token_enabled = release_config.upload_token.is_some(),
+        "Mobile release storage configured"
+    );
+    let release_storage: Arc<dyn ReleaseStorage> =
+        Arc::new(LocalReleaseStorage::new(release_config.storage_dir.clone()));
     let photo_processor = Arc::new(PhotoProcessor::new((*photo_config).clone()));
     let job_queue = Arc::new(JobQueue::new(db.clone()));
     let realtime = Arc::new(RealtimeHub::new());
@@ -168,6 +179,7 @@ async fn main() {
         dem,
         auth_state: auth_state.clone(),
         photo_storage,
+        release_storage,
         job_queue,
         realtime,
     };
@@ -187,9 +199,10 @@ async fn main() {
         .merge(places::router())
         .merge(presets::router(export_limiter))
         .merge(tiles::user_router(trail_tiles))
+        .merge(releases::user_router())
         .merge(admin_routes)
         .layer(middleware::from_fn_with_state(
-            auth_state,
+            auth_state.clone(),
             auth::require_auth,
         ));
 
@@ -197,6 +210,7 @@ async fn main() {
         .merge(health::router())
         .merge(telemetry::public_router(web_telemetry))
         .merge(auth::public_router())
+        .merge(releases::admin_router(release_config, auth_state))
         .merge(authenticated_routes)
         .route_layer(middleware::from_fn(
             telemetry::record_matched_route_middleware,

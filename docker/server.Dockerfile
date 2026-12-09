@@ -65,7 +65,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 1000 ridge \
     && useradd --uid 1000 --gid 1000 --home-dir /app --shell /usr/sbin/nologin ridge \
-    && mkdir -p /app/data/photos /app/migrations \
+    && mkdir -p /app/data/photos /app/data/releases /app/migrations \
     && chown -R ridge:ridge /app
 
 WORKDIR /app
@@ -77,6 +77,7 @@ COPY apps/server/migrations /app/migrations
 ENV RIDGE_BIND_ADDR=0.0.0.0:3001 \
     RIDGE_GRAPH_PATH=/app/data/poland-trails.bin \
     RIDGE_PHOTOS_DIR=/app/data/photos \
+    RIDGE_RELEASES_DIR=/app/data/releases \
     RIDGE_LOG_FORMAT=json \
     RUST_LOG=info,sqlx=warn
 

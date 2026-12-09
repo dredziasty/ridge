@@ -1,6 +1,11 @@
 pub mod local;
+pub mod releases;
 
 pub use local::LocalPhotoStorage;
+pub use releases::{
+    LocalReleaseStorage, ReleaseStorage, ReleaseStorageStats, StagedReleaseFile,
+    release_artifact_key, release_prefix,
+};
 
 use bytes::Bytes;
 use std::future::Future;
@@ -16,6 +21,8 @@ pub enum StorageError {
     NotFound,
     #[error("Invalid storage key: {0}")]
     InvalidKey(String),
+    #[error("File exceeds maximum allowed size ({max_bytes} bytes)")]
+    TooLarge { max_bytes: u64 },
     #[error("Storage I/O error")]
     Io(#[from] std::io::Error),
 }

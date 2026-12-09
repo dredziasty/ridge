@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { LogOut, Shield, User } from "@lucide/svelte";
+  import { LogOut, Shield, Smartphone, User } from "@lucide/svelte";
+  import { navigateTo, preloadRoute } from "@/shared/navigation";
   import { Badge, Button, Popover } from "@/shared/ui";
   import { authState } from "../state/auth.svelte";
 
@@ -54,6 +55,20 @@
       </div>
 
       <div class="flex flex-col gap-1">
+        <Button
+          variant="ghost"
+          size="sm"
+          fullWidth
+          onclick={() => {
+            open = false;
+            void navigateTo("/app");
+          }}
+          onpointerenter={() => void preloadRoute("/app")}
+          class="justify-start px-2"
+        >
+          <Smartphone size={13} />
+          <span>Aplikacja na Androida</span>
+        </Button>
         <Button
           variant="ghost"
           size="sm"

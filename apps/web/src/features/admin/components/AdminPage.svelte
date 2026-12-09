@@ -9,6 +9,8 @@
   import { formatBytes } from "../lib/formatters";
   import type { AdminSectionId } from "../model/photoStorageStats";
   import { adminState } from "../state/admin.svelte";
+  import { adminMobileReleasesState } from "../state/adminMobileReleases.svelte";
+  import AdminMobileReleasesSection from "./AdminMobileReleasesSection.svelte";
   import AdminProvidersSection from "./AdminProvidersSection.svelte";
   import AdminSidebar from "./AdminSidebar.svelte";
   import AdminStorageView from "./AdminStorageView.svelte";
@@ -19,6 +21,7 @@
     if (
       normalized === "users" ||
       normalized === "providers" ||
+      normalized === "mobile" ||
       normalized === "storage"
     ) {
       return normalized;
@@ -33,11 +36,13 @@
   let totalDiskLabel = $derived.by(() => {
     const hasAny =
       adminState.photoStats !== null ||
+      adminMobileReleasesState.storage !== null ||
       adminState.cacheStats !== null ||
       adminState.dbStats !== null;
     if (!hasAny) return null;
     const total =
       (adminState.photoStats?.total_bytes ?? 0) +
+      (adminMobileReleasesState.storage?.total_bytes ?? 0) +
       (adminState.cacheStats?.disk_bytes ?? 0) +
       (adminState.dbStats?.total_bytes ?? 0);
     return formatBytes(total);
@@ -69,11 +74,14 @@
     void adminState.loadDbStats();
     void adminState.loadPhotoStats();
     void adminState.loadUsers();
+    void adminMobileReleasesState.load();
     const unsubscribeAdminLive = adminState.subscribeAdminLive();
+    const unsubscribeReleasesLive = adminMobileReleasesState.subscribeLive();
 
     return () => {
       window.removeEventListener("hashchange", handleHashChange);
       unsubscribeAdminLive();
+      unsubscribeReleasesLive();
     };
   });
 </script>
@@ -132,6 +140,7 @@
         onSelect={selectSection}
         usersCount={adminState.users.length}
         providersCount={mapState.mapConfig?.basemaps.length ?? 0}
+        latestMobileVersion={adminMobileReleasesState.latestVersionLabel}
         {totalDiskLabel}
       />
 
@@ -140,6 +149,8 @@
           <AdminUsersSection />
         {:else if activeSection === "providers"}
           <AdminProvidersSection />
+        {:else if activeSection === "mobile"}
+          <AdminMobileReleasesSection />
         {:else}
           <AdminStorageView />
         {/if}

@@ -7,6 +7,10 @@ import '../../../shared/ui/ui.dart';
 import '../model/auth_models.dart';
 import '../state/auth_controller.dart';
 
+const String _defaultServerUrlFromEnv = String.fromEnvironment(
+  'RIDGE_DEFAULT_SERVER_URL',
+);
+
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -21,12 +25,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    final initialUrl = ref
-        .read(authControllerProvider)
-        .serverConfig
-        ?.displayUrl;
-    _urlController = TextEditingController(text: initialUrl ?? '');
-    _hydratedUrl = initialUrl != null && initialUrl.isNotEmpty;
+    final savedUrl = ref.read(authControllerProvider).serverConfig?.displayUrl;
+    final defaultUrl = _defaultServerUrlFromEnv.trim();
+    final initialUrl = (savedUrl != null && savedUrl.isNotEmpty)
+        ? savedUrl
+        : defaultUrl;
+    _urlController = TextEditingController(text: initialUrl);
+    _hydratedUrl = savedUrl != null && savedUrl.isNotEmpty;
   }
 
   @override
@@ -56,11 +61,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final brightness = Theme.of(context).brightness;
     final isDark = brightness == Brightness.dark;
 
-    if (!_hydratedUrl &&
-        auth.serverConfig != null &&
-        _urlController.text.isEmpty) {
+    if (!_hydratedUrl && auth.serverConfig != null) {
       _hydratedUrl = true;
-      _urlController.text = auth.serverConfig!.displayUrl;
+      final saved = auth.serverConfig!.displayUrl;
+      if (saved.isNotEmpty &&
+          (_urlController.text.isEmpty ||
+              _urlController.text == _defaultServerUrlFromEnv.trim())) {
+        _urlController.text = saved;
+      }
     }
 
     final isBusy = auth.status == AuthStatus.authenticating;

@@ -9,9 +9,11 @@
   } from "@/shared/api/realtimeClient";
   import AuthPage from "@/features/auth/components/AuthPage.svelte";
   import { adminState } from "@/features/admin/state/admin.svelte";
+  import { adminMobileReleasesState } from "@/features/admin/state/adminMobileReleases.svelte";
   import { authState } from "@/features/auth/state/auth.svelte";
   import { dashboardState } from "@/features/dashboard/state/dashboard.svelte";
   import { mapState } from "@/features/map/state/map.svelte";
+  import { mobileAppState } from "@/features/mobile-app/state/mobileApp.svelte";
   import { photoState } from "@/features/photos/state/photos.svelte";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import { presetState } from "@/features/studio/state/presets.svelte";
@@ -26,6 +28,8 @@
       presetState.reset();
       studioExportState.reset();
       adminState.reset();
+      adminMobileReleasesState.reset();
+      mobileAppState.reset();
       dashboardState.reset();
     });
     void authState.bootstrap();
