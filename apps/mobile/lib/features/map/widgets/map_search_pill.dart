@@ -55,10 +55,11 @@ class FrostedHudFrame extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(
-              alpha: brightness == Brightness.dark ? 0.42 : 0.16,
+              alpha: brightness == Brightness.dark ? 0.20 : 0.09,
             ),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+            blurStyle: BlurStyle.outer,
           ),
         ],
       ),
