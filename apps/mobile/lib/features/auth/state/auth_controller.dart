@@ -41,6 +41,30 @@ class AuthController extends Notifier<AuthState> {
     return const AuthState();
   }
 
+  void _setActiveCredentials(String apiBaseUrl, String token) {
+    ref.read(authSessionContextProvider)
+      ..apiBaseUrl = apiBaseUrl
+      ..bearerToken = token;
+    ref
+        .read(mapNetworkAuthProvider)
+        .setCredentials(apiBaseUrl: apiBaseUrl, token: token);
+  }
+
+  void _clearActiveCredentials({bool clearBaseUrl = false}) {
+    final sessionCtx = ref.read(authSessionContextProvider);
+    if (clearBaseUrl) sessionCtx.apiBaseUrl = null;
+    sessionCtx.bearerToken = null;
+    ref.read(mapNetworkAuthProvider).clearCredentials();
+  }
+
+  void _failSignIn({String? errorMessage, String? noticeMessage}) {
+    state = state.copyWith(
+      status: AuthStatus.unauthenticated,
+      errorMessage: errorMessage,
+      noticeMessage: noticeMessage,
+    );
+  }
+
   Future<void> bootstrap() async {
     try {
       final prefs = await ref.read(sharedPreferencesProvider.future);
@@ -51,7 +75,6 @@ class AuthController extends Notifier<AuthState> {
 
     final configStore = ref.read(serverConfigStoreProvider);
     final tokenStore = ref.read(tokenStoreProvider);
-    final sessionCtx = ref.read(authSessionContextProvider);
     final lockedUrl = ref.read(lockedServerUrlProvider);
     final normalizedLocked = lockedUrl != null
         ? normalizeServerUrl(lockedUrl).normalized
@@ -71,10 +94,8 @@ class AuthController extends Notifier<AuthState> {
     }
 
     if (config == null || stored == null) {
-      sessionCtx
-        ..apiBaseUrl = config?.apiBaseUrl
-        ..bearerToken = null;
-      ref.read(mapNetworkAuthProvider).clearCredentials();
+      ref.read(authSessionContextProvider).apiBaseUrl = config?.apiBaseUrl;
+      _clearActiveCredentials();
       state = AuthState(
         status: AuthStatus.unauthenticated,
         serverConfig: config,
@@ -82,12 +103,7 @@ class AuthController extends Notifier<AuthState> {
       return;
     }
 
-    sessionCtx
-      ..apiBaseUrl = config.apiBaseUrl
-      ..bearerToken = stored.token;
-    ref
-        .read(mapNetworkAuthProvider)
-        .setCredentials(apiBaseUrl: config.apiBaseUrl, token: stored.token);
+    _setActiveCredentials(config.apiBaseUrl, stored.token);
 
     final cachedProfile = UserProfile.tryFromCacheJson(stored.cachedUserJson);
     await _validateStoredSession(config: config, cachedProfile: cachedProfile);
@@ -99,7 +115,6 @@ class AuthController extends Notifier<AuthState> {
   }) async {
     final authApi = ref.read(authApiProvider);
     final tokenStore = ref.read(tokenStoreProvider);
-    final sessionCtx = ref.read(authSessionContextProvider);
 
     try {
       final freshUser = await authApi.fetchCurrentUser();
@@ -110,25 +125,17 @@ class AuthController extends Notifier<AuthState> {
         serverConfig: config,
         connectionMode: ConnectionMode.online,
       );
-    } on UnauthorizedApiError catch (err) {
-      await tokenStore.clearSession();
-      sessionCtx.bearerToken = null;
-      ref.read(mapNetworkAuthProvider).clearCredentials();
-      state = AuthState(
-        status: AuthStatus.unauthenticated,
-        serverConfig: config,
-        errorMessage: err.userMessage,
-      );
-    } on ForbiddenApiError catch (err) {
-      await tokenStore.clearSession();
-      sessionCtx.bearerToken = null;
-      ref.read(mapNetworkAuthProvider).clearCredentials();
-      state = AuthState(
-        status: AuthStatus.unauthenticated,
-        serverConfig: config,
-        errorMessage: err.userMessage,
-      );
     } on ApiError catch (err) {
+      if (err is UnauthorizedApiError || err is ForbiddenApiError) {
+        await tokenStore.clearSession();
+        _clearActiveCredentials();
+        state = AuthState(
+          status: AuthStatus.unauthenticated,
+          serverConfig: config,
+          errorMessage: err.userMessage,
+        );
+        return;
+      }
       // Offline / unreachable server: keep cached hiker session usable in airplane mode.
       if (cachedProfile != null) {
         state = AuthState(
@@ -161,17 +168,13 @@ class AuthController extends Notifier<AuthState> {
     final authApi = ref.read(authApiProvider);
     final health = await authApi.checkHealth(effectiveRawUrl);
     if (!health.ok || health.config == null) {
-      state = state.copyWith(
-        status: AuthStatus.unauthenticated,
-        errorMessage: health.errorMessage,
-      );
+      _failSignIn(errorMessage: health.errorMessage);
       return;
     }
 
     final config = health.config!;
     await ref.read(serverConfigStoreProvider).save(config);
-    final sessionCtx = ref.read(authSessionContextProvider);
-    sessionCtx.apiBaseUrl = config.apiBaseUrl;
+    ref.read(authSessionContextProvider).apiBaseUrl = config.apiBaseUrl;
     state = state.copyWith(serverConfig: config);
 
     final pkce = generatePkcePair();
@@ -189,14 +192,10 @@ class AuthController extends Notifier<AuthState> {
             callbackScheme: mobileCallbackScheme,
           );
     } on SsoCancelledException {
-      state = state.copyWith(
-        status: AuthStatus.unauthenticated,
-        noticeMessage: 'Anulowano logowanie.',
-      );
+      _failSignIn(noticeMessage: 'Anulowano logowanie.');
       return;
     } catch (_) {
-      state = state.copyWith(
-        status: AuthStatus.unauthenticated,
+      _failSignIn(
         errorMessage: 'Nie udało się otworzyć przeglądarki logowania.',
       );
       return;
@@ -204,19 +203,13 @@ class AuthController extends Notifier<AuthState> {
 
     final callbackError = callbackUri.queryParameters['error'];
     if (callbackError != null && callbackError.isNotEmpty) {
-      state = state.copyWith(
-        status: AuthStatus.unauthenticated,
-        errorMessage: mapSsoErrorCode(callbackError),
-      );
+      _failSignIn(errorMessage: mapSsoErrorCode(callbackError));
       return;
     }
 
     final code = callbackUri.queryParameters['code'];
     if (code == null || code.isEmpty) {
-      state = state.copyWith(
-        status: AuthStatus.unauthenticated,
-        errorMessage: mapSsoErrorCode('oidc_failed'),
-      );
+      _failSignIn(errorMessage: mapSsoErrorCode('oidc_failed'));
       return;
     }
 
@@ -234,13 +227,7 @@ class AuthController extends Notifier<AuthState> {
             expiresAt: session.expiresAt,
             cachedUserJson: session.user.toCacheJson(),
           );
-      sessionCtx.bearerToken = session.sessionToken;
-      ref
-          .read(mapNetworkAuthProvider)
-          .setCredentials(
-            apiBaseUrl: config.apiBaseUrl,
-            token: session.sessionToken,
-          );
+      _setActiveCredentials(config.apiBaseUrl, session.sessionToken);
       state = AuthState(
         status: AuthStatus.authenticated,
         user: session.user,
@@ -248,10 +235,7 @@ class AuthController extends Notifier<AuthState> {
         connectionMode: ConnectionMode.online,
       );
     } on ApiError catch (err) {
-      state = state.copyWith(
-        status: AuthStatus.unauthenticated,
-        errorMessage: err.userMessage,
-      );
+      _failSignIn(errorMessage: err.userMessage);
     }
   }
 
@@ -317,8 +301,7 @@ class AuthController extends Notifier<AuthState> {
 
   Future<void> _revokeLocalSession() async {
     await ref.read(tokenStoreProvider).clearSession();
-    ref.read(authSessionContextProvider).bearerToken = null;
-    ref.read(mapNetworkAuthProvider).clearCredentials();
+    _clearActiveCredentials();
     ref.read(realtimeClientProvider).stop();
     unawaited(_clearLocalCacheSafely());
   }
@@ -343,5 +326,18 @@ class AuthController extends Notifier<AuthState> {
   void clearMessages() {
     if (state.errorMessage == null && state.noticeMessage == null) return;
     state = state.copyWith(errorMessage: null, noticeMessage: null);
+  }
+
+  /// Updates the in-memory and Keystore-cached `UserProfile.mapSettings` after local or WS sync.
+  Future<void> updateCachedMapSettings(UserMapSettings mapSettings) async {
+    final user = state.user;
+    if (user == null || user.mapSettings == mapSettings) return;
+    final updatedUser = user.copyWith(mapSettings: mapSettings);
+    state = state.copyWith(user: updatedUser);
+    try {
+      await ref
+          .read(tokenStoreProvider)
+          .updateCachedUserJson(updatedUser.toCacheJson());
+    } catch (_) {}
   }
 }

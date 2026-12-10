@@ -16,6 +16,7 @@ class RouteElevationChart extends StatelessWidget {
     required this.scrubPoint,
     required this.activePoiId,
     required this.onScrubChanged,
+    this.routeColor,
   });
 
   final List<ElevationSample>? profile;
@@ -24,11 +25,16 @@ class RouteElevationChart extends StatelessWidget {
   final RouteHoverPoint? scrubPoint;
   final String? activePoiId;
   final void Function(double? distanceM, {String? poiId}) onScrubChanged;
+  final Color? routeColor;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.ridgeTokens;
     final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final effectiveRouteColor = routeColor != null
+        ? RouteColors.adaptForChartSurface(routeColor!, isDark: isDark)
+        : tokens.accent;
 
     if (profile == null || profile!.length < 2) {
       return RidgeSectionSurface(
@@ -124,6 +130,7 @@ class RouteElevationChart extends StatelessWidget {
                         scrubPoint: scrubPoint,
                         activePoiId: activePoi?.poi.id,
                         tokens: tokens,
+                        routeColor: effectiveRouteColor,
                         textScaler: MediaQuery.textScalerOf(context),
                       ),
                     ),

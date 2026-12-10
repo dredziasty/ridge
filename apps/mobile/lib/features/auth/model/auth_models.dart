@@ -1,6 +1,63 @@
 import 'dart:convert';
 
 import '../../../shared/api/server_config.dart';
+import '../../../shared/ui/route_colors.dart';
+
+/// Server-synced user map preferences (shared between Ridge Web and Mobile).
+class UserMapSettings {
+  const UserMapSettings({
+    this.planningRouteColor = RouteColors.defaultPlanningHex,
+    this.displayRouteColor = RouteColors.defaultDisplayHex,
+  });
+
+  static const UserMapSettings defaults = UserMapSettings();
+
+  factory UserMapSettings.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return defaults;
+    return UserMapSettings(
+      planningRouteColor: RouteColors.sanitizeHex(
+        json['planning_route_color'] is String
+            ? json['planning_route_color'] as String
+            : null,
+        fallback: RouteColors.defaultPlanningHex,
+      ),
+      displayRouteColor: RouteColors.sanitizeHex(
+        json['display_route_color'] is String
+            ? json['display_route_color'] as String
+            : null,
+        fallback: RouteColors.defaultDisplayHex,
+      ),
+    );
+  }
+
+  final String planningRouteColor;
+  final String displayRouteColor;
+
+  UserMapSettings copyWith({
+    String? planningRouteColor,
+    String? displayRouteColor,
+  }) {
+    return UserMapSettings(
+      planningRouteColor: planningRouteColor ?? this.planningRouteColor,
+      displayRouteColor: displayRouteColor ?? this.displayRouteColor,
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'planning_route_color': planningRouteColor,
+    'display_route_color': displayRouteColor,
+  };
+
+  @override
+  bool operator ==(Object other) {
+    return other is UserMapSettings &&
+        other.planningRouteColor == planningRouteColor &&
+        other.displayRouteColor == displayRouteColor;
+  }
+
+  @override
+  int get hashCode => Object.hash(planningRouteColor, displayRouteColor);
+}
 
 enum UserRole {
   admin,
@@ -23,12 +80,24 @@ class UserProfile {
     required this.username,
     required this.displayName,
     required this.role,
+    this.mapSettings = UserMapSettings.defaults,
   });
 
   final String id;
   final String username;
   final String displayName;
   final UserRole role;
+  final UserMapSettings mapSettings;
+
+  UserProfile copyWith({UserMapSettings? mapSettings}) {
+    return UserProfile(
+      id: id,
+      username: username,
+      displayName: displayName,
+      role: role,
+      mapSettings: mapSettings ?? this.mapSettings,
+    );
+  }
 
   String get effectiveName =>
       displayName.trim().isNotEmpty ? displayName.trim() : username;
@@ -52,6 +121,7 @@ class UserProfile {
       'username': username,
       'display_name': displayName,
       'role': role.rawValue,
+      'map_settings': mapSettings.toJson(),
     });
   }
 
@@ -74,11 +144,12 @@ class UserProfile {
         other.id == id &&
         other.username == username &&
         other.displayName == displayName &&
-        other.role == role;
+        other.role == role &&
+        other.mapSettings == mapSettings;
   }
 
   @override
-  int get hashCode => Object.hash(id, username, displayName, role);
+  int get hashCode => Object.hash(id, username, displayName, role, mapSettings);
 }
 
 extension _StringPrefix on String {
@@ -107,6 +178,7 @@ class UserProfileDto {
     required this.username,
     required this.displayName,
     required this.role,
+    required this.mapSettings,
   });
 
   factory UserProfileDto.fromJson(Map<String, dynamic> json) {
@@ -120,11 +192,16 @@ class UserProfileDto {
     }
     final displayName = json['display_name'];
     final role = json['role'];
+    final rawMapSettings = json['map_settings'];
+    final mapSettings = rawMapSettings is Map<Object?, Object?>
+        ? UserMapSettings.fromJson(Map<String, dynamic>.from(rawMapSettings))
+        : UserMapSettings.defaults;
     return UserProfileDto(
       id: id,
       username: username,
       displayName: displayName is String ? displayName : '',
       role: role is String ? role : 'user',
+      mapSettings: mapSettings,
     );
   }
 
@@ -132,6 +209,7 @@ class UserProfileDto {
   final String username;
   final String displayName;
   final String role;
+  final UserMapSettings mapSettings;
 
   UserProfile toDomain() {
     return UserProfile(
@@ -139,6 +217,7 @@ class UserProfileDto {
       username: username,
       displayName: displayName,
       role: UserRole.fromRaw(role),
+      mapSettings: mapSettings,
     );
   }
 }

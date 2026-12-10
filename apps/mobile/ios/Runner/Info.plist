@@ -40,8 +40,18 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Ridge używa aparatu, aby dodawać geotagowane zdjęcia ze szlaku do Twoich tras.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Ridge używa lokalizacji GPS w tle, aby rejestrować przebieg trasy i prowadzić nawigację przy zablokowanym ekranie.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Ridge używa lokalizacji GPS, aby pokazać Twoje położenie i kierunek na mapie szlaków.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Ridge potrzebuje dostępu do galerii, aby dołączać zapisane zdjęcia do Twoich tras.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

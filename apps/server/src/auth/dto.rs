@@ -1,7 +1,28 @@
-use super::model::{PeerUser, Role, UserProfile};
+use super::model::{MapSettingsPatch, PeerUser, Role, UserProfile};
 use serde::{Deserialize, Serialize};
 
 pub use super::model::UserMapSettings as UserMapSettingsDto;
+
+#[derive(Debug, Default, Clone, Deserialize)]
+pub struct PatchUserMapSettingsDto {
+    pub basemap: Option<String>,
+    pub is_3d: Option<bool>,
+    pub exaggeration: Option<f64>,
+    pub planning_route_color: Option<String>,
+    pub display_route_color: Option<String>,
+}
+
+impl From<PatchUserMapSettingsDto> for MapSettingsPatch {
+    fn from(dto: PatchUserMapSettingsDto) -> Self {
+        Self {
+            basemap: dto.basemap,
+            is_3d: dto.is_3d,
+            exaggeration: dto.exaggeration,
+            planning_route_color: dto.planning_route_color,
+            display_route_color: dto.display_route_color,
+        }
+    }
+}
 
 #[derive(Debug, Default, Deserialize)]
 pub struct LoginParams {

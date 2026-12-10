@@ -7,7 +7,6 @@ import { findWaypointInsertIndex } from "@/shared/geo/distance";
 import { mapState } from "@/features/map/state/map.svelte";
 import type { StudioConfig } from "@/features/studio/model/studioTypes";
 import type { RouteAccessRole } from "../api/routesApi";
-import { ROUTE_COLORS } from "./routeConstants";
 import {
   buildOutAndBackProfile,
   reverseElevationProfile,
@@ -38,7 +37,6 @@ export class RouteEditorState {
   isSaving = $state(false);
   isRefreshingElevation = $state(false);
   isGpxTrack = $state(false);
-  routeColor = $state<string>(ROUTE_COLORS[0].value);
 
   activeRouteId = $state<string | null>(null);
   activeRouteAccessRole = $state<RouteAccessRole>("owner");

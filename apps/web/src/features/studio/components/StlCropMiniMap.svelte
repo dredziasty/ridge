@@ -17,6 +17,7 @@
     setupCropMiniMapLayers,
     syncCropFootprintLayers,
     syncMiniMapPlaces,
+    syncMiniMapRouteColor,
   } from "../engine/cropMiniMapLayers";
   import type { BaseShape, DemCropQuery, RoutePlace } from "../model/studioTypes";
 
@@ -114,7 +115,7 @@
     });
 
     m.once("style.load", () => {
-      setupCropMiniMapLayers(m);
+      setupCropMiniMapLayers(m, untrack(() => mapState.displayRouteColor));
       styleReady = true;
       fitToFootprint(false);
     });
@@ -185,6 +186,12 @@
     if (!map || !styleReady) return;
     syncMiniMapPlaces(map, places, selected);
   });
+
+  $effect(() => {
+    const color = mapState.displayRouteColor;
+    if (!map || !styleReady) return;
+    syncMiniMapRouteColor(map, color);
+  });
 </script>
 
 {#if routeCoords.length >= 2}
@@ -201,8 +208,8 @@
       class="pointer-events-none absolute top-2 left-2 z-10 flex items-center gap-2 rounded-sm border border-line bg-glass/90 px-2 py-0.5 font-mono text-[10px] text-ink backdrop-blur-sm tabular-nums"
     >
       <span>{dimensionsLabel}</span>
-      <span class="inline-flex items-center gap-1 text-sky-400">
-        <span class="inline-block h-0.5 w-2.5 rounded-full bg-sky-400"></span>
+      <span class="inline-flex items-center gap-1 text-info">
+        <span class="inline-block h-0.5 w-2.5 rounded-full bg-info"></span>
         <span>przód</span>
       </span>
     </div>

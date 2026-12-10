@@ -343,10 +343,14 @@ void main() {
 
         String? pickedBasemap;
         bool? toggledTrails;
+        String? pickedPlanningColor;
+        String? pickedDisplayColor;
 
         for (final theme in [RidgeTheme.dark(), RidgeTheme.light()]) {
           pickedBasemap = null;
           toggledTrails = null;
+          pickedPlanningColor = null;
+          pickedDisplayColor = null;
           await tester.pumpWidget(
             MaterialApp(
               theme: theme,
@@ -370,6 +374,8 @@ void main() {
                   onSelectBasemap: (id) => pickedBasemap = id,
                   onToggleVectorTrails: (v) => toggledTrails = v,
                   onRetryLoad: () {},
+                  onPlanningColorChanged: (hex) => pickedPlanningColor = hex,
+                  onDisplayColorChanged: (hex) => pickedDisplayColor = hex,
                 ),
               ),
             ),
@@ -378,10 +384,21 @@ void main() {
 
           expect(find.text('Warstwy mapy'), findsOneWidget);
           expect(find.text('Szlaki piesze'), findsOneWidget);
+          expect(find.text('Kolory tras'), findsOneWidget);
           expect(find.text('Freemap Outdoor'), findsOneWidget);
           expect(find.text('OpenStreetMap'), findsOneWidget);
           expect(find.text('© Freemap Slovakia'), findsNothing);
           expect(find.text('z16'), findsNothing);
+
+          await tester.ensureVisible(find.byTooltip('Błękit lodowcowy').first);
+          await tester.pumpAndSettle();
+          await tester.tap(find.byTooltip('Błękit lodowcowy').first);
+          await tester.ensureVisible(find.byTooltip('Morski turkus').last);
+          await tester.pumpAndSettle();
+          await tester.tap(find.byTooltip('Morski turkus').last);
+          await tester.pump();
+          expect(pickedPlanningColor, '#0ea5e9');
+          expect(pickedDisplayColor, '#14b8a6');
 
           await tester.ensureVisible(find.text('OpenStreetMap'));
           await tester.pumpAndSettle();

@@ -18,6 +18,7 @@ class PlannerToolbar extends StatefulWidget {
     required this.onClear,
     required this.onClose,
     required this.onSave,
+    this.routeColor,
   });
 
   final RoutePlannerState state;
@@ -26,6 +27,7 @@ class PlannerToolbar extends StatefulWidget {
   final VoidCallback onClear;
   final VoidCallback onClose;
   final VoidCallback onSave;
+  final Color? routeColor;
 
   @override
   State<PlannerToolbar> createState() => _PlannerToolbarState();
@@ -42,57 +44,67 @@ class _PlannerToolbarState extends State<PlannerToolbar> {
     final stats = state.elevationStats;
     final profile = state.elevationProfile;
     final hasProfile = profile != null && profile.length >= 2;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final chartColor = widget.routeColor != null
+        ? RouteColors.adaptForChartSurface(widget.routeColor!, isDark: isDark)
+        : tokens.accent;
 
-    return Material(
-      color: tokens.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(RidgeTokens.radiusLg),
-        ),
-        side: BorderSide(color: tokens.line),
+    const topRadius = BorderRadius.vertical(
+      top: Radius.circular(RidgeTokens.radiusLg),
+    );
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tokens.surface,
+        borderRadius: topRadius,
+        border: Border(top: BorderSide(color: tokens.line)),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (state.isRouting)
-              LinearProgressIndicator(
-                minHeight: 2,
-                backgroundColor: tokens.elevated,
-                valueColor: AlwaysStoppedAnimation<Color>(tokens.accent),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildTelemetryHeader(
+      child: ClipRRect(
+        borderRadius: topRadius,
+        child: Material(
+          type: MaterialType.transparency,
+          child: SafeArea(
+            top: false,
+            left: false,
+            right: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (state.isRouting)
+                  LinearProgressIndicator(
+                    minHeight: 2,
+                    backgroundColor: tokens.elevated,
+                    valueColor: AlwaysStoppedAnimation<Color>(tokens.accent),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 6, 0),
+                  child: _buildTelemetryHeader(
                     tokens,
                     textTheme,
                     state,
                     stats,
                     hasProfile: hasProfile,
                   ),
-                  if (_showProfile && hasProfile) ...[
-                    const SizedBox(height: 10),
-                    SizedBox(
+                ),
+                if (_showProfile && hasProfile)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: SizedBox(
                       height: 76,
                       child: CustomPaint(
                         painter: MiniElevationPainter(
                           profile: profile,
-                          lineColor: tokens.accent,
-                          fillColor: tokens.accentSoft,
+                          lineColor: chartColor,
+                          fillColor: chartColor.withValues(alpha: 0.16),
                           gridColor: tokens.lineSubtle,
                         ),
                       ),
                     ),
-                  ],
-                  const SizedBox(height: 8),
-                  Row(
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: Row(
                     children: [
                       Expanded(
                         child: SingleChildScrollView(
@@ -125,7 +137,7 @@ class _PlannerToolbarState extends State<PlannerToolbar> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 12),
                       RidgePrimaryButton(
                         label: 'Zapisz',
                         fullWidth: false,
@@ -133,10 +145,10 @@ class _PlannerToolbarState extends State<PlannerToolbar> {
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -241,22 +253,23 @@ class _PlannerIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.ridgeTokens;
     final enabled = onPressed != null;
-    final bg = active ? tokens.accentSoft : tokens.elevated;
+    final bg = active
+        ? tokens.accentSoft
+        : (enabled ? tokens.elevated : tokens.elevated.withValues(alpha: 0.45));
     final fg = active
         ? tokens.accent
         : (enabled ? tokens.ink : tokens.inkMuted.withValues(alpha: 0.45));
+    final borderColor = active
+        ? tokens.accent.withValues(alpha: 0.5)
+        : (enabled ? tokens.line : tokens.lineSubtle);
 
     return Tooltip(
       message: tooltip,
       child: Material(
         color: bg,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(RidgeTokens.radiusSm),
-          side: BorderSide(
-            color: active
-                ? tokens.accent.withValues(alpha: 0.45)
-                : tokens.lineSubtle,
-          ),
+          borderRadius: BorderRadius.circular(RidgeTokens.radiusMd),
+          side: BorderSide(color: borderColor),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

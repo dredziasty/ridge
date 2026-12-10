@@ -13,6 +13,6 @@ pub use oidc_flow::{
 #[cfg(test)]
 pub use session::{create_test_bearer_session, delete_test_user};
 pub use session::{
-    auth_status, cleanup_expired, get_user_profile, list_peer_users, revoke_all_user_sessions,
-    update_map_settings, validate_session,
+    auth_status, cleanup_expired, get_user_profile, list_peer_users, patch_map_settings,
+    revoke_all_user_sessions, update_map_settings, validate_session,
 };

@@ -16,7 +16,11 @@ List<Layer> buildMapOverlayLayers({
   List<GeoCoord> plannedWaypoints = const <GeoCoord>[],
   GeoCoord? navScrubCoord,
   PlaceResult? selectedPlace,
+  Color? displayRouteColor,
+  Color? planningRouteColor,
 }) {
+  final displayColor = displayRouteColor ?? tokens.accent;
+  final planningColor = planningRouteColor ?? tokens.accent;
   final overlayLine =
       activeRouteOverlay != null && activeRouteOverlay.coords.length >= 2
       ? [
@@ -36,12 +40,43 @@ List<Layer> buildMapOverlayLayers({
       ? [for (final c in plannedRouteCoords) Geographic(lon: c.lon, lat: c.lat)]
       : null;
 
-  final waypointPoints = [
-    for (final w in plannedWaypoints)
-      Feature<Point>(
-        geometry: Point(Geographic(lon: w.lon, lat: w.lat)),
-      ),
-  ];
+  final startWaypoint = plannedWaypoints.isNotEmpty
+      ? <Feature<Point>>[
+          Feature<Point>(
+            geometry: Point(
+              Geographic(
+                lon: plannedWaypoints.first.lon,
+                lat: plannedWaypoints.first.lat,
+              ),
+            ),
+          ),
+        ]
+      : const <Feature<Point>>[];
+  final viaWaypoints = plannedWaypoints.length > 2
+      ? [
+          for (var i = 1; i < plannedWaypoints.length - 1; i++)
+            Feature<Point>(
+              geometry: Point(
+                Geographic(
+                  lon: plannedWaypoints[i].lon,
+                  lat: plannedWaypoints[i].lat,
+                ),
+              ),
+            ),
+        ]
+      : const <Feature<Point>>[];
+  final endWaypoint = plannedWaypoints.length >= 2
+      ? <Feature<Point>>[
+          Feature<Point>(
+            geometry: Point(
+              Geographic(
+                lon: plannedWaypoints.last.lon,
+                lat: plannedWaypoints.last.lat,
+              ),
+            ),
+          ),
+        ]
+      : const <Feature<Point>>[];
 
   return <Layer>[
     if (overlayLine != null) ...[
@@ -62,7 +97,7 @@ List<Layer> buildMapOverlayLayers({
         polylines: [
           Feature<LineString>(geometry: LineString.from(overlayLine)),
         ],
-        color: Expression.literal(tokens.accent),
+        color: Expression.literal(displayColor),
         width: const Expression.literal(4.0),
       ),
       CircleLayer(
@@ -77,7 +112,7 @@ List<Layer> buildMapOverlayLayers({
         id: 'ridge-active-route-end',
         points: [Feature<Point>(geometry: Point(overlayLine.last))],
         radius: const Expression.literal(6.0),
-        color: Expression.literal(tokens.accent),
+        color: Expression.literal(displayColor),
         strokeWidth: const Expression.literal(2.0),
         strokeColor: Expression.literal(tokens.surface),
       ),
@@ -122,18 +157,36 @@ List<Layer> buildMapOverlayLayers({
         polylines: [
           Feature<LineString>(geometry: LineString.from(plannedLine)),
         ],
-        color: Expression.literal(tokens.accent),
+        color: Expression.literal(planningColor),
         width: const Expression.literal(4.0),
       ),
     ],
-    if (waypointPoints.isNotEmpty)
+    if (viaWaypoints.isNotEmpty)
       CircleLayer(
-        id: 'ridge-planned-waypoints',
-        points: waypointPoints,
-        radius: const Expression.literal(7.0),
-        color: Expression.literal(tokens.accent),
+        id: 'ridge-planned-waypoints-via',
+        points: viaWaypoints,
+        radius: const Expression.literal(6.0),
+        color: const Expression.literal(Colors.white),
         strokeWidth: const Expression.literal(2.5),
-        strokeColor: Expression.literal(tokens.surface),
+        strokeColor: Expression.literal(planningColor),
+      ),
+    if (startWaypoint.isNotEmpty)
+      CircleLayer(
+        id: 'ridge-planned-waypoints-start',
+        points: startWaypoint,
+        radius: const Expression.literal(7.0),
+        color: Expression.literal(tokens.success),
+        strokeWidth: const Expression.literal(2.5),
+        strokeColor: const Expression.literal(Colors.white),
+      ),
+    if (endWaypoint.isNotEmpty)
+      CircleLayer(
+        id: 'ridge-planned-waypoints-end',
+        points: endWaypoint,
+        radius: const Expression.literal(7.0),
+        color: Expression.literal(planningColor),
+        strokeWidth: const Expression.literal(2.5),
+        strokeColor: const Expression.literal(Colors.white),
       ),
     if (navScrubCoord != null)
       CircleLayer(

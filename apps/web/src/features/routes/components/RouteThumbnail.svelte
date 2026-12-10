@@ -4,9 +4,11 @@
   let {
     path = null,
     active = false,
+    routeColor = "var(--color-accent)",
   }: {
     path?: string | null;
     active?: boolean;
+    routeColor?: string;
   } = $props();
 
   type Point = { x: number; y: number };
@@ -41,7 +43,7 @@
   class={[
     "flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm border transition-colors",
     active
-      ? "border-accent/55 bg-canvas/85 text-accent"
+      ? "border-accent/55 bg-canvas/85"
       : "border-line-subtle bg-surface/80 text-ink-secondary group-hover:border-line group-hover:text-ink",
   ]}
   aria-hidden="true"
@@ -51,7 +53,7 @@
       <path
         d={path}
         fill="none"
-        stroke="currentColor"
+        stroke={active ? routeColor : "currentColor"}
         stroke-width="2.6"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -61,14 +63,14 @@
           cx={endpoints.start.x}
           cy={endpoints.start.y}
           r={endpoints.isLoop ? 2.6 : 2.1}
-          class={active ? "fill-emerald-400" : "fill-emerald-500/85"}
+          fill="var(--color-success)"
         />
         {#if !endpoints.isLoop}
           <circle
             cx={endpoints.end.x}
             cy={endpoints.end.y}
             r="2.1"
-            class={active ? "fill-accent" : "fill-current"}
+            fill={routeColor}
           />
         {/if}
       {/if}

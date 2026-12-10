@@ -18,6 +18,10 @@ class LayerSelectorSheet extends StatelessWidget {
     required this.onSelectBasemap,
     required this.onToggleVectorTrails,
     required this.onRetryLoad,
+    this.planningRouteColorHex = RouteColors.defaultPlanningHex,
+    this.displayRouteColorHex = RouteColors.defaultDisplayHex,
+    this.onPlanningColorChanged,
+    this.onDisplayColorChanged,
   });
 
   final Map<String, List<BasemapProvider>> groupedBasemaps;
@@ -29,6 +33,10 @@ class LayerSelectorSheet extends StatelessWidget {
   final ValueChanged<String> onSelectBasemap;
   final ValueChanged<bool> onToggleVectorTrails;
   final VoidCallback onRetryLoad;
+  final String planningRouteColorHex;
+  final String displayRouteColorHex;
+  final ValueChanged<String>? onPlanningColorChanged;
+  final ValueChanged<String>? onDisplayColorChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +111,16 @@ class LayerSelectorSheet extends StatelessWidget {
                         isLoading: isLoading,
                         onChanged: onToggleVectorTrails,
                       ),
+                      if (onPlanningColorChanged != null &&
+                          onDisplayColorChanged != null) ...[
+                        const SizedBox(height: 14),
+                        _RouteColorsCard(
+                          planningHex: planningRouteColorHex,
+                          displayHex: displayRouteColorHex,
+                          onPlanningChanged: onPlanningColorChanged!,
+                          onDisplayChanged: onDisplayColorChanged!,
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       if (errorMessage != null) ...[
                         RidgeInlineBanner(
@@ -220,6 +238,50 @@ class _VectorTrailsToggleCard extends StatelessWidget {
                   isLoading ? 'Ładowanie…' : 'Niedostępne na serwerze',
                   style: textTheme.bodySmall,
                 ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RouteColorsCard extends StatelessWidget {
+  const _RouteColorsCard({
+    required this.planningHex,
+    required this.displayHex,
+    required this.onPlanningChanged,
+    required this.onDisplayChanged,
+  });
+
+  final String planningHex;
+  final String displayHex;
+  final ValueChanged<String> onPlanningChanged;
+  final ValueChanged<String> onDisplayChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.ridgeTokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tokens.elevated,
+        borderRadius: BorderRadius.circular(RidgeTokens.radiusMd),
+        border: Border.all(color: tokens.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Kolory tras', style: textTheme.titleSmall),
+            const SizedBox(height: 10),
+            RouteColorPickerSection(
+              planningHex: planningHex,
+              displayHex: displayHex,
+              onPlanningChanged: onPlanningChanged,
+              onDisplayChanged: onDisplayChanged,
+            ),
+          ],
         ),
       ),
     );

@@ -22,6 +22,7 @@ class LiveElevationSheet extends StatelessWidget {
     required this.isExpanded,
     required this.onToggleExpanded,
     required this.onScrubChanged,
+    this.routeColor,
   });
 
   final String routeName;
@@ -33,6 +34,7 @@ class LiveElevationSheet extends StatelessWidget {
   final bool isExpanded;
   final VoidCallback onToggleExpanded;
   final ValueChanged<double?> onScrubChanged;
+  final Color? routeColor;
 
   bool get _hasProfile => profile != null && profile!.length >= 2;
 
@@ -40,6 +42,10 @@ class LiveElevationSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.ridgeTokens;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final effectiveColor = routeColor != null
+        ? RouteColors.adaptForChartSurface(routeColor!, isDark: isDark)
+        : tokens.accent;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -89,6 +95,7 @@ class LiveElevationSheet extends StatelessWidget {
                       padding: const EdgeInsets.only(right: 10, bottom: 8),
                       child: _ProgressHairline(
                         fraction: progress.progressFraction,
+                        color: effectiveColor,
                       ),
                     ),
                     Row(
@@ -138,6 +145,7 @@ class LiveElevationSheet extends StatelessWidget {
                         totalCoordsDistanceM: totalCoordsDistanceM,
                         progress: progress,
                         scrubPreview: scrubPreview,
+                        routeColor: effectiveColor,
                         onScrubChanged: onScrubChanged,
                       ),
                     )
@@ -151,9 +159,10 @@ class LiveElevationSheet extends StatelessWidget {
 }
 
 class _ProgressHairline extends StatelessWidget {
-  const _ProgressHairline({required this.fraction});
+  const _ProgressHairline({required this.fraction, required this.color});
 
   final double fraction;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +182,7 @@ class _ProgressHairline extends StatelessWidget {
                   top: 0,
                   bottom: 0,
                   width: width,
-                  child: ColoredBox(color: tokens.accent),
+                  child: ColoredBox(color: color),
                 ),
               ],
             );
@@ -191,6 +200,7 @@ class _LiveSplitScrubChart extends StatelessWidget {
     required this.totalCoordsDistanceM,
     required this.progress,
     required this.scrubPreview,
+    required this.routeColor,
     required this.onScrubChanged,
   });
 
@@ -199,6 +209,7 @@ class _LiveSplitScrubChart extends StatelessWidget {
   final double totalCoordsDistanceM;
   final NavProgress progress;
   final ScrubPreview? scrubPreview;
+  final Color routeColor;
   final ValueChanged<double?> onScrubChanged;
 
   @override
@@ -256,6 +267,7 @@ class _LiveSplitScrubChart extends StatelessWidget {
                   liveElevationM: liveElevationM,
                   scrubPreview: scrubPreview,
                   tokens: tokens,
+                  routeColor: routeColor,
                   textScaler: MediaQuery.textScalerOf(context),
                 ),
               ),

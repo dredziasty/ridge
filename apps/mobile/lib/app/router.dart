@@ -8,6 +8,7 @@ import '../features/auth/state/auth_controller.dart';
 import '../features/map/screens/map_screen.dart';
 import '../features/profile/screens/offline_packs_screen.dart';
 import '../features/profile/screens/profile_screen.dart';
+import '../features/profile/screens/recording_settings_screen.dart';
 import '../features/profile/screens/sync_queue_screen.dart';
 import '../features/routes/screens/route_detail_screen.dart';
 import '../features/routes/screens/routes_list_screen.dart';
@@ -115,6 +116,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'sync-queue',
                     builder: (context, state) => const SyncQueueScreen(),
+                  ),
+                  GoRoute(
+                    path: 'recording-settings',
+                    builder: (context, state) =>
+                        const RecordingSettingsScreen(),
                   ),
                 ],
               ),

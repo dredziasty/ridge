@@ -85,6 +85,10 @@ void main() {
         parseRealtimeEvent('{"type":"map_config_changed"}'),
         isA<RealtimeMapConfigChangedEvent>(),
       );
+      expect(
+        parseRealtimeEvent('{"type":"user_map_settings_changed"}'),
+        isA<RealtimeUserMapSettingsChangedEvent>(),
+      );
       expect(parseRealtimeEvent('not-json'), isNull);
     });
   });

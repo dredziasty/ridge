@@ -26,6 +26,13 @@ colors:
   glacier-info-soft: "rgba(56, 189, 248, 0.16)"
   pine-success: "#22c55e"
   pine-success-soft: "rgba(34, 197, 94, 0.16)"
+  route-orange: "#f97316"
+  route-magenta: "#ec4899"
+  route-cyan: "#0ea5e9"
+  route-violet: "#a855f7"
+  route-teal: "#14b8a6"
+  route-crimson: "#ef4444"
+  route-amber: "#f59e0b"
 typography:
   display:
     fontFamily: "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace"
@@ -221,12 +228,21 @@ A dark geological slate palette engineered to stay neutral behind colorful topog
 - **Pure White** (`pure-white`): Reserved strictly for crisp legibility on solid Alpine Trail Orange or Ridge Danger fills and the switch thumb knob.
 
 ### Semantic Status
-- **Ridge Danger / Hover / Soft** (`ridge-danger`, `ridge-danger-hover`, `ridge-danger-soft`): Destructive actions (route deletion, leaving shared routes), validation errors, and error alert banners.
-- **Amber Warning / Soft** (`amber-warning`, `amber-warning-soft`): Print queue tags ("Do wydruku"), DFM printability cautions, and remote geometry conflict notices.
-- **Glacier Info / Soft** (`glacier-info`, `glacier-info-soft`): Shared route badges, viewer-only indicators, photo journal indicators, and real-time sync notifications.
-- **Pine Success / Soft** (`pine-success`, `pine-success-soft`): Completed print badges ("Wydrukowano") and autosave confirmation states.
+- **Ridge Danger / Hover / Soft** (`ridge-danger`, `ridge-danger-hover`, `ridge-danger-soft`): Destructive actions (route deletion, leaving shared routes), validation errors, steep climb warnings (`>= 12%` grade), and error alert banners.
+- **Amber Warning / Soft** (`amber-warning`, `amber-warning-soft`): Print queue tags ("Do wydruku"), DFM printability cautions, peak POI elevation markers, and remote geometry conflict notices.
+- **Glacier Info / Soft** (`glacier-info`, `glacier-info-soft`): Shared route badges, viewer-only indicators, photo journal indicators, hut POI elevation markers, steep descent readouts, and real-time sync notifications.
+- **Pine Success / Soft** (`pine-success`, `pine-success-soft`): Completed print badges ("Wydrukowano"), saddle POI elevation markers (unified with Ridge Mobile), route start markers, and autosave confirmation states.
+
+### Cartographic Route Palette (Synced Web ↔ Mobile)
+Defined in `apps/web/src/shared/geo/routeColors.ts` (mirrored verbatim on `apps/server` and `apps/mobile`), persisted per user in `users.map_settings` (`planning_route_color`, `display_route_color`), and synchronized in real time via `PATCH /auth/me/map-settings` and WebSocket `user_map_settings_changed`:
+- **Trail Blaze Orange** (`route-orange`, `#f97316`): Default `display_route_color` for saved routes, active map overlays, elevation profiles, route thumbnails, and 3D Studio crop mini-maps.
+- **Alpine Magenta** (`route-magenta`, `#ec4899`): Default `planning_route_color` for active trail-snapped route planning (`RoutePlannerTab`), chosen for zero collision with red/blue/green/yellow/black PTTK trails.
+- **Glacier Cyan** (`route-cyan`, `#0ea5e9`), **Ridge Violet** (`route-violet`, `#a855f7`), **Alpine Teal** (`route-teal`, `#14b8a6`), **Crimson** (`route-crimson`, `#ef4444`), and **Amber** (`route-amber`, `#f59e0b`): Curated high-visibility alternatives surfaced alongside a custom `#rrggbb` picker inside `MapControls` (`Warstwy` → `Kolory tras`: `Planowanie` + `Wyświetlanie`) and `RoutePlannerTab`.
+- **All-Routes Overview Layer Semantics:** On the global saved-routes overlay (`all-routes-line`), printed routes render in `pine-success` (`#22c55e`), planned-to-print routes render in `amber-warning` (`#f59e0b`), and regular saved routes follow the user's synced `display_route_color`.
 
 ### Named Rules
+**The Cartographic Route Color Separation Rule.** Route planning (`#ec4899` default) and saved route display (`#f97316` default) are separate user-synced cartographic colors propagating consistently across MapLibre layers, elevation profiles (`ElevationChartSvg`), route thumbnails (`RouteThumbnail`), and 3D Studio crop mini-maps (`StlCropMiniMap`), while application chrome remains strictly anchored to Alpine Trail Orange and Ridge semantic tokens (never raw Tailwind palette classes like `sky-*`, `emerald-*`, `amber-*`, `violet-*`, or orphan hexes).
+
 **The Trail Blaze Rule.** Alpine Trail Orange is reserved for primary action, active selection, and focus—never for decorative backgrounds, large card fills, or passive chrome. Like a painted trail marker on basalt rock, its clarity depends on restraint.
 
 **The Translucent Hairline Rule.** Structural boundaries on dark slate use white alpha steps (8%, 14%, 24%) rather than opaque gray hex borders so edges adapt cleanly over both solid surfaces and blurred map tiles.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T14:28:00.000Z",
+  "generatedAt": "2026-12-10T19:27:00.000Z",
   "title": "Design System: Ridge Mobile",
   "extensions": {
     "colorMeta": {
@@ -738,6 +738,41 @@
           "oklch(88% 0.095 48.2)",
           "oklch(96% 0.030 48.2)"
         ]
+      },
+      "route-orange": {
+        "role": "cartographic-route",
+        "displayName": "Trail Blaze Orange (Default Display)",
+        "canonical": "oklch(70.5% 0.213 47.6)"
+      },
+      "route-magenta": {
+        "role": "cartographic-route",
+        "displayName": "Alpine Magenta (Default Planning)",
+        "canonical": "oklch(65.6% 0.241 354.3)"
+      },
+      "route-cyan": {
+        "role": "cartographic-route",
+        "displayName": "Glacier Cyan",
+        "canonical": "oklch(68.5% 0.169 237.3)"
+      },
+      "route-violet": {
+        "role": "cartographic-route",
+        "displayName": "Ridge Violet",
+        "canonical": "oklch(62.7% 0.265 303.9)"
+      },
+      "route-teal": {
+        "role": "cartographic-route",
+        "displayName": "Alpine Teal",
+        "canonical": "oklch(70.4% 0.140 182.5)"
+      },
+      "route-crimson": {
+        "role": "cartographic-route",
+        "displayName": "Crimson",
+        "canonical": "oklch(63.7% 0.237 25.3)"
+      },
+      "route-amber": {
+        "role": "cartographic-route",
+        "displayName": "Amber",
+        "canonical": "oklch(76.9% 0.188 70.1)"
       }
     },
     "typographyMeta": {
@@ -936,6 +971,11 @@
       "Hybrid depth model keeping docked Material 3 surfaces flat (elevation: 0, zero surfaceTintColor) while elevating map HUD overlays with FrostedHudFrame blur and directional structural shadow."
     ],
     "rules": [
+      {
+        "name": "The Cartographic Route Color Separation Rule",
+        "body": "Route planning (#ec4899 default) and saved route display (#f97316 default) use separate user-synced route colors so interactive waypoint editing never collides with PTTK trail markings or underlying saved routes, while UI chrome remains anchored to Alpine/Daylight Trail Orange.",
+        "section": "colors"
+      },
       {
         "name": "The Trail Blaze Rule",
         "body": "Alpine Trail Orange (dark) and Daylight Trail Orange (light) are reserved for primary field actions, active navigation selection, focused inputs, GPS/compass indicators, and selected states—never for decorative backgrounds or passive chrome.",

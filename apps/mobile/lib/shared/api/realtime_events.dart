@@ -53,6 +53,10 @@ final class RealtimeMapConfigChangedEvent extends RealtimeEvent {
   const RealtimeMapConfigChangedEvent();
 }
 
+final class RealtimeUserMapSettingsChangedEvent extends RealtimeEvent {
+  const RealtimeUserMapSettingsChangedEvent();
+}
+
 final class RealtimeRecentPlacesChangedEvent extends RealtimeEvent {
   const RealtimeRecentPlacesChangedEvent();
 }
@@ -153,6 +157,7 @@ RealtimeEvent? parseRealtimeEvent(String rawFrame) {
       actorUserId: decoded['actor_user_id'] as String? ?? '',
     ),
     'map_config_changed' => const RealtimeMapConfigChangedEvent(),
+    'user_map_settings_changed' => const RealtimeUserMapSettingsChangedEvent(),
     'recent_places_changed' => const RealtimeRecentPlacesChangedEvent(),
     'photo_created' => RealtimePhotoCreatedEvent(
       routeId: decoded['route_id'] as String? ?? '',

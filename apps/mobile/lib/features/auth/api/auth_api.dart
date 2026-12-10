@@ -88,6 +88,18 @@ class AuthApi {
     }
   }
 
+  Future<UserMapSettings> patchMapSettings({
+    String? planningRouteColor,
+    String? displayRouteColor,
+  }) async {
+    final body = <String, Object?>{
+      'planning_route_color': ?planningRouteColor,
+      'display_route_color': ?displayRouteColor,
+    };
+    final json = await _client.patchJson('/auth/me/map-settings', body: body);
+    return UserMapSettings.fromJson(json);
+  }
+
   Future<LogoutResponseDto> logout() async {
     final json = await _client.postJson(
       '/auth/logout',

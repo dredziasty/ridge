@@ -17,15 +17,21 @@ class RouteThumbnail extends StatelessWidget {
     required this.thumbnailPath,
     this.size = 48,
     this.highlighted = false,
+    this.routeColor,
   });
 
   final String? thumbnailPath;
   final double size;
   final bool highlighted;
+  final Color? routeColor;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.ridgeTokens;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeColor = routeColor != null
+        ? RouteColors.adaptForChartSurface(routeColor!, isDark: isDark)
+        : tokens.accent;
     final parsed = _parsePoints(thumbnailPath);
 
     return ExcludeSemantics(
@@ -33,11 +39,13 @@ class RouteThumbnail extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: highlighted ? tokens.accentSoft : tokens.elevated,
+          color: highlighted
+              ? activeColor.withValues(alpha: 0.12)
+              : tokens.elevated,
           borderRadius: BorderRadius.circular(RidgeTokens.radiusSm),
           border: Border.all(
             color: highlighted
-                ? tokens.accent.withValues(alpha: 0.45)
+                ? activeColor.withValues(alpha: 0.45)
                 : tokens.lineSubtle,
           ),
         ),
@@ -45,11 +53,9 @@ class RouteThumbnail extends StatelessWidget {
             ? CustomPaint(
                 painter: _RouteThumbnailPainter(
                   points: parsed,
-                  strokeColor: highlighted
-                      ? tokens.accent
-                      : tokens.inkSecondary,
+                  strokeColor: highlighted ? activeColor : tokens.inkSecondary,
                   startColor: tokens.success,
-                  endColor: tokens.accent,
+                  endColor: activeColor,
                 ),
               )
             : Center(

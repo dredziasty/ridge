@@ -30,6 +30,8 @@ class MapCanvasProps {
     this.recordedTrackCoords = const <GeoCoord>[],
     this.plannedRouteCoords = const <GeoCoord>[],
     this.plannedWaypoints = const <GeoCoord>[],
+    this.displayRouteColor,
+    this.planningRouteColor,
     this.photoPins = const <MapPhotoPin>[],
     this.photoImageHeaders = const <String, String>{},
     this.onTapPhotoPin,
@@ -51,6 +53,8 @@ class MapCanvasProps {
   final List<GeoCoord> recordedTrackCoords;
   final List<GeoCoord> plannedRouteCoords;
   final List<GeoCoord> plannedWaypoints;
+  final Color? displayRouteColor;
+  final Color? planningRouteColor;
   final List<MapPhotoPin> photoPins;
   final Map<String, String> photoImageHeaders;
   final ValueChanged<MapPhotoPin>? onTapPhotoPin;
@@ -231,6 +235,8 @@ class _RidgeMapLibreCanvasState extends State<RidgeMapLibreCanvas> {
       plannedWaypoints: widget.props.plannedWaypoints,
       navScrubCoord: widget.props.navScrubCoord,
       selectedPlace: widget.props.selectedPlace,
+      displayRouteColor: widget.props.displayRouteColor,
+      planningRouteColor: widget.props.planningRouteColor,
     );
 
     return MapLibreMap(

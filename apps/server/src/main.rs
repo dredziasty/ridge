@@ -30,7 +30,8 @@ use dem::{DemConfig, DemService};
 use jobs::{JobConfig, JobQueue, JobRunner};
 use photos::{PhotoConfig, PhotoProcessJobHandler, PhotoProcessor};
 use realtime::{
-    EVENT_ADMIN_USERS_CHANGED, EVENT_DB_STATS_CHANGED, RealtimeHub, SessionRevokedReason,
+    EVENT_ADMIN_USERS_CHANGED, EVENT_DB_STATS_CHANGED, EVENT_USER_MAP_SETTINGS_CHANGED,
+    RealtimeHub, SessionRevokedReason,
 };
 use releases::ReleaseConfig;
 use ridge_cache::{CacheConfig, TieredTileCache};
@@ -160,6 +161,16 @@ async fn main() {
             realtime_for_auth
                 .revoke_user_sessions(user_id, SessionRevokedReason::BackchannelLogout);
             realtime_for_auth.notify_admins(EVENT_ADMIN_USERS_CHANGED);
+        }
+        AuthLifecycleEvent::MapSettingsChanged {
+            user_id,
+            origin_client_id,
+        } => {
+            realtime_for_auth.notify_users_excluding(
+                vec![user_id],
+                origin_client_id.as_deref(),
+                EVENT_USER_MAP_SETTINGS_CHANGED,
+            );
         }
     });
 

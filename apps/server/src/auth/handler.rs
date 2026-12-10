@@ -6,7 +6,7 @@ use super::{
     },
     dto::{
         AuthStatusDto, BackchannelLogoutForm, CallbackQuery, LoginParams, LogoutResponseDto,
-        PeerUserDto, UserMapSettingsDto, UserProfileDto,
+        PatchUserMapSettingsDto, PeerUserDto, UserMapSettingsDto, UserProfileDto,
     },
     error::AuthError,
     middleware::AuthUser,
@@ -242,13 +242,49 @@ pub async fn me(
     Ok(Json(UserProfileDto::from(profile)))
 }
 
+fn extract_client_id(headers: &HeaderMap) -> Option<String> {
+    let raw = headers.get("x-ridge-client-id")?.to_str().ok()?.trim();
+    if raw.is_empty()
+        || raw.len() > 64
+        || !raw
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    {
+        return None;
+    }
+    Some(raw.to_string())
+}
+
 pub async fn update_map_settings(
-    State(db): State<PgPool>,
+    State(auth): State<AuthState>,
+    headers: HeaderMap,
     user: AuthUser,
     Json(payload): Json<UserMapSettingsDto>,
 ) -> Result<StatusCode, ApiError> {
-    service::update_map_settings(&db, user.id, payload).await?;
+    service::update_map_settings(&auth.db, user.id, payload).await?;
+    if let Some(hook) = auth.on_lifecycle.as_ref() {
+        hook(AuthLifecycleEvent::MapSettingsChanged {
+            user_id: user.id,
+            origin_client_id: extract_client_id(&headers),
+        });
+    }
     Ok(StatusCode::NO_CONTENT)
+}
+
+pub async fn patch_map_settings(
+    State(auth): State<AuthState>,
+    headers: HeaderMap,
+    user: AuthUser,
+    Json(payload): Json<PatchUserMapSettingsDto>,
+) -> Result<Json<UserMapSettingsDto>, ApiError> {
+    let updated = service::patch_map_settings(&auth.db, user.id, payload.into()).await?;
+    if let Some(hook) = auth.on_lifecycle.as_ref() {
+        hook(AuthLifecycleEvent::MapSettingsChanged {
+            user_id: user.id,
+            origin_client_id: extract_client_id(&headers),
+        });
+    }
+    Ok(Json(updated))
 }
 
 pub async fn list_peer_users(

@@ -33,7 +33,7 @@ class ActivityBarColumn extends StatelessWidget {
     final isPeak = val > 0 && val >= maxValue;
     final barColor = isSelected || isPeak
         ? tokens.accent
-        : tokens.accent.withValues(alpha: 0.62);
+        : tokens.accent.withValues(alpha: 0.65);
     final topText = val > 0 ? _compactValue(val, metric) : '';
 
     return Semantics(

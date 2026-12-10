@@ -7,6 +7,7 @@ import 'package:ridge_mobile/features/photos/screens/route_photos_gallery_screen
 import 'package:ridge_mobile/features/photos/state/photo_upload_queue.dart';
 import 'package:ridge_mobile/features/photos/state/route_photos_controller.dart';
 import 'package:ridge_mobile/features/photos/widgets/gpx_match_dialog.dart';
+import 'package:ridge_mobile/features/photos/widgets/lightbox_photo_stage.dart';
 import 'package:ridge_mobile/features/photos/widgets/route_photo_strip.dart';
 import 'package:ridge_mobile/features/routes/model/route_detail_models.dart';
 import 'package:ridge_mobile/features/routes/model/route_models.dart';
@@ -107,6 +108,93 @@ void main() {
       expect(deletedId, '1');
       expect(find.text('1 / 1'), findsOneWidget);
       expect(shownOnMap, isNull);
+    },
+  );
+
+  test(
+    'buildDoubleTapZoomMatrix anchors focal point and clamps within viewport bounds',
+    () {
+      const viewport = Size(400, 900);
+      final centered = buildDoubleTapZoomMatrix(
+        viewportSize: viewport,
+        focalPoint: const Offset(200, 450),
+      );
+      expect(centered.getMaxScaleOnAxis(), closeTo(2.5, 1e-6));
+      final mappedCenter = MatrixUtils.transformPoint(
+        centered,
+        const Offset(200, 450),
+      );
+      expect(mappedCenter.dx, closeTo(200, 1e-4));
+      expect(mappedCenter.dy, closeTo(450, 1e-4));
+
+      // Edge taps clamp translation so scaled image stays inside viewport
+      final topLeft = buildDoubleTapZoomMatrix(
+        viewportSize: viewport,
+        focalPoint: const Offset(-10, -20),
+      );
+      expect(topLeft.entry(0, 3), 0.0);
+      expect(topLeft.entry(1, 3), 0.0);
+
+      final bottomRight = buildDoubleTapZoomMatrix(
+        viewportSize: viewport,
+        focalPoint: const Offset(450, 950),
+      );
+      expect(bottomRight.entry(0, 3), closeTo(400 * (1 - 2.5), 1e-4));
+      expect(bottomRight.entry(1, 3), closeTo(900 * (1 - 2.5), 1e-4));
+    },
+  );
+
+  testWidgets(
+    'ZoomablePhotoPage double-tap zooms around tap point, toggles back to 1x, and notifies zoom state',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final zoomStates = <bool>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: RidgeTheme.dark(),
+          home: Scaffold(
+            body: ZoomablePhotoPage(
+              entry: LightboxPhotoEntry.server(_samplePhoto(id: '1')),
+              imageHeaders: const {},
+              onToggleChrome: () {},
+              onZoomChanged: zoomStates.add,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final viewer = tester.widget<InteractiveViewer>(
+        find.byType(InteractiveViewer),
+      );
+      final controller = viewer.transformationController!;
+
+      // Double-tap near viewport center -> scales 2.5x while keeping center pinned
+      await tester.tapAt(const Offset(200, 450));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tapAt(const Offset(200, 450));
+      await tester.pumpAndSettle();
+
+      expect(controller.value.getMaxScaleOnAxis(), closeTo(2.5, 0.01));
+      final mapped = MatrixUtils.transformPoint(
+        controller.value,
+        const Offset(200, 450),
+      );
+      expect(mapped.dx, closeTo(200, 1.0));
+      expect(mapped.dy, closeTo(450, 1.0));
+      expect(zoomStates.last, isTrue);
+
+      // Second double-tap resets smoothly to 1.0x identity
+      await tester.tapAt(const Offset(200, 450));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tapAt(const Offset(200, 450));
+      await tester.pumpAndSettle();
+
+      expect(controller.value.getMaxScaleOnAxis(), closeTo(1.0, 0.01));
+      expect(zoomStates.last, isFalse);
     },
   );
 

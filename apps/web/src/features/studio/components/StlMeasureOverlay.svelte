@@ -39,7 +39,7 @@
           lbl.kind === "measurement"
             ? "border-accent/60 bg-surface/95 font-semibold text-ink"
             : lbl.kind === "draft"
-              ? "border-sky-400/60 bg-surface/95 font-semibold text-sky-300"
+              ? "border-info/60 bg-surface/95 font-semibold text-info"
               : "border-line bg-canvas/85 text-ink-secondary",
         ]}
       >
@@ -60,10 +60,10 @@
   {#if measureMode && probe}
     <div
       style={`transform: translate3d(${probe.screenX + 14}px, ${Math.max(12, probe.screenY - 38)}px, 0);`}
-      class="absolute top-0 left-0 flex flex-col gap-0.5 rounded-sm border border-sky-400/45 bg-surface/95 px-2 py-1 font-mono text-[10px] text-ink shadow-panel whitespace-nowrap tabular-nums"
+      class="absolute top-0 left-0 flex flex-col gap-0.5 rounded-sm border border-info/45 bg-surface/95 px-2 py-1 font-mono text-[10px] text-ink shadow-panel whitespace-nowrap tabular-nums"
     >
       <div class="flex items-center gap-2">
-        <span class="font-semibold text-sky-300">
+        <span class="font-semibold text-info">
           Z {probe.zMm.toFixed(1)} mm
         </span>
         <span class="text-ink-muted">w. {probe.layerAt02}</span>

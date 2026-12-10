@@ -1,4 +1,5 @@
 import * as maplibregl from "maplibre-gl";
+import { MAP_SEMANTIC_COLORS } from "@/shared/geo/routeColors";
 import { formatPhotoDateTime } from "@/features/photos/model/photoTypes";
 
 export interface PhotoInteractionCallbacks {
@@ -11,7 +12,7 @@ export interface PhotoInteractionCallbacks {
 function buildPhotoPopupNode(props: Record<string, unknown>): HTMLDivElement {
   const wrapper = document.createElement("div");
   wrapper.style.cssText =
-    "width:168px;font-family:var(--font-sans,system-ui);font-size:11px;color:#f8fafc;background:#111827;border:1px solid #334155;border-radius:8px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.5);";
+    `width:168px;font-family:var(--font-sans,system-ui);font-size:11px;color:${MAP_SEMANTIC_COLORS.ink};background:${MAP_SEMANTIC_COLORS.surface};border:1px solid ${MAP_SEMANTIC_COLORS.line};border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.45);`;
 
   const status = typeof props.status === "string" ? props.status : "ready";
   const thumbUrl = typeof props.thumb_url === "string" ? props.thumb_url : "";
@@ -20,12 +21,12 @@ function buildPhotoPopupNode(props: Record<string, unknown>): HTMLDivElement {
     img.src = thumbUrl;
     img.alt = String(props.filename || "Zdjęcie");
     img.style.cssText =
-      "display:block;width:100%;height:112px;object-fit:cover;background:#0f172a;";
+      `display:block;width:100%;height:112px;object-fit:cover;background:${MAP_SEMANTIC_COLORS.canvas};`;
     wrapper.appendChild(img);
   } else {
     const placeholder = document.createElement("div");
     placeholder.style.cssText =
-      "display:flex;align-items:center;justify-content:center;width:100%;height:68px;background:#0f172a;color:#94a3b8;font-size:11px;";
+      `display:flex;align-items:center;justify-content:center;width:100%;height:68px;background:${MAP_SEMANTIC_COLORS.canvas};color:${MAP_SEMANTIC_COLORS.inkSecondary};font-size:11px;`;
     placeholder.textContent =
       status === "failed" ? "Błąd przetwarzania" : "Przetwarzanie miniatury…";
     wrapper.appendChild(placeholder);
@@ -40,7 +41,7 @@ function buildPhotoPopupNode(props: Record<string, unknown>): HTMLDivElement {
     body.style.cssText = "padding:6px 8px;";
     const timeEl = document.createElement("div");
     timeEl.style.cssText =
-      "font-size:10px;color:#94a3b8;font-family:monospace;";
+      `font-size:10px;color:${MAP_SEMANTIC_COLORS.inkSecondary};font-family:var(--font-mono,monospace);font-variant-numeric:tabular-nums;`;
     timeEl.textContent = takenLabel;
     body.appendChild(timeEl);
     wrapper.appendChild(body);
@@ -52,7 +53,7 @@ function buildPhotoPopupNode(props: Record<string, unknown>): HTMLDivElement {
 function buildClusterPopupNode(count: number): HTMLDivElement {
   const wrapper = document.createElement("div");
   wrapper.style.cssText =
-    "font-family:var(--font-sans,system-ui);font-size:11px;color:#f8fafc;background:#111827;border:1px solid #334155;border-radius:6px;padding:5px 8px;box-shadow:0 6px 20px rgba(0,0,0,0.45);";
+    `font-family:var(--font-sans,system-ui);font-size:11px;color:${MAP_SEMANTIC_COLORS.ink};background:${MAP_SEMANTIC_COLORS.surface};border:1px solid ${MAP_SEMANTIC_COLORS.line};border-radius:6px;padding:5px 8px;box-shadow:0 12px 32px rgba(0,0,0,0.45);`;
   wrapper.textContent = `${count} zdjęć — kliknij, aby przybliżyć`;
   return wrapper;
 }

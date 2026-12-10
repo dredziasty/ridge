@@ -103,8 +103,11 @@ class RouteState {
   get isSaving() { return this.editor.isSaving; }
   get isRefreshingElevation() { return this.editor.isRefreshingElevation; }
   get isGpxTrack() { return this.editor.isGpxTrack; }
-  get routeColor() { return this.editor.routeColor; }
-  set routeColor(v: string) { this.editor.routeColor = v; }
+  get routeColor() {
+    return this.editor.canEditWaypoints
+      ? mapState.planningRouteColor
+      : mapState.displayRouteColor;
+  }
   get activeRouteId() { return this.editor.activeRouteId; }
   get activeRouteAccessRole() { return this.editor.activeRouteAccessRole; }
   get activeRouteOwnerName() { return this.editor.activeRouteOwnerName; }

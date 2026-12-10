@@ -1,4 +1,10 @@
-use super::{super::model::MapLayersSettings, *};
+use super::{
+    super::model::{
+        DEFAULT_DISPLAY_ROUTE_COLOR, DEFAULT_PLANNING_ROUTE_COLOR, MapLayersSettings,
+        MapSettingsPatch,
+    },
+    *,
+};
 
 #[test]
 fn parses_empty_json_into_defaults() {
@@ -11,29 +17,73 @@ fn parses_empty_json_into_defaults() {
     assert!(parsed.layers.hillshade);
     assert!(parsed.layers.route);
     assert!(!parsed.layers.show_all_routes);
+    assert_eq!(parsed.planning_route_color, DEFAULT_PLANNING_ROUTE_COLOR);
+    assert_eq!(parsed.display_route_color, DEFAULT_DISPLAY_ROUTE_COLOR);
 }
 
 #[test]
-fn sanitizes_exaggeration_and_basemap() {
+fn sanitizes_exaggeration_basemap_and_route_colors() {
     let raw = UserMapSettingsDto {
         basemap: Some("  ".into()),
         is_3d: false,
         exaggeration: 9.76,
         layers: MapLayersSettings::default(),
+        planning_route_color: "  #0EA5E9  ".into(),
+        display_route_color: "not-a-color".into(),
     }
     .sanitized();
     assert_eq!(raw.basemap, None);
     assert_eq!(raw.exaggeration, 3.0);
+    assert_eq!(raw.planning_route_color, "#0ea5e9");
+    assert_eq!(raw.display_route_color, DEFAULT_DISPLAY_ROUTE_COLOR);
 
     let nan_case = UserMapSettingsDto {
         basemap: Some(format!("  {}  ", "a".repeat(100))),
         is_3d: true,
         exaggeration: f64::NAN,
         layers: MapLayersSettings::default(),
+        planning_route_color: "#12345".into(),
+        display_route_color: "#A855F7".into(),
     }
     .sanitized();
     assert_eq!(nan_case.basemap.as_deref().map(str::len), Some(64));
     assert_eq!(nan_case.exaggeration, 1.3);
+    assert_eq!(nan_case.planning_route_color, DEFAULT_PLANNING_ROUTE_COLOR);
+    assert_eq!(nan_case.display_route_color, "#a855f7");
+}
+
+#[test]
+fn patch_map_settings_preserves_untouched_fields() {
+    let existing = UserMapSettingsDto {
+        basemap: Some("opentopomap".into()),
+        is_3d: false,
+        exaggeration: 2.1,
+        layers: MapLayersSettings {
+            trails_vector: false,
+            trails_hiking: true,
+            hillshade: false,
+            route: true,
+            photos: false,
+            show_all_routes: true,
+        },
+        planning_route_color: "#ec4899".into(),
+        display_route_color: "#f97316".into(),
+    };
+
+    let patched = existing.apply_patch(MapSettingsPatch {
+        planning_route_color: Some("#14B8A6".into()),
+        display_route_color: Some("#0EA5E9".into()),
+        ..Default::default()
+    });
+
+    assert_eq!(patched.basemap.as_deref(), Some("opentopomap"));
+    assert!(!patched.is_3d);
+    assert_eq!(patched.exaggeration, 2.1);
+    assert!(!patched.layers.trails_vector);
+    assert!(patched.layers.trails_hiking);
+    assert!(patched.layers.show_all_routes);
+    assert_eq!(patched.planning_route_color, "#14b8a6");
+    assert_eq!(patched.display_route_color, "#0ea5e9");
 }
 
 #[test]

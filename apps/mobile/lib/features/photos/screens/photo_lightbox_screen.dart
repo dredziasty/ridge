@@ -47,6 +47,7 @@ class _PhotoLightboxScreenState extends State<PhotoLightboxScreen> {
   );
   bool _chromeVisible = true;
   bool _isMutating = false;
+  bool _isPageZoomed = false;
 
   @override
   void dispose() {
@@ -134,6 +135,7 @@ class _PhotoLightboxScreenState extends State<PhotoLightboxScreen> {
       setState(() {
         _entries = remaining;
         _index = _index.clamp(0, _entries.length - 1);
+        _isPageZoomed = false;
       });
       _pageController.jumpToPage(_index);
     } finally {
@@ -158,13 +160,25 @@ class _PhotoLightboxScreenState extends State<PhotoLightboxScreen> {
           children: [
             PageView.builder(
               controller: _pageController,
+              physics: _isPageZoomed
+                  ? const NeverScrollableScrollPhysics()
+                  : const PageScrollPhysics(),
               itemCount: _entries.length,
-              onPageChanged: (idx) => setState(() => _index = idx),
+              onPageChanged: (idx) => setState(() {
+                _index = idx;
+                _isPageZoomed = false;
+              }),
               itemBuilder: (context, idx) => ZoomablePhotoPage(
+                key: ValueKey(_entries[idx].id),
                 entry: _entries[idx],
                 imageHeaders: widget.imageHeaders,
                 onToggleChrome: () =>
                     setState(() => _chromeVisible = !_chromeVisible),
+                onZoomChanged: (zoomed) {
+                  if (idx == _index && zoomed != _isPageZoomed) {
+                    setState(() => _isPageZoomed = zoomed);
+                  }
+                },
               ),
             ),
             if (_chromeVisible) ...[

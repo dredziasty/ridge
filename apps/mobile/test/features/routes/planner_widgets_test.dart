@@ -74,6 +74,21 @@ void main() {
         expect(find.text('650\u00A0m'), findsOneWidget);
         expect(find.text('15\u00A0GOT'), findsOneWidget);
 
+        // Verify docked sheet uses top-only hairline border matching LiveElevationSheet
+        final shellBox = tester.widget<DecoratedBox>(
+          find
+              .descendant(
+                of: find.byType(PlannerToolbar),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        final border = (shellBox.decoration as BoxDecoration).border! as Border;
+        expect(border.top, isNot(BorderSide.none));
+        expect(border.left, BorderSide.none);
+        expect(border.right, BorderSide.none);
+        expect(border.bottom, BorderSide.none);
+
         await tester.tap(find.byTooltip('Pokaż profil'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
