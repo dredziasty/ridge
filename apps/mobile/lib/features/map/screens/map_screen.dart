@@ -6,19 +6,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../shared/platform/location_adapter.dart';
-import '../../../shared/ui/ui.dart';
 import '../../auth/model/auth_models.dart';
 import '../../auth/state/auth_controller.dart';
+import '../../navigation/state/active_nav_controller.dart';
+import '../../navigation/widgets/live_elevation_sheet.dart';
 import '../model/map_style_builder.dart';
 import '../state/map_controller.dart';
 import '../widgets/layer_selector_sheet.dart';
 import '../widgets/map_attribution_pill.dart';
 import '../widgets/map_hud_controls.dart';
 import '../widgets/map_libre_canvas.dart';
-import '../widgets/map_search_pill.dart';
+import '../widgets/map_top_overlay.dart';
 import '../widgets/place_search_sheet.dart';
 
-/// Full-bleed MapLibre Native map tab with basemaps, vector trails, GPS/compass, and place search.
+/// Full-bleed MapLibre Native map tab with basemaps, vector trails, GPS/compass,
+/// place search, and active follow-route mountain navigation.
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
 
@@ -96,11 +98,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     ref.read(mapControllerProvider.notifier).resetNorth();
   }
 
+  void _focusNearestTrailPoint() {
+    final coord = ref
+        .read(activeNavControllerProvider)
+        .offRoute
+        .nearestRouteCoord;
+    if (coord == null) return;
+    ref.read(mapControllerProvider.notifier).flyToCoord(coord, zoom: 16.0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
     final mapState = ref.watch(mapControllerProvider);
+    final activeNav = ref.watch(activeNavControllerProvider);
     final notifier = ref.read(mapControllerProvider.notifier);
+    final navNotifier = ref.read(activeNavControllerProvider.notifier);
     final canvasBuilder = ref.watch(mapCanvasBuilderProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -115,6 +128,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final needsSettingsAction =
         mapState.locationPermission == LocationPermissionState.deniedForever ||
         mapState.locationPermission == LocationPermissionState.serviceDisabled;
+    final isNavigating = activeNav.isActive && activeNav.progress != null;
 
     return Scaffold(
       body: Stack(
@@ -128,6 +142,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 latestFix: mapState.latestFix,
                 selectedPlace: mapState.selectedPlace,
                 activeRouteOverlay: mapState.activeRouteOverlay,
+                navScrubCoord: activeNav.scrubPreview?.targetCoord,
                 flyToRequest: mapState.flyToRequest,
                 fitBoundsRequest: mapState.fitBoundsRequest,
                 northResetSeq: _northResetSeq,
@@ -163,87 +178,49 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ),
           ),
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (!_searchSheetOpen)
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 520),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: MapSearchPill(
-                            selectedPlace: mapState.selectedPlace,
-                            onTapSearch: _openSearchSheet,
-                            onClearPlace: notifier.clearSelectedPlace,
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (!_searchSheetOpen &&
-                      mapState.activeRouteOverlay != null) ...[
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 520),
-                        child: ActiveRouteOverlayPill(
-                          overlay: mapState.activeRouteOverlay!,
-                          onOpenDetail: () => context.push(
-                            AppRoutes.routeDetail(
-                              mapState.activeRouteOverlay!.routeId,
-                            ),
-                          ),
-                          onClear: notifier.clearRouteOverlay,
-                        ),
-                      ),
-                    ),
-                  ],
-                  if (mapState.locationNotice != null) ...[
-                    const SizedBox(height: 10),
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 520),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: RidgeInlineBanner(
-                            message: mapState.locationNotice!,
-                            tone: RidgeTone.warning,
-                            actionLabel: needsSettingsAction
-                                ? 'Ustawienia'
-                                : 'Zamknij',
-                            onAction: needsSettingsAction
-                                ? notifier.openPermissionSettings
-                                : notifier.dismissLocationNotice,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ] else if (mapState.configError != null &&
-                      mapState.mapConfig == null) ...[
-                    const SizedBox(height: 10),
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 520),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: RidgeInlineBanner(
-                            message: mapState.configError!,
-                            tone: RidgeTone.warning,
-                            actionLabel: 'Ponów',
-                            onAction: notifier.loadMapConfig,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                  const Spacer(),
-                  Row(
+            bottom: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                  child: MapTopOverlay(
+                    searchSheetOpen: _searchSheetOpen,
+                    activeNav: activeNav,
+                    selectedPlace: mapState.selectedPlace,
+                    activeRouteOverlay: mapState.activeRouteOverlay,
+                    locationNotice: mapState.locationNotice,
+                    needsSettingsAction: needsSettingsAction,
+                    configError: mapState.configError,
+                    hasMapConfig: mapState.mapConfig != null,
+                    onTapSearch: _openSearchSheet,
+                    onClearPlace: notifier.clearSelectedPlace,
+                    onOpenRouteDetail: () {
+                      final overlay = mapState.activeRouteOverlay;
+                      if (overlay != null) {
+                        context.push(AppRoutes.routeDetail(overlay.routeId));
+                      }
+                    },
+                    onClearRouteOverlay: notifier.clearRouteOverlay,
+                    onToggleWakeLock: navNotifier.toggleWakeLock,
+                    onStopNavigation: navNotifier.stopNavigation,
+                    onToggleOffRouteMute: navNotifier.toggleOffRouteMute,
+                    onFocusOffRouteReturn: _focusNearestTrailPoint,
+                    onLocationNoticeAction: needsSettingsAction
+                        ? notifier.openPermissionSettings
+                        : notifier.dismissLocationNotice,
+                    onRetryMapConfig: notifier.loadMapConfig,
+                  ),
+                ),
+                const Spacer(),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    12,
+                    0,
+                    12,
+                    isNavigating ? 10 : 12,
+                  ),
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Expanded(
@@ -270,8 +247,29 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                if (isNavigating)
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 640),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: LiveElevationSheet(
+                          routeName: activeNav.route!.name,
+                          profile: activeNav.route!.elevationProfile,
+                          places: activeNav.places,
+                          totalCoordsDistanceM: activeNav.totalCoordsDistanceM,
+                          progress: activeNav.progress!,
+                          scrubPreview: activeNav.scrubPreview,
+                          isExpanded: activeNav.isSheetExpanded,
+                          onToggleExpanded: navNotifier.toggleSheetExpanded,
+                          onScrubChanged: navNotifier.setScrubDistance,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ],

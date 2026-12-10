@@ -72,6 +72,27 @@ double haversineDistanceM(GeoCoord a, GeoCoord b) {
   return 2 * earthRadiusM * math.asin(math.min(1.0, math.sqrt(h)));
 }
 
+/// Initial great-circle compass bearing in degrees `[0, 360)` from [from] to [to].
+double initialBearingDegrees(GeoCoord from, GeoCoord to) {
+  final lat1 = _toRad(from.lat);
+  final lat2 = _toRad(to.lat);
+  final dLon = _toRad(to.lon - from.lon);
+  final y = math.sin(dLon) * math.cos(lat2);
+  final x =
+      math.cos(lat1) * math.sin(lat2) -
+      math.sin(lat1) * math.cos(lat2) * math.cos(dLon);
+  final deg = (math.atan2(y, x) * 180.0 / math.pi) % 360.0;
+  return deg < 0 ? deg + 360.0 : deg;
+}
+
+/// Shortest signed angular difference in degrees `[-180, 180]` from [fromDeg] to [toDeg].
+double shortestAngleDeltaDegrees(double fromDeg, double toDeg) {
+  var diff = (toDeg - fromDeg) % 360.0;
+  if (diff > 180.0) diff -= 360.0;
+  if (diff < -180.0) diff += 360.0;
+  return diff;
+}
+
 /// Builds cumulative Haversine distances in meters along [coords].
 List<double> buildCumulativeDistancesM(List<GeoCoord> coords) {
   if (coords.isEmpty) return const <double>[];

@@ -16,5 +16,6 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         AppUpdaterChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        FieldPlatformChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 }
