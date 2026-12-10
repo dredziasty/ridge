@@ -100,6 +100,7 @@ class LayerSelectorSheet extends StatelessWidget {
                       _VectorTrailsToggleCard(
                         enabled: showVectorTrails,
                         available: trailsAvailable,
+                        isLoading: isLoading,
                         onChanged: onToggleVectorTrails,
                       ),
                       const SizedBox(height: 16),
@@ -160,11 +161,13 @@ class _VectorTrailsToggleCard extends StatelessWidget {
   const _VectorTrailsToggleCard({
     required this.enabled,
     required this.available,
+    required this.isLoading,
     required this.onChanged,
   });
 
   final bool enabled;
   final bool available;
+  final bool isLoading;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -213,7 +216,10 @@ class _VectorTrailsToggleCard extends StatelessWidget {
                     ],
                   ],
                 )
-              : Text('Niedostępne na serwerze', style: textTheme.bodySmall),
+              : Text(
+                  isLoading ? 'Ładowanie…' : 'Niedostępne na serwerze',
+                  style: textTheme.bodySmall,
+                ),
         ),
       ),
     );

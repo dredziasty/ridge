@@ -21,31 +21,43 @@ import 'package:ridge_mobile/shared/ui/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeAuthController extends AuthController {
+  _FakeAuthController([this._initial]);
+
+  final AuthState? _initial;
+
   @override
-  AuthState build() => const AuthState(
-    status: AuthStatus.authenticated,
-    user: UserProfile(
-      id: 'u-1',
-      username: 'hiker',
-      displayName: 'Jan Góral',
-      role: UserRole.user,
-    ),
-    serverConfig: ServerConfig(
-      displayUrl: 'https://ridge.example.com',
-      apiBaseUrl: 'https://ridge.example.com/api',
-    ),
-    connectionMode: ConnectionMode.online,
-  );
+  AuthState build() =>
+      _initial ??
+      const AuthState(
+        status: AuthStatus.authenticated,
+        user: UserProfile(
+          id: 'u-1',
+          username: 'hiker',
+          displayName: 'Jan Góral',
+          role: UserRole.user,
+        ),
+        serverConfig: ServerConfig(
+          displayUrl: 'https://ridge.example.com',
+          apiBaseUrl: 'https://ridge.example.com/api',
+        ),
+        connectionMode: ConnectionMode.online,
+      );
+
+  void emit(AuthState next) => state = next;
 }
 
 class _FakeTilesApi extends TilesApi {
   _FakeTilesApi(this.config)
     : super(RidgeApiClient(readBaseUrl: () => null, readToken: () => null));
 
-  final MapConfig config;
+  MapConfig config;
+  int fetchCalls = 0;
 
   @override
-  Future<MapConfig> fetchMapConfig() async => config;
+  Future<MapConfig> fetchMapConfig() async {
+    fetchCalls++;
+    return config;
+  }
 }
 
 class _FakePlacesApi extends PlacesApi {
@@ -250,6 +262,75 @@ void main() {
         );
       },
     );
+
+    test(
+      'reloads map config when auth transitions from offlineCached to online',
+      () async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+
+        const offlineAuth = AuthState(
+          status: AuthStatus.authenticated,
+          user: UserProfile(
+            id: 'u-1',
+            username: 'hiker',
+            displayName: 'Jan Góral',
+            role: UserRole.user,
+          ),
+          serverConfig: ServerConfig(
+            displayUrl: 'https://ridge.example.com',
+            apiBaseUrl: 'https://ridge.example.com/api',
+          ),
+          connectionMode: ConnectionMode.offlineCached,
+        );
+        final authCtrl = _FakeAuthController(offlineAuth);
+        final tilesApi = _FakeTilesApi(
+          MapConfig(
+            basemaps: _testMapConfig.basemaps,
+            demUrl: _testMapConfig.demUrl,
+            hikingOverlayUrl: _testMapConfig.hikingOverlayUrl,
+            mtbOverlayUrl: _testMapConfig.mtbOverlayUrl,
+            trailsTilesUrl: null,
+          ),
+        );
+
+        final container = ProviderContainer(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            authControllerProvider.overrideWith(() => authCtrl),
+            tilesApiProvider.overrideWithValue(tilesApi),
+            placesApiProvider.overrideWithValue(_FakePlacesApi()),
+            locationAdapterProvider.overrideWithValue(_FakeLocationAdapter()),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        container.read(mapControllerProvider);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(container.read(mapControllerProvider).trailsAvailable, isFalse);
+
+        tilesApi.config = _testMapConfig;
+        authCtrl.emit(
+          const AuthState(
+            status: AuthStatus.authenticated,
+            user: UserProfile(
+              id: 'u-1',
+              username: 'hiker',
+              displayName: 'Jan Góral',
+              role: UserRole.user,
+            ),
+            serverConfig: ServerConfig(
+              displayUrl: 'https://ridge.example.com',
+              apiBaseUrl: 'https://ridge.example.com/api',
+            ),
+            connectionMode: ConnectionMode.online,
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(container.read(mapControllerProvider).trailsAvailable, isTrue);
+        expect(tilesApi.fetchCalls, greaterThanOrEqualTo(2));
+      },
+    );
   });
 
   group('LayerSelectorSheet & MapScreen widgets', () {
@@ -315,6 +396,55 @@ void main() {
           expect(toggledTrails, isFalse);
           expect(tester.takeException(), isNull);
         }
+      },
+    );
+
+    testWidgets(
+      'LayerSelectorSheet distinguishes loading state from unavailable trails',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: RidgeTheme.dark(),
+            home: Scaffold(
+              body: LayerSelectorSheet(
+                groupedBasemaps: const {},
+                activeBasemapId: null,
+                showVectorTrails: true,
+                trailsAvailable: false,
+                isLoading: true,
+                errorMessage: null,
+                onSelectBasemap: (_) {},
+                onToggleVectorTrails: (_) {},
+                onRetryLoad: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(find.text('Ładowanie…'), findsOneWidget);
+        expect(find.text('Niedostępne na serwerze'), findsNothing);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: RidgeTheme.dark(),
+            home: Scaffold(
+              body: LayerSelectorSheet(
+                groupedBasemaps: const {},
+                activeBasemapId: null,
+                showVectorTrails: true,
+                trailsAvailable: false,
+                isLoading: false,
+                errorMessage: null,
+                onSelectBasemap: (_) {},
+                onToggleVectorTrails: (_) {},
+                onRetryLoad: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(find.text('Niedostępne na serwerze'), findsOneWidget);
+        expect(find.text('Ładowanie…'), findsNothing);
       },
     );
 

@@ -78,14 +78,17 @@ class RouteActionsSection extends StatelessWidget {
         side: BorderSide(color: tokens.line),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) Divider(height: 1, indent: 52, color: tokens.lineSubtle),
-            rows[i],
+      child: Padding(
+        padding: const EdgeInsets.all(RidgeTokens.spaceXs),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) const SizedBox(height: RidgeTokens.spaceXs),
+              rows[i],
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -117,10 +120,11 @@ class _ActionRow extends StatelessWidget {
 
     return InkWell(
       onTap: enabled ? onTap : null,
+      borderRadius: BorderRadius.circular(RidgeTokens.radiusMd),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
+        constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           child: Row(
             children: [
               Icon(icon, size: 20, color: iconColor),

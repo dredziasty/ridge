@@ -64,7 +64,6 @@ class ProfileScreen extends ConsumerWidget {
     final user = auth.user;
     final server = auth.serverConfig;
 
-    final isOnline = auth.connectionMode == ConnectionMode.online;
     final isOfflineCached = auth.connectionMode == ConnectionMode.offlineCached;
 
     return Scaffold(
@@ -129,7 +128,7 @@ class ProfileScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        if (user != null || isOnline || isOfflineCached) ...[
+                        if (user != null || isOfflineCached) ...[
                           const SizedBox(height: 14),
                           Wrap(
                             spacing: 8,
@@ -145,12 +144,10 @@ class ProfileScreen extends ConsumerWidget {
                                       ? Icons.shield_outlined
                                       : Icons.person_outline_rounded,
                                 ),
-                              if (isOnline || isOfflineCached)
-                                RidgeStatusPill(
-                                  label: isOnline ? 'Online' : 'Offline',
-                                  tone: isOnline
-                                      ? RidgeTone.success
-                                      : RidgeTone.warning,
+                              if (isOfflineCached)
+                                const RidgeStatusPill(
+                                  label: 'Offline',
+                                  tone: RidgeTone.warning,
                                 ),
                             ],
                           ),
@@ -265,12 +262,6 @@ class _OfflineMapsEntryCard extends StatelessWidget {
             padding: const EdgeInsets.all(RidgeTokens.spaceLg),
             child: Row(
               children: [
-                Icon(
-                  Icons.offline_pin_outlined,
-                  size: 22,
-                  color: packCount > 0 ? tokens.success : tokens.inkSecondary,
-                ),
-                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,6 +283,7 @@ class _OfflineMapsEntryCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(width: 12),
                 Icon(
                   Icons.chevron_right_rounded,
                   size: 20,

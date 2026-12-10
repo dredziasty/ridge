@@ -150,6 +150,8 @@ void main() {
         expect(find.text('@marek'), findsOneWidget);
         expect(find.text('Administrator'), findsOneWidget);
         expect(find.text('Offline'), findsOneWidget);
+        expect(find.text('Online'), findsNothing);
+        expect(find.byIcon(Icons.offline_pin_outlined), findsNothing);
         expect(find.text('https://ridge.tatry.example'), findsOneWidget);
         expect(find.textContaining('API:'), findsNothing);
 
@@ -205,6 +207,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LoginScreen), findsOneWidget);
   });
+
+  testWidgets(
+    'ProfileScreen hides Online pill and offline tick icon when online',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authControllerProvider.overrideWith(
+              () => _FixedAuthController(
+                const AuthState(
+                  status: AuthStatus.authenticated,
+                  user: _demoUser,
+                  serverConfig: _demoServer,
+                  connectionMode: ConnectionMode.online,
+                ),
+              ),
+            ),
+            offlinePackManagerProvider.overrideWith(
+              _StaticOfflinePackManager.new,
+            ),
+          ],
+          child: MaterialApp(
+            theme: RidgeTheme.dark(),
+            home: const ProfileScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Administrator'), findsOneWidget);
+      expect(find.text('Online'), findsNothing);
+      expect(find.text('Offline'), findsNothing);
+      expect(find.text('Mapy offline'), findsOneWidget);
+      expect(find.byIcon(Icons.offline_pin_outlined), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('ProfileScreen theme selection updates themeModeProvider', (
     tester,
