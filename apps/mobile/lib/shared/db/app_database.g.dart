@@ -2818,6 +2818,1625 @@ class CachedMapConfigCompanion extends UpdateCompanion<CachedMapConfigData> {
   }
 }
 
+class $RecordedSessionsTable extends RecordedSessions
+    with TableInfo<$RecordedSessionsTable, RecordedSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecordedSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('recording'),
+  );
+  static const VerificationMeta _presetMeta = const VerificationMeta('preset');
+  @override
+  late final GeneratedColumn<String> preset = GeneratedColumn<String>(
+    'preset',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('balanced'),
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _elapsedSecMeta = const VerificationMeta(
+    'elapsedSec',
+  );
+  @override
+  late final GeneratedColumn<int> elapsedSec = GeneratedColumn<int>(
+    'elapsed_sec',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _distanceMMeta = const VerificationMeta(
+    'distanceM',
+  );
+  @override
+  late final GeneratedColumn<double> distanceM = GeneratedColumn<double>(
+    'distance_m',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _ascentMMeta = const VerificationMeta(
+    'ascentM',
+  );
+  @override
+  late final GeneratedColumn<double> ascentM = GeneratedColumn<double>(
+    'ascent_m',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _pointCountMeta = const VerificationMeta(
+    'pointCount',
+  );
+  @override
+  late final GeneratedColumn<int> pointCount = GeneratedColumn<int>(
+    'point_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    status,
+    preset,
+    startedAt,
+    updatedAt,
+    elapsedSec,
+    distanceM,
+    ascentM,
+    pointCount,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'recorded_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecordedSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('preset')) {
+      context.handle(
+        _presetMeta,
+        preset.isAcceptableOrUnknown(data['preset']!, _presetMeta),
+      );
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('elapsed_sec')) {
+      context.handle(
+        _elapsedSecMeta,
+        elapsedSec.isAcceptableOrUnknown(data['elapsed_sec']!, _elapsedSecMeta),
+      );
+    }
+    if (data.containsKey('distance_m')) {
+      context.handle(
+        _distanceMMeta,
+        distanceM.isAcceptableOrUnknown(data['distance_m']!, _distanceMMeta),
+      );
+    }
+    if (data.containsKey('ascent_m')) {
+      context.handle(
+        _ascentMMeta,
+        ascentM.isAcceptableOrUnknown(data['ascent_m']!, _ascentMMeta),
+      );
+    }
+    if (data.containsKey('point_count')) {
+      context.handle(
+        _pointCountMeta,
+        pointCount.isAcceptableOrUnknown(data['point_count']!, _pointCountMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RecordedSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecordedSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      preset: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}preset'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      elapsedSec: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}elapsed_sec'],
+      )!,
+      distanceM: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}distance_m'],
+      )!,
+      ascentM: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}ascent_m'],
+      )!,
+      pointCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}point_count'],
+      )!,
+    );
+  }
+
+  @override
+  $RecordedSessionsTable createAlias(String alias) {
+    return $RecordedSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class RecordedSession extends DataClass implements Insertable<RecordedSession> {
+  final String id;
+  final String status;
+  final String preset;
+  final DateTime startedAt;
+  final DateTime updatedAt;
+  final int elapsedSec;
+  final double distanceM;
+  final double ascentM;
+  final int pointCount;
+  const RecordedSession({
+    required this.id,
+    required this.status,
+    required this.preset,
+    required this.startedAt,
+    required this.updatedAt,
+    required this.elapsedSec,
+    required this.distanceM,
+    required this.ascentM,
+    required this.pointCount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['status'] = Variable<String>(status);
+    map['preset'] = Variable<String>(preset);
+    map['started_at'] = Variable<DateTime>(startedAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['elapsed_sec'] = Variable<int>(elapsedSec);
+    map['distance_m'] = Variable<double>(distanceM);
+    map['ascent_m'] = Variable<double>(ascentM);
+    map['point_count'] = Variable<int>(pointCount);
+    return map;
+  }
+
+  RecordedSessionsCompanion toCompanion(bool nullToAbsent) {
+    return RecordedSessionsCompanion(
+      id: Value(id),
+      status: Value(status),
+      preset: Value(preset),
+      startedAt: Value(startedAt),
+      updatedAt: Value(updatedAt),
+      elapsedSec: Value(elapsedSec),
+      distanceM: Value(distanceM),
+      ascentM: Value(ascentM),
+      pointCount: Value(pointCount),
+    );
+  }
+
+  factory RecordedSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecordedSession(
+      id: serializer.fromJson<String>(json['id']),
+      status: serializer.fromJson<String>(json['status']),
+      preset: serializer.fromJson<String>(json['preset']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      elapsedSec: serializer.fromJson<int>(json['elapsedSec']),
+      distanceM: serializer.fromJson<double>(json['distanceM']),
+      ascentM: serializer.fromJson<double>(json['ascentM']),
+      pointCount: serializer.fromJson<int>(json['pointCount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'status': serializer.toJson<String>(status),
+      'preset': serializer.toJson<String>(preset),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'elapsedSec': serializer.toJson<int>(elapsedSec),
+      'distanceM': serializer.toJson<double>(distanceM),
+      'ascentM': serializer.toJson<double>(ascentM),
+      'pointCount': serializer.toJson<int>(pointCount),
+    };
+  }
+
+  RecordedSession copyWith({
+    String? id,
+    String? status,
+    String? preset,
+    DateTime? startedAt,
+    DateTime? updatedAt,
+    int? elapsedSec,
+    double? distanceM,
+    double? ascentM,
+    int? pointCount,
+  }) => RecordedSession(
+    id: id ?? this.id,
+    status: status ?? this.status,
+    preset: preset ?? this.preset,
+    startedAt: startedAt ?? this.startedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    elapsedSec: elapsedSec ?? this.elapsedSec,
+    distanceM: distanceM ?? this.distanceM,
+    ascentM: ascentM ?? this.ascentM,
+    pointCount: pointCount ?? this.pointCount,
+  );
+  RecordedSession copyWithCompanion(RecordedSessionsCompanion data) {
+    return RecordedSession(
+      id: data.id.present ? data.id.value : this.id,
+      status: data.status.present ? data.status.value : this.status,
+      preset: data.preset.present ? data.preset.value : this.preset,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      elapsedSec: data.elapsedSec.present
+          ? data.elapsedSec.value
+          : this.elapsedSec,
+      distanceM: data.distanceM.present ? data.distanceM.value : this.distanceM,
+      ascentM: data.ascentM.present ? data.ascentM.value : this.ascentM,
+      pointCount: data.pointCount.present
+          ? data.pointCount.value
+          : this.pointCount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordedSession(')
+          ..write('id: $id, ')
+          ..write('status: $status, ')
+          ..write('preset: $preset, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('elapsedSec: $elapsedSec, ')
+          ..write('distanceM: $distanceM, ')
+          ..write('ascentM: $ascentM, ')
+          ..write('pointCount: $pointCount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    status,
+    preset,
+    startedAt,
+    updatedAt,
+    elapsedSec,
+    distanceM,
+    ascentM,
+    pointCount,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecordedSession &&
+          other.id == this.id &&
+          other.status == this.status &&
+          other.preset == this.preset &&
+          other.startedAt == this.startedAt &&
+          other.updatedAt == this.updatedAt &&
+          other.elapsedSec == this.elapsedSec &&
+          other.distanceM == this.distanceM &&
+          other.ascentM == this.ascentM &&
+          other.pointCount == this.pointCount);
+}
+
+class RecordedSessionsCompanion extends UpdateCompanion<RecordedSession> {
+  final Value<String> id;
+  final Value<String> status;
+  final Value<String> preset;
+  final Value<DateTime> startedAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> elapsedSec;
+  final Value<double> distanceM;
+  final Value<double> ascentM;
+  final Value<int> pointCount;
+  final Value<int> rowid;
+  const RecordedSessionsCompanion({
+    this.id = const Value.absent(),
+    this.status = const Value.absent(),
+    this.preset = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.elapsedSec = const Value.absent(),
+    this.distanceM = const Value.absent(),
+    this.ascentM = const Value.absent(),
+    this.pointCount = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecordedSessionsCompanion.insert({
+    required String id,
+    this.status = const Value.absent(),
+    this.preset = const Value.absent(),
+    required DateTime startedAt,
+    this.updatedAt = const Value.absent(),
+    this.elapsedSec = const Value.absent(),
+    this.distanceM = const Value.absent(),
+    this.ascentM = const Value.absent(),
+    this.pointCount = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       startedAt = Value(startedAt);
+  static Insertable<RecordedSession> custom({
+    Expression<String>? id,
+    Expression<String>? status,
+    Expression<String>? preset,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? elapsedSec,
+    Expression<double>? distanceM,
+    Expression<double>? ascentM,
+    Expression<int>? pointCount,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (status != null) 'status': status,
+      if (preset != null) 'preset': preset,
+      if (startedAt != null) 'started_at': startedAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (elapsedSec != null) 'elapsed_sec': elapsedSec,
+      if (distanceM != null) 'distance_m': distanceM,
+      if (ascentM != null) 'ascent_m': ascentM,
+      if (pointCount != null) 'point_count': pointCount,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecordedSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? status,
+    Value<String>? preset,
+    Value<DateTime>? startedAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? elapsedSec,
+    Value<double>? distanceM,
+    Value<double>? ascentM,
+    Value<int>? pointCount,
+    Value<int>? rowid,
+  }) {
+    return RecordedSessionsCompanion(
+      id: id ?? this.id,
+      status: status ?? this.status,
+      preset: preset ?? this.preset,
+      startedAt: startedAt ?? this.startedAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      elapsedSec: elapsedSec ?? this.elapsedSec,
+      distanceM: distanceM ?? this.distanceM,
+      ascentM: ascentM ?? this.ascentM,
+      pointCount: pointCount ?? this.pointCount,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (preset.present) {
+      map['preset'] = Variable<String>(preset.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (elapsedSec.present) {
+      map['elapsed_sec'] = Variable<int>(elapsedSec.value);
+    }
+    if (distanceM.present) {
+      map['distance_m'] = Variable<double>(distanceM.value);
+    }
+    if (ascentM.present) {
+      map['ascent_m'] = Variable<double>(ascentM.value);
+    }
+    if (pointCount.present) {
+      map['point_count'] = Variable<int>(pointCount.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordedSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('status: $status, ')
+          ..write('preset: $preset, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('elapsedSec: $elapsedSec, ')
+          ..write('distanceM: $distanceM, ')
+          ..write('ascentM: $ascentM, ')
+          ..write('pointCount: $pointCount, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RecordedPointsTable extends RecordedPoints
+    with TableInfo<$RecordedPointsTable, RecordedPoint> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecordedPointsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seqMeta = const VerificationMeta('seq');
+  @override
+  late final GeneratedColumn<int> seq = GeneratedColumn<int>(
+    'seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _latMeta = const VerificationMeta('lat');
+  @override
+  late final GeneratedColumn<double> lat = GeneratedColumn<double>(
+    'lat',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lonMeta = const VerificationMeta('lon');
+  @override
+  late final GeneratedColumn<double> lon = GeneratedColumn<double>(
+    'lon',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eleMeta = const VerificationMeta('ele');
+  @override
+  late final GeneratedColumn<double> ele = GeneratedColumn<double>(
+    'ele',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _accuracyMMeta = const VerificationMeta(
+    'accuracyM',
+  );
+  @override
+  late final GeneratedColumn<double> accuracyM = GeneratedColumn<double>(
+    'accuracy_m',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _timestampSecMeta = const VerificationMeta(
+    'timestampSec',
+  );
+  @override
+  late final GeneratedColumn<int> timestampSec = GeneratedColumn<int>(
+    'timestamp_sec',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    sessionId,
+    seq,
+    lat,
+    lon,
+    ele,
+    accuracyM,
+    timestampSec,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'recorded_points';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecordedPoint> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('seq')) {
+      context.handle(
+        _seqMeta,
+        seq.isAcceptableOrUnknown(data['seq']!, _seqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_seqMeta);
+    }
+    if (data.containsKey('lat')) {
+      context.handle(
+        _latMeta,
+        lat.isAcceptableOrUnknown(data['lat']!, _latMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_latMeta);
+    }
+    if (data.containsKey('lon')) {
+      context.handle(
+        _lonMeta,
+        lon.isAcceptableOrUnknown(data['lon']!, _lonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lonMeta);
+    }
+    if (data.containsKey('ele')) {
+      context.handle(
+        _eleMeta,
+        ele.isAcceptableOrUnknown(data['ele']!, _eleMeta),
+      );
+    }
+    if (data.containsKey('accuracy_m')) {
+      context.handle(
+        _accuracyMMeta,
+        accuracyM.isAcceptableOrUnknown(data['accuracy_m']!, _accuracyMMeta),
+      );
+    }
+    if (data.containsKey('timestamp_sec')) {
+      context.handle(
+        _timestampSecMeta,
+        timestampSec.isAcceptableOrUnknown(
+          data['timestamp_sec']!,
+          _timestampSecMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_timestampSecMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sessionId, seq};
+  @override
+  RecordedPoint map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecordedPoint(
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      seq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}seq'],
+      )!,
+      lat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lat'],
+      )!,
+      lon: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lon'],
+      )!,
+      ele: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}ele'],
+      ),
+      accuracyM: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}accuracy_m'],
+      ),
+      timestampSec: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}timestamp_sec'],
+      )!,
+    );
+  }
+
+  @override
+  $RecordedPointsTable createAlias(String alias) {
+    return $RecordedPointsTable(attachedDatabase, alias);
+  }
+}
+
+class RecordedPoint extends DataClass implements Insertable<RecordedPoint> {
+  final String sessionId;
+  final int seq;
+  final double lat;
+  final double lon;
+  final double? ele;
+  final double? accuracyM;
+  final int timestampSec;
+  const RecordedPoint({
+    required this.sessionId,
+    required this.seq,
+    required this.lat,
+    required this.lon,
+    this.ele,
+    this.accuracyM,
+    required this.timestampSec,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['session_id'] = Variable<String>(sessionId);
+    map['seq'] = Variable<int>(seq);
+    map['lat'] = Variable<double>(lat);
+    map['lon'] = Variable<double>(lon);
+    if (!nullToAbsent || ele != null) {
+      map['ele'] = Variable<double>(ele);
+    }
+    if (!nullToAbsent || accuracyM != null) {
+      map['accuracy_m'] = Variable<double>(accuracyM);
+    }
+    map['timestamp_sec'] = Variable<int>(timestampSec);
+    return map;
+  }
+
+  RecordedPointsCompanion toCompanion(bool nullToAbsent) {
+    return RecordedPointsCompanion(
+      sessionId: Value(sessionId),
+      seq: Value(seq),
+      lat: Value(lat),
+      lon: Value(lon),
+      ele: ele == null && nullToAbsent ? const Value.absent() : Value(ele),
+      accuracyM: accuracyM == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accuracyM),
+      timestampSec: Value(timestampSec),
+    );
+  }
+
+  factory RecordedPoint.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecordedPoint(
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      seq: serializer.fromJson<int>(json['seq']),
+      lat: serializer.fromJson<double>(json['lat']),
+      lon: serializer.fromJson<double>(json['lon']),
+      ele: serializer.fromJson<double?>(json['ele']),
+      accuracyM: serializer.fromJson<double?>(json['accuracyM']),
+      timestampSec: serializer.fromJson<int>(json['timestampSec']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sessionId': serializer.toJson<String>(sessionId),
+      'seq': serializer.toJson<int>(seq),
+      'lat': serializer.toJson<double>(lat),
+      'lon': serializer.toJson<double>(lon),
+      'ele': serializer.toJson<double?>(ele),
+      'accuracyM': serializer.toJson<double?>(accuracyM),
+      'timestampSec': serializer.toJson<int>(timestampSec),
+    };
+  }
+
+  RecordedPoint copyWith({
+    String? sessionId,
+    int? seq,
+    double? lat,
+    double? lon,
+    Value<double?> ele = const Value.absent(),
+    Value<double?> accuracyM = const Value.absent(),
+    int? timestampSec,
+  }) => RecordedPoint(
+    sessionId: sessionId ?? this.sessionId,
+    seq: seq ?? this.seq,
+    lat: lat ?? this.lat,
+    lon: lon ?? this.lon,
+    ele: ele.present ? ele.value : this.ele,
+    accuracyM: accuracyM.present ? accuracyM.value : this.accuracyM,
+    timestampSec: timestampSec ?? this.timestampSec,
+  );
+  RecordedPoint copyWithCompanion(RecordedPointsCompanion data) {
+    return RecordedPoint(
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      seq: data.seq.present ? data.seq.value : this.seq,
+      lat: data.lat.present ? data.lat.value : this.lat,
+      lon: data.lon.present ? data.lon.value : this.lon,
+      ele: data.ele.present ? data.ele.value : this.ele,
+      accuracyM: data.accuracyM.present ? data.accuracyM.value : this.accuracyM,
+      timestampSec: data.timestampSec.present
+          ? data.timestampSec.value
+          : this.timestampSec,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordedPoint(')
+          ..write('sessionId: $sessionId, ')
+          ..write('seq: $seq, ')
+          ..write('lat: $lat, ')
+          ..write('lon: $lon, ')
+          ..write('ele: $ele, ')
+          ..write('accuracyM: $accuracyM, ')
+          ..write('timestampSec: $timestampSec')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(sessionId, seq, lat, lon, ele, accuracyM, timestampSec);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecordedPoint &&
+          other.sessionId == this.sessionId &&
+          other.seq == this.seq &&
+          other.lat == this.lat &&
+          other.lon == this.lon &&
+          other.ele == this.ele &&
+          other.accuracyM == this.accuracyM &&
+          other.timestampSec == this.timestampSec);
+}
+
+class RecordedPointsCompanion extends UpdateCompanion<RecordedPoint> {
+  final Value<String> sessionId;
+  final Value<int> seq;
+  final Value<double> lat;
+  final Value<double> lon;
+  final Value<double?> ele;
+  final Value<double?> accuracyM;
+  final Value<int> timestampSec;
+  final Value<int> rowid;
+  const RecordedPointsCompanion({
+    this.sessionId = const Value.absent(),
+    this.seq = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lon = const Value.absent(),
+    this.ele = const Value.absent(),
+    this.accuracyM = const Value.absent(),
+    this.timestampSec = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecordedPointsCompanion.insert({
+    required String sessionId,
+    required int seq,
+    required double lat,
+    required double lon,
+    this.ele = const Value.absent(),
+    this.accuracyM = const Value.absent(),
+    required int timestampSec,
+    this.rowid = const Value.absent(),
+  }) : sessionId = Value(sessionId),
+       seq = Value(seq),
+       lat = Value(lat),
+       lon = Value(lon),
+       timestampSec = Value(timestampSec);
+  static Insertable<RecordedPoint> custom({
+    Expression<String>? sessionId,
+    Expression<int>? seq,
+    Expression<double>? lat,
+    Expression<double>? lon,
+    Expression<double>? ele,
+    Expression<double>? accuracyM,
+    Expression<int>? timestampSec,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sessionId != null) 'session_id': sessionId,
+      if (seq != null) 'seq': seq,
+      if (lat != null) 'lat': lat,
+      if (lon != null) 'lon': lon,
+      if (ele != null) 'ele': ele,
+      if (accuracyM != null) 'accuracy_m': accuracyM,
+      if (timestampSec != null) 'timestamp_sec': timestampSec,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecordedPointsCompanion copyWith({
+    Value<String>? sessionId,
+    Value<int>? seq,
+    Value<double>? lat,
+    Value<double>? lon,
+    Value<double?>? ele,
+    Value<double?>? accuracyM,
+    Value<int>? timestampSec,
+    Value<int>? rowid,
+  }) {
+    return RecordedPointsCompanion(
+      sessionId: sessionId ?? this.sessionId,
+      seq: seq ?? this.seq,
+      lat: lat ?? this.lat,
+      lon: lon ?? this.lon,
+      ele: ele ?? this.ele,
+      accuracyM: accuracyM ?? this.accuracyM,
+      timestampSec: timestampSec ?? this.timestampSec,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (seq.present) {
+      map['seq'] = Variable<int>(seq.value);
+    }
+    if (lat.present) {
+      map['lat'] = Variable<double>(lat.value);
+    }
+    if (lon.present) {
+      map['lon'] = Variable<double>(lon.value);
+    }
+    if (ele.present) {
+      map['ele'] = Variable<double>(ele.value);
+    }
+    if (accuracyM.present) {
+      map['accuracy_m'] = Variable<double>(accuracyM.value);
+    }
+    if (timestampSec.present) {
+      map['timestamp_sec'] = Variable<int>(timestampSec.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordedPointsCompanion(')
+          ..write('sessionId: $sessionId, ')
+          ..write('seq: $seq, ')
+          ..write('lat: $lat, ')
+          ..write('lon: $lon, ')
+          ..write('ele: $ele, ')
+          ..write('accuracyM: $accuracyM, ')
+          ..write('timestampSec: $timestampSec, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PendingRouteUploadsTable extends PendingRouteUploads
+    with TableInfo<$PendingRouteUploadsTable, PendingRouteUpload> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PendingRouteUploadsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _distanceKmMeta = const VerificationMeta(
+    'distanceKm',
+  );
+  @override
+  late final GeneratedColumn<double> distanceKm = GeneratedColumn<double>(
+    'distance_km',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
+    'payloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+    'payload_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _excludeFromStatsMeta = const VerificationMeta(
+    'excludeFromStats',
+  );
+  @override
+  late final GeneratedColumn<bool> excludeFromStats = GeneratedColumn<bool>(
+    'exclude_from_stats',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("exclude_from_stats" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta(
+    'attempts',
+  );
+  @override
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+    'attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
+    'lastError',
+  );
+  @override
+  late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
+    'last_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionId,
+    name,
+    distanceKm,
+    payloadJson,
+    excludeFromStats,
+    status,
+    attempts,
+    lastError,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pending_route_uploads';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PendingRouteUpload> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('distance_km')) {
+      context.handle(
+        _distanceKmMeta,
+        distanceKm.isAcceptableOrUnknown(data['distance_km']!, _distanceKmMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_distanceKmMeta);
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+        _payloadJsonMeta,
+        payloadJson.isAcceptableOrUnknown(
+          data['payload_json']!,
+          _payloadJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadJsonMeta);
+    }
+    if (data.containsKey('exclude_from_stats')) {
+      context.handle(
+        _excludeFromStatsMeta,
+        excludeFromStats.isAcceptableOrUnknown(
+          data['exclude_from_stats']!,
+          _excludeFromStatsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('attempts')) {
+      context.handle(
+        _attemptsMeta,
+        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
+      );
+    }
+    if (data.containsKey('last_error')) {
+      context.handle(
+        _lastErrorMeta,
+        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PendingRouteUpload map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PendingRouteUpload(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      distanceKm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}distance_km'],
+      )!,
+      payloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_json'],
+      )!,
+      excludeFromStats: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}exclude_from_stats'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      attempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempts'],
+      )!,
+      lastError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PendingRouteUploadsTable createAlias(String alias) {
+    return $PendingRouteUploadsTable(attachedDatabase, alias);
+  }
+}
+
+class PendingRouteUpload extends DataClass
+    implements Insertable<PendingRouteUpload> {
+  final String id;
+  final String? sessionId;
+  final String name;
+  final double distanceKm;
+  final String payloadJson;
+  final bool excludeFromStats;
+  final String status;
+  final int attempts;
+  final String? lastError;
+  final DateTime createdAt;
+  const PendingRouteUpload({
+    required this.id,
+    this.sessionId,
+    required this.name,
+    required this.distanceKm,
+    required this.payloadJson,
+    required this.excludeFromStats,
+    required this.status,
+    required this.attempts,
+    this.lastError,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || sessionId != null) {
+      map['session_id'] = Variable<String>(sessionId);
+    }
+    map['name'] = Variable<String>(name);
+    map['distance_km'] = Variable<double>(distanceKm);
+    map['payload_json'] = Variable<String>(payloadJson);
+    map['exclude_from_stats'] = Variable<bool>(excludeFromStats);
+    map['status'] = Variable<String>(status);
+    map['attempts'] = Variable<int>(attempts);
+    if (!nullToAbsent || lastError != null) {
+      map['last_error'] = Variable<String>(lastError);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PendingRouteUploadsCompanion toCompanion(bool nullToAbsent) {
+    return PendingRouteUploadsCompanion(
+      id: Value(id),
+      sessionId: sessionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionId),
+      name: Value(name),
+      distanceKm: Value(distanceKm),
+      payloadJson: Value(payloadJson),
+      excludeFromStats: Value(excludeFromStats),
+      status: Value(status),
+      attempts: Value(attempts),
+      lastError: lastError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastError),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PendingRouteUpload.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PendingRouteUpload(
+      id: serializer.fromJson<String>(json['id']),
+      sessionId: serializer.fromJson<String?>(json['sessionId']),
+      name: serializer.fromJson<String>(json['name']),
+      distanceKm: serializer.fromJson<double>(json['distanceKm']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+      excludeFromStats: serializer.fromJson<bool>(json['excludeFromStats']),
+      status: serializer.fromJson<String>(json['status']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      lastError: serializer.fromJson<String?>(json['lastError']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'sessionId': serializer.toJson<String?>(sessionId),
+      'name': serializer.toJson<String>(name),
+      'distanceKm': serializer.toJson<double>(distanceKm),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+      'excludeFromStats': serializer.toJson<bool>(excludeFromStats),
+      'status': serializer.toJson<String>(status),
+      'attempts': serializer.toJson<int>(attempts),
+      'lastError': serializer.toJson<String?>(lastError),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PendingRouteUpload copyWith({
+    String? id,
+    Value<String?> sessionId = const Value.absent(),
+    String? name,
+    double? distanceKm,
+    String? payloadJson,
+    bool? excludeFromStats,
+    String? status,
+    int? attempts,
+    Value<String?> lastError = const Value.absent(),
+    DateTime? createdAt,
+  }) => PendingRouteUpload(
+    id: id ?? this.id,
+    sessionId: sessionId.present ? sessionId.value : this.sessionId,
+    name: name ?? this.name,
+    distanceKm: distanceKm ?? this.distanceKm,
+    payloadJson: payloadJson ?? this.payloadJson,
+    excludeFromStats: excludeFromStats ?? this.excludeFromStats,
+    status: status ?? this.status,
+    attempts: attempts ?? this.attempts,
+    lastError: lastError.present ? lastError.value : this.lastError,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PendingRouteUpload copyWithCompanion(PendingRouteUploadsCompanion data) {
+    return PendingRouteUpload(
+      id: data.id.present ? data.id.value : this.id,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      name: data.name.present ? data.name.value : this.name,
+      distanceKm: data.distanceKm.present
+          ? data.distanceKm.value
+          : this.distanceKm,
+      payloadJson: data.payloadJson.present
+          ? data.payloadJson.value
+          : this.payloadJson,
+      excludeFromStats: data.excludeFromStats.present
+          ? data.excludeFromStats.value
+          : this.excludeFromStats,
+      status: data.status.present ? data.status.value : this.status,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      lastError: data.lastError.present ? data.lastError.value : this.lastError,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingRouteUpload(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('name: $name, ')
+          ..write('distanceKm: $distanceKm, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('excludeFromStats: $excludeFromStats, ')
+          ..write('status: $status, ')
+          ..write('attempts: $attempts, ')
+          ..write('lastError: $lastError, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    sessionId,
+    name,
+    distanceKm,
+    payloadJson,
+    excludeFromStats,
+    status,
+    attempts,
+    lastError,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PendingRouteUpload &&
+          other.id == this.id &&
+          other.sessionId == this.sessionId &&
+          other.name == this.name &&
+          other.distanceKm == this.distanceKm &&
+          other.payloadJson == this.payloadJson &&
+          other.excludeFromStats == this.excludeFromStats &&
+          other.status == this.status &&
+          other.attempts == this.attempts &&
+          other.lastError == this.lastError &&
+          other.createdAt == this.createdAt);
+}
+
+class PendingRouteUploadsCompanion extends UpdateCompanion<PendingRouteUpload> {
+  final Value<String> id;
+  final Value<String?> sessionId;
+  final Value<String> name;
+  final Value<double> distanceKm;
+  final Value<String> payloadJson;
+  final Value<bool> excludeFromStats;
+  final Value<String> status;
+  final Value<int> attempts;
+  final Value<String?> lastError;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const PendingRouteUploadsCompanion({
+    this.id = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.distanceKm = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.excludeFromStats = const Value.absent(),
+    this.status = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PendingRouteUploadsCompanion.insert({
+    required String id,
+    this.sessionId = const Value.absent(),
+    required String name,
+    required double distanceKm,
+    required String payloadJson,
+    this.excludeFromStats = const Value.absent(),
+    this.status = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       distanceKm = Value(distanceKm),
+       payloadJson = Value(payloadJson);
+  static Insertable<PendingRouteUpload> custom({
+    Expression<String>? id,
+    Expression<String>? sessionId,
+    Expression<String>? name,
+    Expression<double>? distanceKm,
+    Expression<String>? payloadJson,
+    Expression<bool>? excludeFromStats,
+    Expression<String>? status,
+    Expression<int>? attempts,
+    Expression<String>? lastError,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      if (name != null) 'name': name,
+      if (distanceKm != null) 'distance_km': distanceKm,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (excludeFromStats != null) 'exclude_from_stats': excludeFromStats,
+      if (status != null) 'status': status,
+      if (attempts != null) 'attempts': attempts,
+      if (lastError != null) 'last_error': lastError,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PendingRouteUploadsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? sessionId,
+    Value<String>? name,
+    Value<double>? distanceKm,
+    Value<String>? payloadJson,
+    Value<bool>? excludeFromStats,
+    Value<String>? status,
+    Value<int>? attempts,
+    Value<String?>? lastError,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return PendingRouteUploadsCompanion(
+      id: id ?? this.id,
+      sessionId: sessionId ?? this.sessionId,
+      name: name ?? this.name,
+      distanceKm: distanceKm ?? this.distanceKm,
+      payloadJson: payloadJson ?? this.payloadJson,
+      excludeFromStats: excludeFromStats ?? this.excludeFromStats,
+      status: status ?? this.status,
+      attempts: attempts ?? this.attempts,
+      lastError: lastError ?? this.lastError,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (distanceKm.present) {
+      map['distance_km'] = Variable<double>(distanceKm.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (excludeFromStats.present) {
+      map['exclude_from_stats'] = Variable<bool>(excludeFromStats.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (lastError.present) {
+      map['last_error'] = Variable<String>(lastError.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingRouteUploadsCompanion(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('name: $name, ')
+          ..write('distanceKm: $distanceKm, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('excludeFromStats: $excludeFromStats, ')
+          ..write('status: $status, ')
+          ..write('attempts: $attempts, ')
+          ..write('lastError: $lastError, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2827,6 +4446,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CachedMapConfigTable cachedMapConfig = $CachedMapConfigTable(
     this,
   );
+  late final $RecordedSessionsTable recordedSessions = $RecordedSessionsTable(
+    this,
+  );
+  late final $RecordedPointsTable recordedPoints = $RecordedPointsTable(this);
+  late final $PendingRouteUploadsTable pendingRouteUploads =
+      $PendingRouteUploadsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2836,6 +4461,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     routePlaces,
     offlinePacks,
     cachedMapConfig,
+    recordedSessions,
+    recordedPoints,
+    pendingRouteUploads,
   ];
 }
 
@@ -4238,6 +5866,880 @@ typedef $$CachedMapConfigTableProcessedTableManager =
       CachedMapConfigData,
       PrefetchHooks Function()
     >;
+typedef $$RecordedSessionsTableCreateCompanionBuilder =
+    RecordedSessionsCompanion Function({
+      required String id,
+      Value<String> status,
+      Value<String> preset,
+      required DateTime startedAt,
+      Value<DateTime> updatedAt,
+      Value<int> elapsedSec,
+      Value<double> distanceM,
+      Value<double> ascentM,
+      Value<int> pointCount,
+      Value<int> rowid,
+    });
+typedef $$RecordedSessionsTableUpdateCompanionBuilder =
+    RecordedSessionsCompanion Function({
+      Value<String> id,
+      Value<String> status,
+      Value<String> preset,
+      Value<DateTime> startedAt,
+      Value<DateTime> updatedAt,
+      Value<int> elapsedSec,
+      Value<double> distanceM,
+      Value<double> ascentM,
+      Value<int> pointCount,
+      Value<int> rowid,
+    });
+
+class $$RecordedSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $RecordedSessionsTable> {
+  $$RecordedSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get preset => $composableBuilder(
+    column: $table.preset,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get elapsedSec => $composableBuilder(
+    column: $table.elapsedSec,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get distanceM => $composableBuilder(
+    column: $table.distanceM,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get ascentM => $composableBuilder(
+    column: $table.ascentM,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pointCount => $composableBuilder(
+    column: $table.pointCount,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RecordedSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RecordedSessionsTable> {
+  $$RecordedSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get preset => $composableBuilder(
+    column: $table.preset,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get elapsedSec => $composableBuilder(
+    column: $table.elapsedSec,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get distanceM => $composableBuilder(
+    column: $table.distanceM,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get ascentM => $composableBuilder(
+    column: $table.ascentM,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pointCount => $composableBuilder(
+    column: $table.pointCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RecordedSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RecordedSessionsTable> {
+  $$RecordedSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get preset =>
+      $composableBuilder(column: $table.preset, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get elapsedSec => $composableBuilder(
+    column: $table.elapsedSec,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get distanceM =>
+      $composableBuilder(column: $table.distanceM, builder: (column) => column);
+
+  GeneratedColumn<double> get ascentM =>
+      $composableBuilder(column: $table.ascentM, builder: (column) => column);
+
+  GeneratedColumn<int> get pointCount => $composableBuilder(
+    column: $table.pointCount,
+    builder: (column) => column,
+  );
+}
+
+class $$RecordedSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RecordedSessionsTable,
+          RecordedSession,
+          $$RecordedSessionsTableFilterComposer,
+          $$RecordedSessionsTableOrderingComposer,
+          $$RecordedSessionsTableAnnotationComposer,
+          $$RecordedSessionsTableCreateCompanionBuilder,
+          $$RecordedSessionsTableUpdateCompanionBuilder,
+          (
+            RecordedSession,
+            BaseReferences<
+              _$AppDatabase,
+              $RecordedSessionsTable,
+              RecordedSession
+            >,
+          ),
+          RecordedSession,
+          PrefetchHooks Function()
+        > {
+  $$RecordedSessionsTableTableManager(
+    _$AppDatabase db,
+    $RecordedSessionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecordedSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecordedSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecordedSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String> preset = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> elapsedSec = const Value.absent(),
+                Value<double> distanceM = const Value.absent(),
+                Value<double> ascentM = const Value.absent(),
+                Value<int> pointCount = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecordedSessionsCompanion(
+                id: id,
+                status: status,
+                preset: preset,
+                startedAt: startedAt,
+                updatedAt: updatedAt,
+                elapsedSec: elapsedSec,
+                distanceM: distanceM,
+                ascentM: ascentM,
+                pointCount: pointCount,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String> status = const Value.absent(),
+                Value<String> preset = const Value.absent(),
+                required DateTime startedAt,
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> elapsedSec = const Value.absent(),
+                Value<double> distanceM = const Value.absent(),
+                Value<double> ascentM = const Value.absent(),
+                Value<int> pointCount = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecordedSessionsCompanion.insert(
+                id: id,
+                status: status,
+                preset: preset,
+                startedAt: startedAt,
+                updatedAt: updatedAt,
+                elapsedSec: elapsedSec,
+                distanceM: distanceM,
+                ascentM: ascentM,
+                pointCount: pointCount,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RecordedSessionsTable, RecordedSession>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $RecordedSessionsTable,
+                    RecordedSession
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RecordedSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RecordedSessionsTable,
+      RecordedSession,
+      $$RecordedSessionsTableFilterComposer,
+      $$RecordedSessionsTableOrderingComposer,
+      $$RecordedSessionsTableAnnotationComposer,
+      $$RecordedSessionsTableCreateCompanionBuilder,
+      $$RecordedSessionsTableUpdateCompanionBuilder,
+      (
+        RecordedSession,
+        BaseReferences<_$AppDatabase, $RecordedSessionsTable, RecordedSession>,
+      ),
+      RecordedSession,
+      PrefetchHooks Function()
+    >;
+typedef $$RecordedPointsTableCreateCompanionBuilder =
+    RecordedPointsCompanion Function({
+      required String sessionId,
+      required int seq,
+      required double lat,
+      required double lon,
+      Value<double?> ele,
+      Value<double?> accuracyM,
+      required int timestampSec,
+      Value<int> rowid,
+    });
+typedef $$RecordedPointsTableUpdateCompanionBuilder =
+    RecordedPointsCompanion Function({
+      Value<String> sessionId,
+      Value<int> seq,
+      Value<double> lat,
+      Value<double> lon,
+      Value<double?> ele,
+      Value<double?> accuracyM,
+      Value<int> timestampSec,
+      Value<int> rowid,
+    });
+
+class $$RecordedPointsTableFilterComposer
+    extends Composer<_$AppDatabase, $RecordedPointsTable> {
+  $$RecordedPointsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seq => $composableBuilder(
+    column: $table.seq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lon => $composableBuilder(
+    column: $table.lon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get ele => $composableBuilder(
+    column: $table.ele,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get accuracyM => $composableBuilder(
+    column: $table.accuracyM,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get timestampSec => $composableBuilder(
+    column: $table.timestampSec,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RecordedPointsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RecordedPointsTable> {
+  $$RecordedPointsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seq => $composableBuilder(
+    column: $table.seq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lon => $composableBuilder(
+    column: $table.lon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get ele => $composableBuilder(
+    column: $table.ele,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get accuracyM => $composableBuilder(
+    column: $table.accuracyM,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get timestampSec => $composableBuilder(
+    column: $table.timestampSec,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RecordedPointsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RecordedPointsTable> {
+  $$RecordedPointsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<int> get seq =>
+      $composableBuilder(column: $table.seq, builder: (column) => column);
+
+  GeneratedColumn<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => column);
+
+  GeneratedColumn<double> get lon =>
+      $composableBuilder(column: $table.lon, builder: (column) => column);
+
+  GeneratedColumn<double> get ele =>
+      $composableBuilder(column: $table.ele, builder: (column) => column);
+
+  GeneratedColumn<double> get accuracyM =>
+      $composableBuilder(column: $table.accuracyM, builder: (column) => column);
+
+  GeneratedColumn<int> get timestampSec => $composableBuilder(
+    column: $table.timestampSec,
+    builder: (column) => column,
+  );
+}
+
+class $$RecordedPointsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RecordedPointsTable,
+          RecordedPoint,
+          $$RecordedPointsTableFilterComposer,
+          $$RecordedPointsTableOrderingComposer,
+          $$RecordedPointsTableAnnotationComposer,
+          $$RecordedPointsTableCreateCompanionBuilder,
+          $$RecordedPointsTableUpdateCompanionBuilder,
+          (
+            RecordedPoint,
+            BaseReferences<_$AppDatabase, $RecordedPointsTable, RecordedPoint>,
+          ),
+          RecordedPoint,
+          PrefetchHooks Function()
+        > {
+  $$RecordedPointsTableTableManager(
+    _$AppDatabase db,
+    $RecordedPointsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecordedPointsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecordedPointsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecordedPointsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sessionId = const Value.absent(),
+                Value<int> seq = const Value.absent(),
+                Value<double> lat = const Value.absent(),
+                Value<double> lon = const Value.absent(),
+                Value<double?> ele = const Value.absent(),
+                Value<double?> accuracyM = const Value.absent(),
+                Value<int> timestampSec = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecordedPointsCompanion(
+                sessionId: sessionId,
+                seq: seq,
+                lat: lat,
+                lon: lon,
+                ele: ele,
+                accuracyM: accuracyM,
+                timestampSec: timestampSec,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sessionId,
+                required int seq,
+                required double lat,
+                required double lon,
+                Value<double?> ele = const Value.absent(),
+                Value<double?> accuracyM = const Value.absent(),
+                required int timestampSec,
+                Value<int> rowid = const Value.absent(),
+              }) => RecordedPointsCompanion.insert(
+                sessionId: sessionId,
+                seq: seq,
+                lat: lat,
+                lon: lon,
+                ele: ele,
+                accuracyM: accuracyM,
+                timestampSec: timestampSec,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RecordedPointsTable, RecordedPoint>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $RecordedPointsTable,
+                    RecordedPoint
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RecordedPointsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RecordedPointsTable,
+      RecordedPoint,
+      $$RecordedPointsTableFilterComposer,
+      $$RecordedPointsTableOrderingComposer,
+      $$RecordedPointsTableAnnotationComposer,
+      $$RecordedPointsTableCreateCompanionBuilder,
+      $$RecordedPointsTableUpdateCompanionBuilder,
+      (
+        RecordedPoint,
+        BaseReferences<_$AppDatabase, $RecordedPointsTable, RecordedPoint>,
+      ),
+      RecordedPoint,
+      PrefetchHooks Function()
+    >;
+typedef $$PendingRouteUploadsTableCreateCompanionBuilder =
+    PendingRouteUploadsCompanion Function({
+      required String id,
+      Value<String?> sessionId,
+      required String name,
+      required double distanceKm,
+      required String payloadJson,
+      Value<bool> excludeFromStats,
+      Value<String> status,
+      Value<int> attempts,
+      Value<String?> lastError,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+typedef $$PendingRouteUploadsTableUpdateCompanionBuilder =
+    PendingRouteUploadsCompanion Function({
+      Value<String> id,
+      Value<String?> sessionId,
+      Value<String> name,
+      Value<double> distanceKm,
+      Value<String> payloadJson,
+      Value<bool> excludeFromStats,
+      Value<String> status,
+      Value<int> attempts,
+      Value<String?> lastError,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$PendingRouteUploadsTableFilterComposer
+    extends Composer<_$AppDatabase, $PendingRouteUploadsTable> {
+  $$PendingRouteUploadsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get distanceKm => $composableBuilder(
+    column: $table.distanceKm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get excludeFromStats => $composableBuilder(
+    column: $table.excludeFromStats,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PendingRouteUploadsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PendingRouteUploadsTable> {
+  $$PendingRouteUploadsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get distanceKm => $composableBuilder(
+    column: $table.distanceKm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get excludeFromStats => $composableBuilder(
+    column: $table.excludeFromStats,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PendingRouteUploadsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PendingRouteUploadsTable> {
+  $$PendingRouteUploadsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<double> get distanceKm => $composableBuilder(
+    column: $table.distanceKm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get excludeFromStats => $composableBuilder(
+    column: $table.excludeFromStats,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$PendingRouteUploadsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PendingRouteUploadsTable,
+          PendingRouteUpload,
+          $$PendingRouteUploadsTableFilterComposer,
+          $$PendingRouteUploadsTableOrderingComposer,
+          $$PendingRouteUploadsTableAnnotationComposer,
+          $$PendingRouteUploadsTableCreateCompanionBuilder,
+          $$PendingRouteUploadsTableUpdateCompanionBuilder,
+          (
+            PendingRouteUpload,
+            BaseReferences<
+              _$AppDatabase,
+              $PendingRouteUploadsTable,
+              PendingRouteUpload
+            >,
+          ),
+          PendingRouteUpload,
+          PrefetchHooks Function()
+        > {
+  $$PendingRouteUploadsTableTableManager(
+    _$AppDatabase db,
+    $PendingRouteUploadsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PendingRouteUploadsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PendingRouteUploadsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PendingRouteUploadsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> sessionId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<double> distanceKm = const Value.absent(),
+                Value<String> payloadJson = const Value.absent(),
+                Value<bool> excludeFromStats = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingRouteUploadsCompanion(
+                id: id,
+                sessionId: sessionId,
+                name: name,
+                distanceKm: distanceKm,
+                payloadJson: payloadJson,
+                excludeFromStats: excludeFromStats,
+                status: status,
+                attempts: attempts,
+                lastError: lastError,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> sessionId = const Value.absent(),
+                required String name,
+                required double distanceKm,
+                required String payloadJson,
+                Value<bool> excludeFromStats = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingRouteUploadsCompanion.insert(
+                id: id,
+                sessionId: sessionId,
+                name: name,
+                distanceKm: distanceKm,
+                payloadJson: payloadJson,
+                excludeFromStats: excludeFromStats,
+                status: status,
+                attempts: attempts,
+                lastError: lastError,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PendingRouteUploadsTable, PendingRouteUpload>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PendingRouteUploadsTable,
+                    PendingRouteUpload
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PendingRouteUploadsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PendingRouteUploadsTable,
+      PendingRouteUpload,
+      $$PendingRouteUploadsTableFilterComposer,
+      $$PendingRouteUploadsTableOrderingComposer,
+      $$PendingRouteUploadsTableAnnotationComposer,
+      $$PendingRouteUploadsTableCreateCompanionBuilder,
+      $$PendingRouteUploadsTableUpdateCompanionBuilder,
+      (
+        PendingRouteUpload,
+        BaseReferences<
+          _$AppDatabase,
+          $PendingRouteUploadsTable,
+          PendingRouteUpload
+        >,
+      ),
+      PendingRouteUpload,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4250,4 +6752,10 @@ class $AppDatabaseManager {
       $$OfflinePacksTableTableManager(_db, _db.offlinePacks);
   $$CachedMapConfigTableTableManager get cachedMapConfig =>
       $$CachedMapConfigTableTableManager(_db, _db.cachedMapConfig);
+  $$RecordedSessionsTableTableManager get recordedSessions =>
+      $$RecordedSessionsTableTableManager(_db, _db.recordedSessions);
+  $$RecordedPointsTableTableManager get recordedPoints =>
+      $$RecordedPointsTableTableManager(_db, _db.recordedPoints);
+  $$PendingRouteUploadsTableTableManager get pendingRouteUploads =>
+      $$PendingRouteUploadsTableTableManager(_db, _db.pendingRouteUploads);
 }

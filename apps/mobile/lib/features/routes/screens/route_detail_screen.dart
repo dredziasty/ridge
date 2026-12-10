@@ -8,7 +8,9 @@ import '../../auth/state/auth_controller.dart';
 import '../../map/model/map_models.dart';
 import '../../map/model/map_style_builder.dart';
 import '../../map/state/map_controller.dart';
+import '../../navigation/state/active_nav_controller.dart';
 import '../model/route_detail_models.dart';
+import '../state/gpx_import_controller.dart';
 import '../state/route_detail_controller.dart';
 import '../widgets/route_actions_section.dart';
 import '../widgets/route_detail_dialogs.dart';
@@ -24,6 +26,26 @@ class RouteDetailScreen extends ConsumerWidget {
   const RouteDetailScreen({super.key, required this.routeId});
 
   final String routeId;
+
+  void _startNavigation(
+    BuildContext context,
+    WidgetRef ref,
+    SavedRoute route,
+    List<RouteProfilePlace> places,
+  ) {
+    if (!route.hasGeometry) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Brak zapisanej geometrii śladu do nawigacji.'),
+        ),
+      );
+      return;
+    }
+    ref
+        .read(activeNavControllerProvider.notifier)
+        .startNavigation(route, places: places);
+    context.go(AppRoutes.map);
+  }
 
   void _showOnMap(BuildContext context, WidgetRef ref, SavedRoute route) {
     if (!route.hasGeometry) {
@@ -56,7 +78,6 @@ class RouteDetailScreen extends ConsumerWidget {
     final mapState = ref.watch(mapControllerProvider);
     final previewBuilder = ref.watch(routeMapPreviewBuilderProvider);
     final tokens = context.ridgeTokens;
-    final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final route = state.route;
 
@@ -121,7 +142,6 @@ class RouteDetailScreen extends ConsumerWidget {
           styleJson: styleJson,
           previewBuilder: previewBuilder,
           tokens: tokens,
-          textTheme: textTheme,
         ),
       ),
     );
@@ -136,7 +156,6 @@ class RouteDetailScreen extends ConsumerWidget {
     required String styleJson,
     required RouteMapPreviewBuilder previewBuilder,
     required RidgeTokens tokens,
-    required TextTheme textTheme,
   }) {
     if (state.isInitialLoading && route == null) {
       return const RouteDetailLoadingSkeleton();
@@ -191,75 +210,28 @@ class RouteDetailScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Expanded(
-                              child: RidgePrimaryButton(
-                                label: 'Pokaż na mapie',
-                                icon: Icons.map_outlined,
-                                onPressed: () =>
-                                    _showOnMap(context, ref, route),
+                              child: Semantics(
+                                button: true,
+                                label: 'Nawiguj po trasie',
+                                child: RidgePrimaryButton(
+                                  label: 'Nawiguj',
+                                  icon: Icons.navigation_rounded,
+                                  onPressed: () => _startNavigation(
+                                    context,
+                                    ref,
+                                    route,
+                                    state.places,
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: OutlinedButton(
+                              child: RidgeSecondaryButton(
+                                label: 'Pokaż na mapie',
+                                icon: Icons.map_outlined,
                                 onPressed: () =>
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Nawigacja krok po kroku będzie dostępna wkrótce.',
-                                        ),
-                                      ),
-                                    ),
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size(double.infinity, 56),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 10,
-                                  ),
-                                  backgroundColor: tokens.surface,
-                                  foregroundColor: tokens.inkMuted,
-                                  side: BorderSide(color: tokens.lineSubtle),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      RidgeTokens.radiusMd,
-                                    ),
-                                  ),
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(
-                                          Icons.navigation_outlined,
-                                          size: 16,
-                                          color: tokens.inkMuted,
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Flexible(
-                                          child: Text(
-                                            'Nawiguj',
-                                            style: textTheme.labelLarge
-                                                ?.copyWith(
-                                                  color: tokens.inkSecondary,
-                                                ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      'Wkrótce',
-                                      style: textTheme.labelSmall?.copyWith(
-                                        color: tokens.inkMuted,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                    _showOnMap(context, ref, route),
                               ),
                             ),
                           ],
@@ -315,6 +287,23 @@ class RouteDetailScreen extends ConsumerWidget {
                         ),
                         onCopyRoute: () =>
                             copyRouteWithFeedback(context, notifier: notifier),
+                        onExportGpx: () async {
+                          try {
+                            await ref
+                                .read(gpxImportControllerProvider.notifier)
+                                .exportSavedRoute(route);
+                          } catch (_) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Nie udało się wyeksportować pliku GPX.',
+                                  ),
+                                ),
+                              );
+                            }
+                          }
+                        },
                         onDeleteRoute: () => confirmAndDeleteOrLeaveRoute(
                           context,
                           route: route,

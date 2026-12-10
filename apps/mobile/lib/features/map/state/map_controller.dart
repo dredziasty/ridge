@@ -6,6 +6,7 @@ import '../../../app/theme_mode_provider.dart';
 import '../../../shared/api/api_error.dart';
 import '../../../shared/api/realtime_client.dart';
 import '../../../shared/db/daos/routes_dao.dart';
+import '../../../shared/geo/distance.dart';
 import '../../../shared/platform/location_adapter.dart';
 import '../../auth/model/auth_models.dart';
 import '../../auth/state/auth_controller.dart';
@@ -229,6 +230,12 @@ class MapViewController extends Notifier<MapViewState> {
   void clearRouteOverlay() {
     if (state.activeRouteOverlay == null) return;
     state = state.copyWith(activeRouteOverlay: null);
+  }
+
+  /// Centers the map on a specific coordinate (e.g. nearest trail point when off-route).
+  void flyToCoord(GeoCoord coord, {double zoom = 15.5}) {
+    state = state.copyWith(trackingMode: CameraTrackingMode.free);
+    _emitFlyTo(lon: coord.lon, lat: coord.lat, zoom: zoom);
   }
 
   void dismissLocationNotice() {

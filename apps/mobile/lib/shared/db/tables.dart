@@ -77,3 +77,51 @@ class CachedMapConfig extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// Active or crashed GPS recording sessions persisted for cross-isolate crash recovery.
+class RecordedSessions extends Table {
+  TextColumn get id => text()();
+  TextColumn get status => text().withDefault(const Constant('recording'))();
+  TextColumn get preset => text().withDefault(const Constant('balanced'))();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  IntColumn get elapsedSec => integer().withDefault(const Constant(0))();
+  RealColumn get distanceM => real().withDefault(const Constant(0.0))();
+  RealColumn get ascentM => real().withDefault(const Constant(0.0))();
+  IntColumn get pointCount => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Individual filtered GPS track points written sequentially during background recording.
+class RecordedPoints extends Table {
+  TextColumn get sessionId => text()();
+  IntColumn get seq => integer()();
+  RealColumn get lat => real()();
+  RealColumn get lon => real()();
+  RealColumn get ele => real().nullable()();
+  RealColumn get accuracyM => real().nullable()();
+  IntColumn get timestampSec => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sessionId, seq};
+}
+
+/// Offline upload queue for recorded hikes and imported GPX tracks awaiting `POST /routes`.
+class PendingRouteUploads extends Table {
+  TextColumn get id => text()();
+  TextColumn get sessionId => text().nullable()();
+  TextColumn get name => text()();
+  RealColumn get distanceKm => real()();
+  TextColumn get payloadJson => text()();
+  BoolColumn get excludeFromStats =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+  TextColumn get lastError => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

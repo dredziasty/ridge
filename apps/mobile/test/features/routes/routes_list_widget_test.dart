@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ridge_mobile/features/navigation/model/recording_models.dart';
+import 'package:ridge_mobile/features/navigation/state/gps_recorder_controller.dart';
 import 'package:ridge_mobile/features/routes/model/route_models.dart';
 import 'package:ridge_mobile/features/routes/screens/routes_list_screen.dart';
 import 'package:ridge_mobile/features/routes/state/routes_list_controller.dart';
@@ -17,6 +19,11 @@ class _TestRoutesListController extends RoutesListController {
 
   @override
   Future<void> refresh({bool silent = false}) async {}
+}
+
+class _TestGpsRecorderController extends GpsRecorderController {
+  @override
+  RecordingState build() => const RecordingState();
 }
 
 const _sampleRoutes = <RouteSummary>[
@@ -58,6 +65,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          gpsRecorderControllerProvider.overrideWith(
+            _TestGpsRecorderController.new,
+          ),
           routesListControllerProvider.overrideWith(
             () => _TestRoutesListController(
               const RoutesListState(isInitialLoading: true),
@@ -81,6 +91,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            gpsRecorderControllerProvider.overrideWith(
+              _TestGpsRecorderController.new,
+            ),
             routesListControllerProvider.overrideWith(
               () => _TestRoutesListController(
                 const RoutesListState(isInitialLoading: false),
@@ -112,6 +125,9 @@ void main() {
           ProviderScope(
             key: ValueKey(theme.brightness),
             overrides: [
+              gpsRecorderControllerProvider.overrideWith(
+                _TestGpsRecorderController.new,
+              ),
               routesListControllerProvider.overrideWith(
                 () => _TestRoutesListController(
                   const RoutesListState(

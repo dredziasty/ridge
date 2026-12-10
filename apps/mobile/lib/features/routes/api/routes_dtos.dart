@@ -234,6 +234,61 @@ class PeerUserDto {
   }
 }
 
+/// Explicit request DTO for `POST /routes` (GPS recordings and GPX imports).
+/// Sends `source: "gpx"` and `elevation_profile: null` so `apps/server` computes
+/// authoritative GUGiK/Terrarium DEM elevation and the SVG route thumbnail.
+class CreateRouteRequestDto {
+  const CreateRouteRequestDto({
+    required this.name,
+    required this.distanceKm,
+    required this.waypoints,
+    required this.routeCoords,
+    this.elevationProfile,
+    this.source = 'gpx',
+    this.trackTimestamps,
+    this.tags = const <String>[],
+    this.plannedForPrint = false,
+    this.tripDate,
+  });
+
+  final String name;
+  final double distanceKm;
+  final List<GeoCoord> waypoints;
+  final List<GeoCoord> routeCoords;
+  final List<ElevationSample>? elevationProfile;
+  final String source;
+  final List<int?>? trackTimestamps;
+  final List<String> tags;
+  final bool plannedForPrint;
+  final String? tripDate;
+
+  Map<String, Object?> toJson() {
+    return <String, Object?>{
+      'name': name,
+      'distance_km': distanceKm,
+      'waypoints': [
+        for (final w in waypoints) <double>[w.lon, w.lat],
+      ],
+      'route_coords': [
+        for (final c in routeCoords) <double>[c.lon, c.lat],
+      ],
+      'elevation_profile': elevationProfile
+          ?.map(
+            (e) => <String, double>{
+              'distance_m': e.distanceM,
+              'elevation_m': e.elevationM,
+            },
+          )
+          .toList(growable: false),
+      'source': source,
+      'track_timestamps': trackTimestamps,
+      'tags': tags,
+      'planned_for_print': plannedForPrint,
+      'trip_date': tripDate,
+    };
+  }
+}
+
 List<GeoCoord> _parseCoordList(Object? raw) {
   if (raw is! List<dynamic>) return const <GeoCoord>[];
   final out = <GeoCoord>[];

@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre/maplibre.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/geo/distance.dart';
 import '../../../shared/platform/location_adapter.dart';
 import '../../../shared/ui/ui.dart';
 import '../model/map_models.dart';
+import 'map_overlay_layers.dart';
 
 /// Default initial camera centered on the Tatra Mountains (Zakopane / Kasprowy Wierch).
 const Geographic defaultAlpineCenter = Geographic(lon: 19.95, lat: 49.25);
@@ -23,6 +25,8 @@ class MapCanvasProps {
     required this.latestFix,
     required this.selectedPlace,
     this.activeRouteOverlay,
+    this.recordedTrackCoords = const <GeoCoord>[],
+    this.navScrubCoord,
     required this.flyToRequest,
     this.fitBoundsRequest,
     required this.northResetSeq,
@@ -35,6 +39,8 @@ class MapCanvasProps {
   final LocationFix? latestFix;
   final PlaceResult? selectedPlace;
   final MapRouteOverlay? activeRouteOverlay;
+  final List<GeoCoord> recordedTrackCoords;
+  final GeoCoord? navScrubCoord;
   final MapFlyToRequest? flyToRequest;
   final MapFitBoundsRequest? fitBoundsRequest;
   final int northResetSeq;
@@ -199,69 +205,15 @@ class _RidgeMapLibreCanvasState extends State<RidgeMapLibreCanvas> {
       return ColoredBox(color: tokens.canvas, child: const SizedBox.expand());
     }
 
-    final place = widget.props.selectedPlace;
-    final overlay = widget.props.activeRouteOverlay;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final overlayLine = overlay != null && overlay.coords.length >= 2
-        ? [for (final c in overlay.coords) Geographic(lon: c.lon, lat: c.lat)]
-        : null;
-    final markerLayers = <Layer>[
-      if (overlayLine != null) ...[
-        PolylineLayer(
-          id: 'ridge-active-route-casing',
-          polylines: [
-            Feature<LineString>(geometry: LineString.from(overlayLine)),
-          ],
-          color: Expression.literal(
-            isDark
-                ? tokens.canvas.withValues(alpha: 0.85)
-                : Colors.white.withValues(alpha: 0.92),
-          ),
-          width: const Expression.literal(7.0),
-        ),
-        PolylineLayer(
-          id: 'ridge-active-route-line',
-          polylines: [
-            Feature<LineString>(geometry: LineString.from(overlayLine)),
-          ],
-          color: Expression.literal(tokens.accent),
-          width: const Expression.literal(4.0),
-        ),
-        CircleLayer(
-          id: 'ridge-active-route-start',
-          points: [Feature<Point>(geometry: Point(overlayLine.first))],
-          radius: const Expression.literal(6.0),
-          color: Expression.literal(tokens.success),
-          strokeWidth: const Expression.literal(2.0),
-          strokeColor: Expression.literal(tokens.surface),
-        ),
-        CircleLayer(
-          id: 'ridge-active-route-end',
-          points: [Feature<Point>(geometry: Point(overlayLine.last))],
-          radius: const Expression.literal(6.0),
-          color: Expression.literal(tokens.accent),
-          strokeWidth: const Expression.literal(2.0),
-          strokeColor: Expression.literal(tokens.surface),
-        ),
-      ],
-      if (place != null)
-        MarkerLayer(
-          id: 'ridge-selected-place',
-          points: [
-            Feature<Point>(
-              geometry: Point(Geographic(lon: place.lon, lat: place.lat)),
-            ),
-          ],
-          icon: MarkerIcon.iconData(
-            Icons.location_on_rounded,
-            size: 38,
-            color: tokens.accent,
-          ),
-          iconAnchor: const Expression.literal(IconAnchor.bottom),
-          iconAllowOverlap: const Expression.literal(true),
-          iconIgnorePlacement: const Expression.literal(true),
-        ),
-    ];
+    final markerLayers = buildMapOverlayLayers(
+      tokens: tokens,
+      isDark: isDark,
+      activeRouteOverlay: widget.props.activeRouteOverlay,
+      recordedTrackCoords: widget.props.recordedTrackCoords,
+      navScrubCoord: widget.props.navScrubCoord,
+      selectedPlace: widget.props.selectedPlace,
+    );
 
     return MapLibreMap(
       options: MapOptions(

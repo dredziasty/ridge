@@ -12,6 +12,7 @@ class RouteActionsSection extends StatelessWidget {
     required this.onEditMeta,
     required this.onManageShares,
     required this.onCopyRoute,
+    this.onExportGpx,
     required this.onDeleteRoute,
     required this.onLeaveSharedRoute,
   });
@@ -21,6 +22,7 @@ class RouteActionsSection extends StatelessWidget {
   final VoidCallback onEditMeta;
   final VoidCallback onManageShares;
   final VoidCallback onCopyRoute;
+  final VoidCallback? onExportGpx;
   final VoidCallback onDeleteRoute;
   final VoidCallback onLeaveSharedRoute;
 
@@ -53,6 +55,13 @@ class RouteActionsSection extends StatelessWidget {
         enabled: !isMutating,
         onTap: onCopyRoute,
       ),
+      if (onExportGpx != null && route.hasGeometry)
+        _ActionRow(
+          icon: Icons.share_outlined,
+          title: 'Eksportuj GPX',
+          enabled: !isMutating,
+          onTap: onExportGpx!,
+        ),
       if (isOwner)
         _ActionRow(
           icon: Icons.delete_outline_rounded,
