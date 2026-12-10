@@ -15,6 +15,7 @@ import '../widgets/route_detail_dialogs.dart';
 import '../widgets/route_elevation_chart.dart';
 import '../widgets/route_kpi_grid.dart';
 import '../widgets/route_map_preview.dart';
+import '../widgets/route_offline_section.dart';
 import '../widgets/route_places_list.dart';
 
 /// Full saved/shared route inspection screen with map preview, tabular KPIs,
@@ -185,37 +186,84 @@ class RouteDetailScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(route.name, style: textTheme.headlineSmall),
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: RidgePrimaryButton(
-                              label: 'Pokaż na mapie',
-                              icon: Icons.map_outlined,
-                              onPressed: () => _showOnMap(context, ref, route),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: RidgePrimaryButton(
+                                label: 'Pokaż na mapie',
+                                icon: Icons.map_outlined,
+                                onPressed: () =>
+                                    _showOnMap(context, ref, route),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: SizedBox(
-                              height: 56,
-                              child: RidgeSecondaryButton(
-                                label: 'Nawiguj',
-                                icon: Icons.navigation_outlined,
-                                fullWidth: true,
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: OutlinedButton(
                                 onPressed: () =>
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text(
-                                          'Nawigacja krok po kroku będzie dostępna w Etapie 4.',
+                                          'Nawigacja krok po kroku będzie dostępna wkrótce.',
                                         ),
                                       ),
                                     ),
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(double.infinity, 56),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
+                                  backgroundColor: tokens.surface,
+                                  foregroundColor: tokens.inkMuted,
+                                  side: BorderSide(color: tokens.lineSubtle),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      RidgeTokens.radiusMd,
+                                    ),
+                                  ),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.navigation_outlined,
+                                          size: 16,
+                                          color: tokens.inkMuted,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Flexible(
+                                          child: Text(
+                                            'Nawiguj',
+                                            style: textTheme.labelLarge
+                                                ?.copyWith(
+                                                  color: tokens.inkSecondary,
+                                                ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Wkrótce',
+                                      style: textTheme.labelSmall?.copyWith(
+                                        color: tokens.inkMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       if (state.errorMessage != null) ...[
                         const SizedBox(height: 14),
@@ -249,6 +297,8 @@ class RouteDetailScreen extends ConsumerWidget {
                           onSelectPoi: notifier.focusPoi,
                         ),
                       ],
+                      const SizedBox(height: 16),
+                      RouteOfflineSection(route: route),
                       const SizedBox(height: 16),
                       RouteActionsSection(
                         route: route,

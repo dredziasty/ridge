@@ -124,6 +124,7 @@ class RouteElevationChart extends StatelessWidget {
                         scrubPoint: scrubPoint,
                         activePoiId: activePoi?.poi.id,
                         tokens: tokens,
+                        textScaler: MediaQuery.textScalerOf(context),
                       ),
                     ),
                   ),
@@ -154,30 +155,36 @@ class _ScrubReadoutBar extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     if (scrubPoint == null) {
-      return Wrap(
-        spacing: 12,
-        runSpacing: 6,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Dotknij lub przesuń po wykresie',
             style: textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
           ),
           if (hasPois) ...[
-            _PoiLegendItem(
-              shape: PoiMarkerShape.peak,
-              color: tokens.warning,
-              label: 'Szczyt',
-            ),
-            _PoiLegendItem(
-              shape: PoiMarkerShape.saddle,
-              color: tokens.success,
-              label: 'Przełęcz',
-            ),
-            _PoiLegendItem(
-              shape: PoiMarkerShape.hut,
-              color: tokens.info,
-              label: 'Schronisko',
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 14,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _PoiLegendItem(
+                  shape: PoiMarkerShape.peak,
+                  color: tokens.warning,
+                  label: 'Szczyt',
+                ),
+                _PoiLegendItem(
+                  shape: PoiMarkerShape.saddle,
+                  color: tokens.success,
+                  label: 'Przełęcz',
+                ),
+                _PoiLegendItem(
+                  shape: PoiMarkerShape.hut,
+                  color: tokens.info,
+                  label: 'Schronisko',
+                ),
+              ],
             ),
           ],
         ],

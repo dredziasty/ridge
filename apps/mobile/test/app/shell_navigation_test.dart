@@ -50,7 +50,11 @@ void main() {
       addTearDown(tester.view.reset);
 
       final db = AppDatabase.forTesting(NativeDatabase.memory());
-      addTearDown(db.close);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 10));
+        await db.close();
+      });
 
       final controller = _TestAuthController(
         const AuthState(status: AuthStatus.initializing),
@@ -86,7 +90,11 @@ void main() {
       addTearDown(tester.view.reset);
 
       final db = AppDatabase.forTesting(NativeDatabase.memory());
-      addTearDown(db.close);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 10));
+        await db.close();
+      });
 
       await tester.pumpWidget(
         ProviderScope(
@@ -140,7 +148,11 @@ void main() {
       addTearDown(tester.view.reset);
 
       final db = AppDatabase.forTesting(NativeDatabase.memory());
-      addTearDown(db.close);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 10));
+        await db.close();
+      });
 
       await tester.pumpWidget(
         ProviderScope(

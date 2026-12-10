@@ -5,14 +5,17 @@ import 'package:ridge_mobile/features/auth/model/auth_models.dart';
 import 'package:ridge_mobile/features/auth/state/auth_controller.dart';
 import 'package:ridge_mobile/features/map/model/map_models.dart';
 import 'package:ridge_mobile/features/map/state/map_controller.dart';
+import 'package:ridge_mobile/features/map/state/offline_pack_manager.dart';
 import 'package:ridge_mobile/features/routes/model/route_detail_models.dart';
 import 'package:ridge_mobile/features/routes/model/route_models.dart';
 import 'package:ridge_mobile/features/routes/screens/route_detail_screen.dart';
 import 'package:ridge_mobile/features/routes/state/route_detail_controller.dart';
+import 'package:ridge_mobile/features/routes/widgets/offline_pack_download_sheet.dart';
 import 'package:ridge_mobile/features/routes/widgets/route_elevation_chart.dart';
 import 'package:ridge_mobile/features/routes/widgets/route_map_preview.dart';
 import 'package:ridge_mobile/features/routes/widgets/route_meta_sheet.dart';
 import 'package:ridge_mobile/features/routes/widgets/route_share_sheet.dart';
+import 'package:ridge_mobile/shared/geo/corridor_builder.dart';
 import 'package:ridge_mobile/shared/geo/distance.dart';
 import 'package:ridge_mobile/shared/geo/elevation_stats.dart';
 import 'package:ridge_mobile/shared/ui/ui.dart';
@@ -25,6 +28,15 @@ class _TestAuthController extends AuthController {
 class _TestMapController extends MapViewController {
   @override
   MapViewState build() => const MapViewState();
+}
+
+class _TestOfflinePackManager extends OfflinePackManager {
+  _TestOfflinePackManager(this._initial);
+
+  final OfflinePacksState _initial;
+
+  @override
+  OfflinePacksState build() => _initial;
 }
 
 class _TestRouteDetailController extends RouteDetailController {
@@ -103,14 +115,20 @@ RouteDetailState _buildState({
 }
 
 Widget _wrapScreen({
+  Key? scopeKey,
   required RouteDetailState initialState,
   required ThemeData theme,
   double textScale = 1.0,
+  OfflinePacksState offlineState = const OfflinePacksState(isLoading: false),
 }) {
   return ProviderScope(
+    key: scopeKey,
     overrides: [
       authControllerProvider.overrideWith(_TestAuthController.new),
       mapControllerProvider.overrideWith(_TestMapController.new),
+      offlinePackManagerProvider.overrideWith(
+        () => _TestOfflinePackManager(offlineState),
+      ),
       routeMapPreviewBuilderProvider.overrideWithValue(
         (context, props) => Container(
           key: const Key('fake-map-preview'),
@@ -176,8 +194,8 @@ void main() {
 
         expect(find.text('Zawrat'), findsOneWidget);
         expect(find.text('Edytuj szczegóły'), findsOneWidget);
-        expect(find.text('Udostępnij trasę'), findsOneWidget);
-        expect(find.text('Utwórz kopię'), findsOneWidget);
+        expect(find.text('Udostępnij'), findsOneWidget);
+        expect(find.text('Kopiuj trasę'), findsOneWidget);
         expect(find.text('Usuń trasę'), findsOneWidget);
         expect(find.text('Opuść trasę'), findsNothing);
         expect(tester.takeException(), isNull);
@@ -207,10 +225,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Ustawienia i statystyki'), findsOneWidget);
-      expect(find.text('Udostępnij trasę'), findsNothing);
+      expect(find.text('Udostępnij'), findsNothing);
       expect(find.text('Usuń trasę'), findsNothing);
       expect(find.text('Opuść trasę'), findsOneWidget);
-      expect(find.text('Utwórz kopię'), findsOneWidget);
+      expect(find.text('Kopiuj trasę'), findsOneWidget);
     },
   );
 
@@ -302,4 +320,170 @@ void main() {
     expect(sharedPermission, RouteSharePermission.viewer);
     expect(find.text('Marek Kowalski'), findsOneWidget);
   });
+
+  testWidgets(
+    'RouteDetailScreen renders offline map states (not downloaded, downloading, ready)',
+    (tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      // 1. Not downloaded -> shows single compact Pobierz mapę offline action
+      await tester.pumpWidget(
+        _wrapScreen(
+          scopeKey: const ValueKey('offline-none'),
+          initialState: _buildState(),
+          theme: RidgeTheme.dark(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -600),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Pobierz mapę offline'), findsOneWidget);
+
+      // 2. Active download -> shows progress bar and Anuluj
+      await tester.pumpWidget(
+        _wrapScreen(
+          scopeKey: const ValueKey('offline-downloading'),
+          initialState: _buildState(),
+          theme: RidgeTheme.dark(),
+          offlineState: const OfflinePacksState(
+            isLoading: false,
+            activeDownloads: {
+              'r-1': OfflineDownloadProgressState(
+                packId: 'route_r-1',
+                routeId: 'r-1',
+                completedBoxes: 1,
+                totalBoxes: 4,
+                completedTiles: 80,
+                estimatedTotalTiles: 320,
+                downloadedBytes: 1800 * 1024,
+                progress: 0.35,
+              ),
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -600),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Mapa offline'), findsOneWidget);
+      expect(find.text('35%'), findsOneWidget);
+      expect(find.text('Anuluj'), findsOneWidget);
+
+      // 3. Ready -> shows Gotowa, size, Odśwież, and Usuń
+      await tester.pumpWidget(
+        _wrapScreen(
+          scopeKey: const ValueKey('offline-ready'),
+          initialState: _buildState(),
+          theme: RidgeTheme.dark(),
+          offlineState: OfflinePacksState(
+            isLoading: false,
+            packs: [
+              OfflinePackRecord(
+                id: 'route_r-1',
+                routeId: 'r-1',
+                name: 'Orla Perć z Zawratu',
+                basemapId: 'freemap',
+                basemapName: 'Freemap Outdoor',
+                status: OfflinePackStatus.ready,
+                sizeBytes: 6400 * 1024,
+                minZoom: 10,
+                maxZoom: 15,
+                tileCount: 410,
+                regionIds: const [1, 2],
+                boxes: const [
+                  CorridorBox(west: 20.0, south: 49.1, east: 20.1, north: 49.2),
+                ],
+                downloadedAt: DateTime.utc(2026, 8, 14),
+                updatedAt: DateTime.utc(2026, 8, 14),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -600),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Gotowa'), findsOneWidget);
+      expect(
+        find.textContaining('6.3\u00A0MB', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('Odśwież'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'OfflinePackDownloadSheet updates tile/MB estimate when zoom level changes',
+    (tester) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      const basemap = BasemapProvider(
+        id: 'freemap',
+        name: 'Freemap Outdoor',
+        group: 'topo',
+        kind: BasemapKind.raster,
+        url: 'https://tiles.example.com/{z}/{x}/{y}.png',
+        tileSize: 256,
+        maxZoom: 16,
+        attribution: 'Freemap',
+        enabled: true,
+      );
+      final route = _buildState().route!;
+      OfflineDownloadSelection? confirmed;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: RidgeTheme.dark(),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  confirmed =
+                      await showModalBottomSheet<OfflineDownloadSelection>(
+                        context: context,
+                        isScrollControlled: true,
+                        builder: (_) => OfflinePackDownloadSheet(
+                          route: route,
+                          basemaps: const [basemap],
+                          initialBasemap: basemap,
+                          trailsAvailable: true,
+                        ),
+                      );
+                },
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pobierz trasę offline'), findsOneWidget);
+      expect(find.text('z10\u2011z15 + szlaki z10\u2011z14'), findsOneWidget);
+
+      await tester.tap(find.text('z13'));
+      await tester.pumpAndSettle();
+      expect(find.text('z10\u2011z13 + szlaki z10\u2011z13'), findsOneWidget);
+
+      await tester.tap(find.textContaining('Pobierz (~'));
+      await tester.pumpAndSettle();
+      expect(confirmed?.maxZoom, 13);
+      expect(confirmed?.basemap.id, 'freemap');
+      expect(confirmed?.includeVectorTrails, isTrue);
+    },
+  );
 }

@@ -301,8 +301,8 @@ void main() {
       );
       final fakeLauncher = _FakeSsoLauncher((url, scheme) async {
         launchedUri = url;
-        expect(scheme, 'ridge');
-        return Uri.parse('ridge://auth/callback?code=one_time_code_abc');
+        expect(scheme, mobileCallbackScheme);
+        return Uri.parse('$mobileRedirectUri?code=one_time_code_abc');
       });
 
       final db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -329,10 +329,7 @@ void main() {
       await controller.signInWithSso('https://ridge.example.com');
 
       expect(launchedUri?.path, '/api/auth/mobile/login');
-      expect(
-        launchedUri?.queryParameters['redirect_uri'],
-        'ridge://auth/callback',
-      );
+      expect(launchedUri?.queryParameters['redirect_uri'], mobileRedirectUri);
       expect(launchedUri?.queryParameters['code_challenge']?.length, 43);
       expect(exchangedVerifier?.length, 43);
 
@@ -371,7 +368,7 @@ void main() {
             ssoLauncherProvider.overrideWithValue(
               _FakeSsoLauncher(
                 (_, _) async =>
-                    Uri.parse('ridge://auth/callback?error=access_denied'),
+                    Uri.parse('$mobileRedirectUri?error=access_denied'),
               ),
             ),
           ],
@@ -385,6 +382,56 @@ void main() {
         final state = container.read(authControllerProvider);
         expect(state.status, AuthStatus.unauthenticated);
         expect(state.errorMessage, contains('dostępu'));
+      },
+    );
+  });
+
+  group('resolveMobileCallbackScheme', () {
+    test(
+      'separates release and non-release OIDC schemes with override support',
+      () {
+        expect(
+          resolveMobileCallbackScheme(isRelease: true, overrideScheme: ''),
+          'ridge',
+        );
+        expect(
+          resolveMobileCallbackScheme(isRelease: false, overrideScheme: ''),
+          'ridge-dev',
+        );
+        expect(
+          resolveMobileCallbackScheme(
+            isRelease: false,
+            overrideScheme: ' ridge-custom ',
+          ),
+          'ridge-custom',
+        );
+        expect(mobileCallbackScheme, 'ridge-dev');
+        expect(mobileRedirectUri, 'ridge-dev://auth/callback');
+      },
+    );
+  });
+
+  group('resolveMobileCallbackScheme', () {
+    test(
+      'separates release and non-release OIDC schemes with override support',
+      () {
+        expect(
+          resolveMobileCallbackScheme(isRelease: true, overrideScheme: ''),
+          'ridge',
+        );
+        expect(
+          resolveMobileCallbackScheme(isRelease: false, overrideScheme: ''),
+          'ridge-dev',
+        );
+        expect(
+          resolveMobileCallbackScheme(
+            isRelease: false,
+            overrideScheme: ' ridge-custom ',
+          ),
+          'ridge-custom',
+        );
+        expect(mobileCallbackScheme, 'ridge-dev');
+        expect(mobileRedirectUri, 'ridge-dev://auth/callback');
       },
     );
   });

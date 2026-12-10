@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,8 +8,10 @@ import '../../../shared/api/api_client.dart';
 import '../../../shared/api/api_error.dart';
 import '../../../shared/api/realtime_client.dart';
 import '../../../shared/api/server_config.dart';
+import '../../../shared/db/daos/offline_packs_dao.dart';
 import '../../../shared/db/daos/routes_dao.dart';
 import '../../../shared/platform/map_network_auth.dart';
+import '../../../shared/platform/offline_map_adapter.dart';
 import '../../../shared/platform/secure_token_store.dart';
 import '../../../shared/platform/sso_launcher.dart';
 import '../api/auth_api.dart';
@@ -279,11 +282,7 @@ class AuthController extends Notifier<AuthState> {
       // Always revoke local credentials quickly even when offline or server unreachable.
     }
 
-    await ref.read(tokenStoreProvider).clearSession();
-    ref.read(authSessionContextProvider).bearerToken = null;
-    ref.read(mapNetworkAuthProvider).clearCredentials();
-    ref.read(realtimeClientProvider).stop();
-    unawaited(_clearLocalCacheSafely());
+    await _revokeLocalSession();
     state = AuthState(
       status: AuthStatus.unauthenticated,
       serverConfig: state.serverConfig,
@@ -292,11 +291,7 @@ class AuthController extends Notifier<AuthState> {
 
   void handleUnauthorized() {
     if (state.status != AuthStatus.authenticated) return;
-    unawaited(ref.read(tokenStoreProvider).clearSession());
-    ref.read(authSessionContextProvider).bearerToken = null;
-    ref.read(mapNetworkAuthProvider).clearCredentials();
-    ref.read(realtimeClientProvider).stop();
-    unawaited(_clearLocalCacheSafely());
+    unawaited(_revokeLocalSession());
     state = AuthState(
       status: AuthStatus.unauthenticated,
       serverConfig: state.serverConfig,
@@ -306,19 +301,13 @@ class AuthController extends Notifier<AuthState> {
 
   /// Immediate local logout triggered by WebSocket `session_revoked`.
   void handleSessionRevoked(String reason) {
-    unawaited(ref.read(tokenStoreProvider).clearSession());
-    ref.read(authSessionContextProvider).bearerToken = null;
-    ref.read(mapNetworkAuthProvider).clearCredentials();
-    ref.read(realtimeClientProvider).stop();
-    unawaited(_clearLocalCacheSafely());
-
+    unawaited(_revokeLocalSession());
     final message = switch (reason) {
       'account_disabled' =>
         'Twoje konto zostało wyłączone przez administratora.',
       'backchannel_logout' => 'Wylogowano zdalnie przez dostawcę logowania.',
       _ => 'Sesja została unieważniona. Zaloguj się ponownie.',
     };
-
     state = AuthState(
       status: AuthStatus.unauthenticated,
       serverConfig: state.serverConfig,
@@ -326,7 +315,26 @@ class AuthController extends Notifier<AuthState> {
     );
   }
 
+  Future<void> _revokeLocalSession() async {
+    await ref.read(tokenStoreProvider).clearSession();
+    ref.read(authSessionContextProvider).bearerToken = null;
+    ref.read(mapNetworkAuthProvider).clearCredentials();
+    ref.read(realtimeClientProvider).stop();
+    unawaited(_clearLocalCacheSafely());
+  }
+
   Future<void> _clearLocalCacheSafely() async {
+    try {
+      final packs = await ref.read(offlinePacksDaoProvider).listPacks();
+      final adapter = ref.read(offlineMapAdapterProvider);
+      for (final p in packs) {
+        await cleanupOfflinePackFiles(
+          adapter,
+          packId: p.id,
+          regionIds: parseRegionIdsJson(jsonDecode(p.regionIdsJson)),
+        );
+      }
+    } catch (_) {}
     try {
       await ref.read(routesDaoProvider).clearAllUserData();
     } catch (_) {}

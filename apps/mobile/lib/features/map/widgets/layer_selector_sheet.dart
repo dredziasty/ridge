@@ -174,14 +174,10 @@ class _VectorTrailsToggleCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Material(
-      color: enabled && available ? tokens.accentSoft : tokens.elevated,
+      color: tokens.elevated,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(RidgeTokens.radiusMd),
-        side: BorderSide(
-          color: enabled && available
-              ? tokens.accent.withValues(alpha: 0.45)
-              : tokens.line,
-        ),
+        side: BorderSide(color: tokens.line),
       ),
       clipBehavior: Clip.antiAlias,
       child: SwitchListTile(
