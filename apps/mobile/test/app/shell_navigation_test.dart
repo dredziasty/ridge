@@ -7,6 +7,7 @@ import 'package:ridge_mobile/app/splash_screen.dart';
 import 'package:ridge_mobile/features/auth/model/auth_models.dart';
 import 'package:ridge_mobile/features/auth/state/auth_controller.dart';
 import 'package:ridge_mobile/features/routes/screens/routes_list_screen.dart';
+import 'package:ridge_mobile/features/stats/screens/stats_screen.dart';
 import 'package:ridge_mobile/shared/api/server_config.dart';
 import 'package:ridge_mobile/shared/db/app_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -118,7 +119,7 @@ void main() {
 
       await tester.tap(find.text('Statystyki'));
       await tester.pumpAndSettle();
-      expect(find.text('Statystyki w przygotowaniu'), findsOneWidget);
+      expect(find.byType(StatsScreen), findsOneWidget);
 
       await tester.tap(find.text('Profil'));
       await tester.pumpAndSettle();

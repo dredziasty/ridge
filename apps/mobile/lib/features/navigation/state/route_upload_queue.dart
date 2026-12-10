@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/api/api_error.dart';
+import '../../../shared/db/daos/photos_dao.dart';
 import '../../../shared/db/daos/recordings_dao.dart';
 import '../../../shared/db/daos/routes_dao.dart';
 import '../../../shared/geo/distance.dart';
@@ -31,6 +32,7 @@ final routeUploadQueueProvider = Provider<RouteUploadQueue>((ref) {
     routesApi: ref.watch(routesApiProvider),
     recordingsDao: ref.watch(recordingsDaoProvider),
     routesDao: ref.watch(routesDaoProvider),
+    photosDao: ref.watch(photosDaoProvider),
   );
 });
 
@@ -41,13 +43,16 @@ class RouteUploadQueue {
     required RoutesApi routesApi,
     required RecordingsDao recordingsDao,
     required RoutesDao routesDao,
+    PhotosDao? photosDao,
   }) : _routesApi = routesApi,
        _recordingsDao = recordingsDao,
-       _routesDao = routesDao;
+       _routesDao = routesDao,
+       _photosDao = photosDao;
 
   final RoutesApi _routesApi;
   final RecordingsDao _recordingsDao;
   final RoutesDao _routesDao;
+  final PhotosDao? _photosDao;
   final Random _random = Random.secure();
 
   /// Builds the server-authoritative `POST /routes` payload (always `source: "gpx"`
@@ -197,6 +202,10 @@ class RouteUploadQueue {
     await _routesDao.upsertRouteSummary(routeSummaryToCompanion(created, 0));
     await _recordingsDao.deleteUpload(uploadId);
     if (sessionId != null && sessionId.isNotEmpty) {
+      await _photosDao?.bindRecordingPhotosToRoute(
+        localRecordingId: sessionId,
+        routeId: created.id,
+      );
       await _recordingsDao.deleteSession(sessionId);
     }
     return created;

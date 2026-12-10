@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../shared/geo/distance.dart';
 import '../../../shared/platform/location_adapter.dart';
 import '../../../shared/ui/ui.dart';
+import '../../photos/model/photo_models.dart';
+import '../../photos/widgets/photo_pin_layer.dart';
 import '../model/map_models.dart';
 import 'map_overlay_layers.dart';
 
@@ -26,6 +28,13 @@ class MapCanvasProps {
     required this.selectedPlace,
     this.activeRouteOverlay,
     this.recordedTrackCoords = const <GeoCoord>[],
+    this.plannedRouteCoords = const <GeoCoord>[],
+    this.plannedWaypoints = const <GeoCoord>[],
+    this.photoPins = const <MapPhotoPin>[],
+    this.photoImageHeaders = const <String, String>{},
+    this.onTapPhotoPin,
+    this.onMapTap,
+    this.onMapLongPress,
     this.navScrubCoord,
     required this.flyToRequest,
     this.fitBoundsRequest,
@@ -40,6 +49,13 @@ class MapCanvasProps {
   final PlaceResult? selectedPlace;
   final MapRouteOverlay? activeRouteOverlay;
   final List<GeoCoord> recordedTrackCoords;
+  final List<GeoCoord> plannedRouteCoords;
+  final List<GeoCoord> plannedWaypoints;
+  final List<MapPhotoPin> photoPins;
+  final Map<String, String> photoImageHeaders;
+  final ValueChanged<MapPhotoPin>? onTapPhotoPin;
+  final ValueChanged<GeoCoord>? onMapTap;
+  final ValueChanged<GeoCoord>? onMapLongPress;
   final GeoCoord? navScrubCoord;
   final MapFlyToRequest? flyToRequest;
   final MapFitBoundsRequest? fitBoundsRequest;
@@ -211,6 +227,8 @@ class _RidgeMapLibreCanvasState extends State<RidgeMapLibreCanvas> {
       isDark: isDark,
       activeRouteOverlay: widget.props.activeRouteOverlay,
       recordedTrackCoords: widget.props.recordedTrackCoords,
+      plannedRouteCoords: widget.props.plannedRouteCoords,
+      plannedWaypoints: widget.props.plannedWaypoints,
       navScrubCoord: widget.props.navScrubCoord,
       selectedPlace: widget.props.selectedPlace,
     );
@@ -225,6 +243,16 @@ class _RidgeMapLibreCanvasState extends State<RidgeMapLibreCanvas> {
         minZoom: 3,
         maxZoom: 20,
       ),
+      onClick: widget.props.onMapTap != null
+          ? (event) => widget.props.onMapTap!(
+              GeoCoord(lon: event.point.lon, lat: event.point.lat),
+            )
+          : null,
+      onLongClick: widget.props.onMapLongPress != null
+          ? (event) => widget.props.onMapLongPress!(
+              GeoCoord(lon: event.point.lon, lat: event.point.lat),
+            )
+          : null,
       onMapCreated: (controller) {
         _controller = controller;
         final pending = widget.props.flyToRequest;
@@ -259,6 +287,13 @@ class _RidgeMapLibreCanvasState extends State<RidgeMapLibreCanvas> {
             showHeading: true,
           ),
         ),
+        if (widget.props.photoPins.isNotEmpty &&
+            widget.props.onTapPhotoPin != null)
+          buildPhotoPinLayer(
+            pins: widget.props.photoPins,
+            imageHeaders: widget.props.photoImageHeaders,
+            onTapPin: widget.props.onTapPhotoPin!,
+          ),
       ],
     );
   }

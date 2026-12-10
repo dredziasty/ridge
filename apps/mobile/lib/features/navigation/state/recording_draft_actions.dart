@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/db/app_database.dart';
+import '../../../shared/db/daos/photos_dao.dart';
 import '../../../shared/db/daos/recordings_dao.dart';
 import '../../../shared/geo/gpx_codec.dart';
 import '../../../shared/platform/gpx_file_adapter.dart';
+import '../../../shared/platform/photo_picker_adapter.dart';
 import '../../../shared/platform/recorder_contract.dart';
 import '../../routes/model/route_models.dart';
 import '../model/recording_models.dart';
@@ -14,6 +16,8 @@ final recordingDraftActionsProvider = Provider<RecordingDraftActions>((ref) {
     recordingsDao: ref.watch(recordingsDaoProvider),
     uploadQueue: ref.watch(routeUploadQueueProvider),
     gpxFileAdapter: ref.watch(gpxFileAdapterProvider),
+    photosDao: ref.watch(photosDaoProvider),
+    photoPickerAdapter: ref.watch(photoPickerAdapterProvider),
   );
 });
 
@@ -23,13 +27,19 @@ class RecordingDraftActions {
     required RecordingsDao recordingsDao,
     required RouteUploadQueue uploadQueue,
     required GpxFileAdapter gpxFileAdapter,
+    PhotosDao? photosDao,
+    PhotoPickerAdapter? photoPickerAdapter,
   }) : _recordingsDao = recordingsDao,
        _uploadQueue = uploadQueue,
-       _gpxFileAdapter = gpxFileAdapter;
+       _gpxFileAdapter = gpxFileAdapter,
+       _photosDao = photosDao,
+       _photoPickerAdapter = photoPickerAdapter;
 
   final RecordingsDao _recordingsDao;
   final RouteUploadQueue _uploadQueue;
   final GpxFileAdapter _gpxFileAdapter;
+  final PhotosDao? _photosDao;
+  final PhotoPickerAdapter? _photoPickerAdapter;
 
   Future<List<RecordedTrackPoint>> loadSessionPoints(String sessionId) async {
     final rows = await _recordingsDao.listPoints(sessionId);
@@ -95,8 +105,17 @@ class RecordingDraftActions {
     );
   }
 
-  Future<void> discardDraft(String sessionId) =>
-      _recordingsDao.deleteSession(sessionId);
+  Future<void> discardDraft(String sessionId) async {
+    final removedPhotos = await _photosDao?.deletePendingForRecording(
+      sessionId,
+    );
+    if (removedPhotos != null && _photoPickerAdapter != null) {
+      for (final row in removedPhotos) {
+        await _photoPickerAdapter.deleteLocalFile(row.localFilePath);
+      }
+    }
+    await _recordingsDao.deleteSession(sessionId);
+  }
 
   Future<void> persistPointEvent(RecorderPointEvent event) =>
       _recordingsDao.appendPoint(

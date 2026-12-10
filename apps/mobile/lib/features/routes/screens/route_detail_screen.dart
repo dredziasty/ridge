@@ -9,6 +9,7 @@ import '../../map/model/map_models.dart';
 import '../../map/model/map_style_builder.dart';
 import '../../map/state/map_controller.dart';
 import '../../navigation/state/active_nav_controller.dart';
+import '../../photos/widgets/route_photos_section_connector.dart';
 import '../model/route_detail_models.dart';
 import '../state/gpx_import_controller.dart';
 import '../state/route_detail_controller.dart';
@@ -269,6 +270,11 @@ class RouteDetailScreen extends ConsumerWidget {
                           onSelectPoi: notifier.focusPoi,
                         ),
                       ],
+                      const SizedBox(height: 16),
+                      RoutePhotosSectionConnector(
+                        route: route,
+                        styleJson: styleJson,
+                      ),
                       const SizedBox(height: 16),
                       RouteOfflineSection(route: route),
                       const SizedBox(height: 16),

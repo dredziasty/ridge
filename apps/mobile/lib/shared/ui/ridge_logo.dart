@@ -56,6 +56,8 @@ class RidgeLogo extends StatelessWidget {
 }
 
 /// Consistent AppBar title pairing the bare Ridge monogram with a section label.
+/// Suppresses the monogram on expanded viewports (`>= 600 dp`) where `NavigationRail`
+/// already displays the brand mark, avoiding duplicate side-by-side logos.
 class RidgeAppBarTitle extends StatelessWidget {
   const RidgeAppBarTitle(this.title, {super.key});
 
@@ -63,11 +65,14 @@ class RidgeAppBarTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final showMark = MediaQuery.sizeOf(context).width < 600;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const RidgeLogo(variant: RidgeLogoVariant.mark, size: 20),
-        const SizedBox(width: 10),
+        if (showMark) ...[
+          const RidgeLogo(variant: RidgeLogoVariant.mark, size: 20),
+          const SizedBox(width: 10),
+        ],
         Flexible(
           child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),

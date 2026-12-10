@@ -199,6 +199,8 @@ class _FakeRoutesApi extends RoutesApi {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });

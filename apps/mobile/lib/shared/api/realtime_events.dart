@@ -58,9 +58,36 @@ final class RealtimeRecentPlacesChangedEvent extends RealtimeEvent {
 }
 
 final class RealtimePhotoCreatedEvent extends RealtimeEvent {
-  const RealtimePhotoCreatedEvent({required this.routeId});
+  const RealtimePhotoCreatedEvent({required this.routeId, this.photoPayload});
 
   final String routeId;
+  final Map<String, dynamic>? photoPayload;
+}
+
+final class RealtimePhotoReadyEvent extends RealtimeEvent {
+  const RealtimePhotoReadyEvent({required this.routeId, this.photoPayload});
+
+  final String routeId;
+  final Map<String, dynamic>? photoPayload;
+}
+
+final class RealtimePhotoUpdatedEvent extends RealtimeEvent {
+  const RealtimePhotoUpdatedEvent({required this.routeId, this.photoPayload});
+
+  final String routeId;
+  final Map<String, dynamic>? photoPayload;
+}
+
+final class RealtimePhotoFailedEvent extends RealtimeEvent {
+  const RealtimePhotoFailedEvent({
+    required this.routeId,
+    required this.photoId,
+    required this.error,
+  });
+
+  final String routeId;
+  final String photoId;
+  final String error;
 }
 
 final class RealtimePhotoDeletedEvent extends RealtimeEvent {
@@ -71,6 +98,16 @@ final class RealtimePhotoDeletedEvent extends RealtimeEvent {
 
   final String routeId;
   final String photoId;
+}
+
+final class RealtimePhotosMatchedEvent extends RealtimeEvent {
+  const RealtimePhotosMatchedEvent({
+    required this.routeId,
+    required this.matchedCount,
+  });
+
+  final String routeId;
+  final int matchedCount;
 }
 
 final class RealtimeMobileReleasesChangedEvent extends RealtimeEvent {
@@ -119,12 +156,36 @@ RealtimeEvent? parseRealtimeEvent(String rawFrame) {
     'recent_places_changed' => const RealtimeRecentPlacesChangedEvent(),
     'photo_created' => RealtimePhotoCreatedEvent(
       routeId: decoded['route_id'] as String? ?? '',
+      photoPayload: _asMapOrNull(decoded['photo']),
+    ),
+    'photo_ready' => RealtimePhotoReadyEvent(
+      routeId: decoded['route_id'] as String? ?? '',
+      photoPayload: _asMapOrNull(decoded['photo']),
+    ),
+    'photo_updated' => RealtimePhotoUpdatedEvent(
+      routeId: decoded['route_id'] as String? ?? '',
+      photoPayload: _asMapOrNull(decoded['photo']),
+    ),
+    'photo_failed' => RealtimePhotoFailedEvent(
+      routeId: decoded['route_id'] as String? ?? '',
+      photoId: decoded['photo_id'] as String? ?? '',
+      error: decoded['error'] as String? ?? '',
     ),
     'photo_deleted' => RealtimePhotoDeletedEvent(
       routeId: decoded['route_id'] as String? ?? '',
       photoId: decoded['photo_id'] as String? ?? '',
     ),
+    'photos_matched' => RealtimePhotosMatchedEvent(
+      routeId: decoded['route_id'] as String? ?? '',
+      matchedCount: (decoded['matched_count'] as num?)?.toInt() ?? 0,
+    ),
     'mobile_releases_changed' => const RealtimeMobileReleasesChangedEvent(),
     _ => RealtimeUnknownEvent(type),
   };
+}
+
+Map<String, dynamic>? _asMapOrNull(Object? raw) {
+  if (raw is Map<String, dynamic>) return raw;
+  if (raw is Map<Object?, Object?>) return Map<String, dynamic>.from(raw);
+  return null;
 }

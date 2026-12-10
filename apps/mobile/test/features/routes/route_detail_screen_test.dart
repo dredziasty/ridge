@@ -6,6 +6,8 @@ import 'package:ridge_mobile/features/auth/state/auth_controller.dart';
 import 'package:ridge_mobile/features/map/model/map_models.dart';
 import 'package:ridge_mobile/features/map/state/map_controller.dart';
 import 'package:ridge_mobile/features/map/state/offline_pack_manager.dart';
+import 'package:ridge_mobile/features/photos/state/photo_upload_queue.dart';
+import 'package:ridge_mobile/features/photos/state/route_photos_controller.dart';
 import 'package:ridge_mobile/features/routes/model/route_detail_models.dart';
 import 'package:ridge_mobile/features/routes/model/route_models.dart';
 import 'package:ridge_mobile/features/routes/screens/route_detail_screen.dart';
@@ -50,6 +52,19 @@ class _TestRouteDetailController extends RouteDetailController {
 
   @override
   Future<void> refresh({bool silent = false}) async {}
+}
+
+class _TestRoutePhotosController extends RoutePhotosController {
+  _TestRoutePhotosController(super.routeId);
+
+  @override
+  RoutePhotosState build() =>
+      RoutePhotosState(routeId: routeId, isLoading: false);
+}
+
+class _TestPhotoUploadQueue extends PhotoUploadQueueController {
+  @override
+  PhotoQueueState build() => const PhotoQueueState();
 }
 
 RouteDetailState _buildState({
@@ -139,6 +154,10 @@ Widget _wrapScreen({
       routeDetailControllerProvider(initialState.routeId).overrideWith(
         () => _TestRouteDetailController(initialState.routeId, initialState),
       ),
+      routePhotosControllerProvider(
+        initialState.routeId,
+      ).overrideWith(() => _TestRoutePhotosController(initialState.routeId)),
+      photoUploadQueueProvider.overrideWith(_TestPhotoUploadQueue.new),
     ],
     child: MaterialApp(
       theme: theme,

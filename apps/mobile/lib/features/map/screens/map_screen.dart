@@ -6,25 +6,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../shared/platform/location_adapter.dart';
-import '../../auth/model/auth_models.dart';
 import '../../auth/state/auth_controller.dart';
 import '../../navigation/state/active_nav_controller.dart';
 import '../../navigation/state/gps_recorder_controller.dart';
-import '../../navigation/widgets/live_elevation_sheet.dart';
-import '../../navigation/widgets/recording_cockpit.dart';
 import '../../navigation/widgets/recording_flow_helpers.dart';
+import '../../photos/widgets/map_photo_helpers.dart';
 import '../../routes/state/gpx_import_controller.dart';
+import '../../routes/state/route_planner_controller.dart';
 import '../model/map_style_builder.dart';
 import '../state/map_controller.dart';
-import '../widgets/layer_selector_sheet.dart';
-import '../widgets/map_attribution_pill.dart';
-import '../widgets/map_hud_controls.dart';
+import '../widgets/map_bottom_hud.dart';
 import '../widgets/map_libre_canvas.dart';
+import '../widgets/map_sheet_helpers.dart';
 import '../widgets/map_top_overlay.dart';
-import '../widgets/place_search_sheet.dart';
 
 /// Full-bleed MapLibre Native map tab with basemaps, vector trails, GPS/compass,
-/// place search, active follow-route navigation, and background GPS recording.
+/// place search, active follow-route navigation, background GPS recording,
+/// field photo pins, and online trail-snapped route planning.
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
 
@@ -47,56 +45,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     });
   }
 
-  void _openLayersSheet() {
-    final mapState = ref.read(mapControllerProvider);
-    final auth = ref.read(authControllerProvider);
-    if (auth.status == AuthStatus.authenticated &&
-        !mapState.trailsAvailable &&
-        !mapState.isLoadingConfig) {
-      unawaited(ref.read(mapControllerProvider.notifier).loadMapConfig());
-    }
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => Consumer(
-        builder: (sheetContext, sheetRef, _) {
-          final mapState = sheetRef.watch(mapControllerProvider);
-          final notifier = sheetRef.read(mapControllerProvider.notifier);
-          return LayerSelectorSheet(
-            groupedBasemaps: mapState.groupedBasemaps,
-            activeBasemapId: mapState.activeBasemap?.id,
-            showVectorTrails: mapState.showVectorTrails,
-            trailsAvailable: mapState.trailsAvailable,
-            isLoading: mapState.isLoadingConfig,
-            errorMessage: mapState.configError,
-            onSelectBasemap: notifier.selectBasemap,
-            onToggleVectorTrails: notifier.setShowVectorTrails,
-            onRetryLoad: notifier.loadMapConfig,
-          );
-        },
-      ),
-    );
-  }
-
-  Future<void> _openSearchSheet() async {
+  Future<void> _openSearch() async {
     if (_searchSheetOpen) return;
     setState(() => _searchSheetOpen = true);
     try {
-      await showModalBottomSheet<void>(
-        context: context,
-        useRootNavigator: true,
-        useSafeArea: true,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (_) => PlaceSearchSheet(
-          onSelectPlace: (place) {
-            ref.read(mapControllerProvider.notifier).selectPlace(place);
-          },
-        ),
-      );
+      await openMapSearchSheet(context, ref);
     } finally {
       if (mounted) setState(() => _searchSheetOpen = false);
     }
@@ -149,9 +102,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final mapState = ref.watch(mapControllerProvider);
     final activeNav = ref.watch(activeNavControllerProvider);
     final recState = ref.watch(gpsRecorderControllerProvider);
+    final plannerState = ref.watch(routePlannerControllerProvider);
+    final photoPinsBundle = collectMapPhotoPins(ref);
+
     final notifier = ref.read(mapControllerProvider.notifier);
     final navNotifier = ref.read(activeNavControllerProvider.notifier);
     final recNotifier = ref.read(gpsRecorderControllerProvider.notifier);
+    final plannerNotifier = ref.read(routePlannerControllerProvider.notifier);
     final canvasBuilder = ref.watch(mapCanvasBuilderProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -166,7 +123,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final needsSettingsAction =
         mapState.locationPermission == LocationPermissionState.deniedForever ||
         mapState.locationPermission == LocationPermissionState.serviceDisabled;
-    final isNavigating = activeNav.isActive && activeNav.progress != null;
 
     return Scaffold(
       body: Stack(
@@ -181,6 +137,23 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 selectedPlace: mapState.selectedPlace,
                 activeRouteOverlay: mapState.activeRouteOverlay,
                 recordedTrackCoords: recState.trackCoords,
+                plannedRouteCoords: plannerState.routeCoords,
+                plannedWaypoints: plannerState.waypoints,
+                photoPins: photoPinsBundle.pins,
+                photoImageHeaders: photoPinsBundle.headers,
+                onTapPhotoPin: (pin) => openMapPhotoPinLightbox(
+                  context,
+                  ref,
+                  tapped: pin,
+                  allPins: photoPinsBundle.pins,
+                  imageHeaders: photoPinsBundle.headers,
+                ),
+                onMapTap: plannerState.isActive
+                    ? (coord) => unawaited(plannerNotifier.addWaypoint(coord))
+                    : null,
+                onMapLongPress: plannerState.isActive
+                    ? (coord) => unawaited(plannerNotifier.addWaypoint(coord))
+                    : null,
                 navScrubCoord: activeNav.scrubPreview?.targetCoord,
                 flyToRequest: mapState.flyToRequest,
                 fitBoundsRequest: mapState.fitBoundsRequest,
@@ -236,11 +209,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                             recState.recoveredSession!,
                           )
                         : null,
+                    plannerError: plannerState.isActive
+                        ? plannerState.errorMessage
+                        : null,
+                    onDismissPlannerError: plannerNotifier.clearError,
                     locationNotice: mapState.locationNotice,
                     needsSettingsAction: needsSettingsAction,
                     configError: mapState.configError,
                     hasMapConfig: mapState.mapConfig != null,
-                    onTapSearch: _openSearchSheet,
+                    onTapSearch: _openSearch,
                     onClearPlace: notifier.clearSelectedPlace,
                     onOpenRouteDetail: () {
                       final overlay = mapState.activeRouteOverlay;
@@ -261,84 +238,39 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   ),
                 ),
                 const Spacer(),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    12,
-                    0,
-                    12,
-                    isNavigating ? 10 : 12,
+                MapBottomHud(
+                  mapState: mapState,
+                  activeNav: activeNav,
+                  recState: recState,
+                  plannerState: plannerState,
+                  onOpenLayers: () => openMapLayersSheet(context, ref),
+                  onResetNorth: _handleResetNorth,
+                  onCycleTracking: notifier.cycleTrackingMode,
+                  onStartRecording: () =>
+                      handleStartRecordingFlow(context, ref),
+                  onOpenRecordingSettings: () => handleStartRecordingFlow(
+                    context,
+                    ref,
+                    forceShowSheet: true,
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 10),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (recState.isActive)
-                                RecordingCockpit(
-                                  state: recState,
-                                  onPause: recNotifier.pauseRecording,
-                                  onResume: recNotifier.resumeRecording,
-                                  onStop: () =>
-                                      handleStopRecordingFlow(context, ref),
-                                )
-                              else
-                                RecordingStartButton(
-                                  onPressed: () =>
-                                      handleStartRecordingFlow(context, ref),
-                                  onLongPress: () => handleStartRecordingFlow(
-                                    context,
-                                    ref,
-                                    forceShowSheet: true,
-                                  ),
-                                ),
-                              const SizedBox(height: 8),
-                              MapAttributionPill(
-                                attribution:
-                                    mapState.activeBasemap?.attribution ?? '',
-                                onTap: _openLayersSheet,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      MapHudControls(
-                        trackingMode: mapState.trackingMode,
-                        cameraBearing: mapState.cameraBearing,
-                        showVectorTrails: mapState.showVectorTrails,
-                        trailsAvailable: mapState.trailsAvailable,
-                        onOpenLayers: _openLayersSheet,
-                        onResetNorth: _handleResetNorth,
-                        onCycleTracking: notifier.cycleTrackingMode,
-                      ),
-                    ],
-                  ),
+                  onPauseRecording: recNotifier.pauseRecording,
+                  onResumeRecording: recNotifier.resumeRecording,
+                  onStopRecording: () => handleStopRecordingFlow(context, ref),
+                  onCaptureFieldPhoto: () =>
+                      unawaited(captureFieldPhotoFromMap(context, ref)),
+                  onEnterPlanning: () =>
+                      unawaited(plannerNotifier.enterPlanning()),
+                  onPlannerUndo: () =>
+                      unawaited(plannerNotifier.undoLastWaypoint()),
+                  onPlannerReverse: () =>
+                      unawaited(plannerNotifier.reverseRoute()),
+                  onPlannerClear: plannerNotifier.clearRoute,
+                  onPlannerClose: plannerNotifier.exitPlanning,
+                  onPlannerSave: () =>
+                      unawaited(openSavePlannedRouteSheet(context, ref)),
+                  onToggleElevationSheet: navNotifier.toggleSheetExpanded,
+                  onElevationScrubChanged: navNotifier.setScrubDistance,
                 ),
-                if (isNavigating)
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 640),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: LiveElevationSheet(
-                          routeName: activeNav.route!.name,
-                          profile: activeNav.route!.elevationProfile,
-                          places: activeNav.places,
-                          totalCoordsDistanceM: activeNav.totalCoordsDistanceM,
-                          progress: activeNav.progress!,
-                          scrubPreview: activeNav.scrubPreview,
-                          isExpanded: activeNav.isSheetExpanded,
-                          onToggleExpanded: navNotifier.toggleSheetExpanded,
-                          onScrubChanged: navNotifier.setScrubDistance,
-                        ),
-                      ),
-                    ),
-                  ),
               ],
             ),
           ),

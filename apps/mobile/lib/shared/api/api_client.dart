@@ -1,25 +1,12 @@
-import 'dart:math';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'api_error.dart';
+import 'api_session.dart';
+import 'api_transfer.dart';
 import 'server_config.dart';
 
-typedef TokenReader = String? Function();
-typedef BaseUrlReader = String? Function();
-typedef UnauthorizedCallback = void Function();
-
-/// Mutable transport session holder populated by AuthController.
-class AuthSessionContext {
-  String? apiBaseUrl;
-  String? bearerToken;
-  UnauthorizedCallback? onUnauthorized;
-}
-
-final authSessionContextProvider = Provider<AuthSessionContext>((ref) {
-  return AuthSessionContext();
-});
+export 'api_session.dart';
 
 final apiClientProvider = Provider<RidgeApiClient>((ref) {
   final ctx = ref.watch(authSessionContextProvider);
@@ -34,17 +21,6 @@ final serverHealthProberProvider =
     Provider<Future<ServerHealthResult> Function(String)>((ref) {
       return probeServerHealth;
     });
-
-/// Generates an ephemeral per-launch client identifier (`[A-Za-z0-9_-]{1,64}`)
-/// sent in `X-Ridge-Client-Id` to suppress WebSocket self-echoes.
-String generateRidgeClientId({Random? random}) {
-  final rng = random ?? Random.secure();
-  final buffer = StringBuffer('mob_');
-  for (var i = 0; i < 16; i++) {
-    buffer.write(rng.nextInt(256).toRadixString(16).padLeft(2, '0'));
-  }
-  return buffer.toString();
-}
 
 /// Shared Dio transport client attaching `Authorization: Bearer` and `X-Ridge-Client-Id`.
 class RidgeApiClient {
@@ -99,6 +75,26 @@ class RidgeApiClient {
 
   Dio get rawDio => _dio;
 
+  /// Resolves a relative API path (e.g. `/routes/.../photos/.../thumb`) against the active server.
+  String? resolveUrlOrNull(String path) {
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      return path;
+    }
+    final base = _readBaseUrl();
+    if (base == null || base.isEmpty) return null;
+    final normalizedPath = path.startsWith('/') ? path : '/$path';
+    return '$base$normalizedPath';
+  }
+
+  /// Returns HTTP auth headers suitable for authenticated image widgets (`CachedNetworkImage`).
+  Map<String, String> buildAuthHeaders() {
+    final token = _readToken();
+    return <String, String>{
+      'X-Ridge-Client-Id': clientId,
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+  }
+
   String _resolveUrl(String path, {String? baseUrlOverride}) {
     final base = baseUrlOverride ?? _readBaseUrl();
     if (base == null || base.isEmpty) {
@@ -107,6 +103,23 @@ class RidgeApiClient {
     final normalizedPath = path.startsWith('/') ? path : '/$path';
     return '$base$normalizedPath';
   }
+
+  Options _requestOptions({
+    String? method,
+    String? contentType,
+    Duration? sendTimeout,
+    Duration? receiveTimeout,
+    Map<String, Object?>? headers,
+    bool skipAuth = false,
+    bool notifyUnauthorized = true,
+  }) => Options(
+    method: method,
+    contentType: contentType,
+    sendTimeout: sendTimeout,
+    receiveTimeout: receiveTimeout,
+    headers: headers,
+    extra: {'skipAuth': skipAuth, 'notifyUnauthorized': notifyUnauthorized},
+  );
 
   Future<Map<String, dynamic>> getJson(
     String path, {
@@ -119,14 +132,12 @@ class RidgeApiClient {
       final resp = await _dio.get<Object?>(
         _resolveUrl(path, baseUrlOverride: baseUrlOverride),
         queryParameters: queryParameters,
-        options: Options(
-          extra: {
-            'skipAuth': skipAuth,
-            'notifyUnauthorized': notifyUnauthorized,
-          },
+        options: _requestOptions(
+          skipAuth: skipAuth,
+          notifyUnauthorized: notifyUnauthorized,
         ),
       );
-      return _expectJsonObject(resp.data);
+      return expectJsonObjectMap(resp.data);
     } on DioException catch (err) {
       throw mapDioException(err);
     }
@@ -143,16 +154,12 @@ class RidgeApiClient {
       final resp = await _dio.get<Object?>(
         _resolveUrl(path, baseUrlOverride: baseUrlOverride),
         queryParameters: queryParameters,
-        options: Options(
-          extra: {
-            'skipAuth': skipAuth,
-            'notifyUnauthorized': notifyUnauthorized,
-          },
+        options: _requestOptions(
+          skipAuth: skipAuth,
+          notifyUnauthorized: notifyUnauthorized,
         ),
       );
-      if (resp.data is List<dynamic>) {
-        return resp.data! as List<dynamic>;
-      }
+      if (resp.data is List<dynamic>) return resp.data! as List<dynamic>;
       throw const InvalidResponseApiError(
         message: 'Expected JSON array response',
       );
@@ -164,16 +171,20 @@ class RidgeApiClient {
   Future<Map<String, dynamic>> postJson(
     String path, {
     Map<String, Object?>? body,
+    Map<String, Object?>? queryParameters,
     String? baseUrlOverride,
     bool skipAuth = false,
     bool notifyUnauthorized = true,
+    CancelToken? cancelToken,
   }) => _sendJson(
     'POST',
     path,
     body: body,
+    queryParameters: queryParameters,
     baseUrlOverride: baseUrlOverride,
     skipAuth: skipAuth,
     notifyUnauthorized: notifyUnauthorized,
+    cancelToken: cancelToken,
   );
 
   Future<Map<String, dynamic>> patchJson(
@@ -210,28 +221,50 @@ class RidgeApiClient {
     String method,
     String path, {
     Map<String, Object?>? body,
+    Map<String, Object?>? queryParameters,
     String? baseUrlOverride,
     bool skipAuth = false,
     bool notifyUnauthorized = true,
+    CancelToken? cancelToken,
   }) async {
     try {
       final resp = await _dio.request<Object?>(
         _resolveUrl(path, baseUrlOverride: baseUrlOverride),
         data: body,
-        options: Options(
+        queryParameters: queryParameters,
+        cancelToken: cancelToken,
+        options: _requestOptions(
           method: method,
-          contentType: Headers.jsonContentType,
-          extra: {
-            'skipAuth': skipAuth,
-            'notifyUnauthorized': notifyUnauthorized,
-          },
+          contentType: body != null ? Headers.jsonContentType : null,
+          skipAuth: skipAuth,
+          notifyUnauthorized: notifyUnauthorized,
         ),
       );
-      return _expectJsonObject(resp.data);
+      return expectJsonObjectMap(resp.data);
     } on DioException catch (err) {
+      if (CancelToken.isCancel(err)) rethrow;
       throw mapDioException(err);
     }
   }
+
+  /// Sends a `multipart/form-data` POST request (e.g. photo upload) with send progress.
+  Future<Map<String, dynamic>> postMultipart(
+    String path, {
+    required FormData formData,
+    ProgressCallback? onSendProgress,
+    CancelToken? cancelToken,
+    String? baseUrlOverride,
+    bool skipAuth = false,
+    bool notifyUnauthorized = true,
+  }) => executeMultipartPost(
+    dio: _dio,
+    url: _resolveUrl(path, baseUrlOverride: baseUrlOverride),
+    formData: formData,
+    onSendProgress: onSendProgress,
+    cancelToken: cancelToken,
+    skipAuth: skipAuth,
+    notifyUnauthorized: notifyUnauthorized,
+  );
 
   Future<void> postNoContent(
     String path, {
@@ -244,12 +277,10 @@ class RidgeApiClient {
       await _dio.post<Object?>(
         _resolveUrl(path, baseUrlOverride: baseUrlOverride),
         data: body,
-        options: Options(
+        options: _requestOptions(
           contentType: Headers.jsonContentType,
-          extra: {
-            'skipAuth': skipAuth,
-            'notifyUnauthorized': notifyUnauthorized,
-          },
+          skipAuth: skipAuth,
+          notifyUnauthorized: notifyUnauthorized,
         ),
       );
     } on DioException catch (err) {
@@ -266,11 +297,9 @@ class RidgeApiClient {
     try {
       await _dio.delete<Object?>(
         _resolveUrl(path, baseUrlOverride: baseUrlOverride),
-        options: Options(
-          extra: {
-            'skipAuth': skipAuth,
-            'notifyUnauthorized': notifyUnauthorized,
-          },
+        options: _requestOptions(
+          skipAuth: skipAuth,
+          notifyUnauthorized: notifyUnauthorized,
         ),
       );
     } on DioException catch (err) {
@@ -287,40 +316,13 @@ class RidgeApiClient {
     String? baseUrlOverride,
     bool skipAuth = false,
     bool notifyUnauthorized = true,
-  }) async {
-    try {
-      await _dio.download(
-        _resolveUrl(path, baseUrlOverride: baseUrlOverride),
-        savePath,
-        onReceiveProgress: onReceiveProgress,
-        cancelToken: cancelToken,
-        deleteOnError: true,
-        options: Options(
-          receiveTimeout: const Duration(minutes: 5),
-          headers: const {'Accept': '*/*'},
-          extra: {
-            'skipAuth': skipAuth,
-            'notifyUnauthorized': notifyUnauthorized,
-          },
-        ),
-      );
-    } on DioException catch (err) {
-      if (CancelToken.isCancel(err)) {
-        rethrow;
-      }
-      throw mapDioException(err);
-    }
-  }
-
-  Map<String, dynamic> _expectJsonObject(Object? data) {
-    if (data is Map<String, dynamic>) {
-      return data;
-    }
-    if (data is Map<Object?, Object?>) {
-      return Map<String, dynamic>.from(data);
-    }
-    throw const InvalidResponseApiError(
-      message: 'Expected JSON object response',
-    );
-  }
+  }) => executeBinaryDownload(
+    dio: _dio,
+    url: _resolveUrl(path, baseUrlOverride: baseUrlOverride),
+    savePath: savePath,
+    onReceiveProgress: onReceiveProgress,
+    cancelToken: cancelToken,
+    skipAuth: skipAuth,
+    notifyUnauthorized: notifyUnauthorized,
+  );
 }

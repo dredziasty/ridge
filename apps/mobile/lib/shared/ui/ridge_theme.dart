@@ -210,13 +210,7 @@ abstract final class RidgeTheme {
                 ? tokens.accent
                 : tokens.inkSecondary;
           }),
-          side: WidgetStateProperty.resolveWith((states) {
-            return BorderSide(
-              color: states.contains(WidgetState.selected)
-                  ? tokens.accent.withValues(alpha: 0.5)
-                  : tokens.line,
-            );
-          }),
+          side: WidgetStatePropertyAll(BorderSide(color: tokens.line)),
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(RidgeTokens.radiusSm),
