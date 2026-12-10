@@ -194,8 +194,8 @@ void main() {
 
         expect(find.text('Zawrat'), findsOneWidget);
         expect(find.text('Edytuj szczegóły'), findsOneWidget);
-        expect(find.text('Udostępnij trasę'), findsOneWidget);
-        expect(find.text('Utwórz kopię'), findsOneWidget);
+        expect(find.text('Udostępnij'), findsOneWidget);
+        expect(find.text('Kopiuj trasę'), findsOneWidget);
         expect(find.text('Usuń trasę'), findsOneWidget);
         expect(find.text('Opuść trasę'), findsNothing);
         expect(tester.takeException(), isNull);
@@ -225,10 +225,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Ustawienia i statystyki'), findsOneWidget);
-      expect(find.text('Udostępnij trasę'), findsNothing);
+      expect(find.text('Udostępnij'), findsNothing);
       expect(find.text('Usuń trasę'), findsNothing);
       expect(find.text('Opuść trasę'), findsOneWidget);
-      expect(find.text('Utwórz kopię'), findsOneWidget);
+      expect(find.text('Kopiuj trasę'), findsOneWidget);
     },
   );
 
@@ -322,13 +322,13 @@ void main() {
   });
 
   testWidgets(
-    'RouteDetailScreen renders Dostępność offline states (not downloaded, downloading, ready)',
+    'RouteDetailScreen renders offline map states (not downloaded, downloading, ready)',
     (tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      // 1. Not downloaded -> shows Pobierz offline
+      // 1. Not downloaded -> shows single compact Pobierz mapę offline action
       await tester.pumpWidget(
         _wrapScreen(
           scopeKey: const ValueKey('offline-none'),
@@ -342,10 +342,9 @@ void main() {
         const Offset(0, -600),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Dostępność offline'), findsOneWidget);
-      expect(find.text('Pobierz offline'), findsOneWidget);
+      expect(find.text('Pobierz mapę offline'), findsOneWidget);
 
-      // 2. Active download -> shows progress bar and Anuluj pobieranie
+      // 2. Active download -> shows progress bar and Anuluj
       await tester.pumpWidget(
         _wrapScreen(
           scopeKey: const ValueKey('offline-downloading'),
@@ -374,10 +373,11 @@ void main() {
         const Offset(0, -600),
       );
       await tester.pumpAndSettle();
+      expect(find.text('Mapa offline'), findsOneWidget);
       expect(find.text('35%'), findsOneWidget);
-      expect(find.text('Anuluj pobieranie'), findsOneWidget);
+      expect(find.text('Anuluj'), findsOneWidget);
 
-      // 3. Ready -> shows Gotowa offline, size, Odśwież, and Usuń
+      // 3. Ready -> shows Gotowa, size, Odśwież, and Usuń
       await tester.pumpWidget(
         _wrapScreen(
           scopeKey: const ValueKey('offline-ready'),
@@ -414,7 +414,7 @@ void main() {
         const Offset(0, -600),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Gotowa offline'), findsOneWidget);
+      expect(find.text('Gotowa'), findsOneWidget);
       expect(
         find.textContaining('6.3\u00A0MB', findRichText: true),
         findsOneWidget,
