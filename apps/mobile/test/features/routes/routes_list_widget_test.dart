@@ -144,9 +144,13 @@ void main() {
         expect(find.byIcon(Icons.north_east_rounded), findsAtLeastNWidgets(2));
         expect(find.text('6'), findsOneWidget);
         expect(
-          find.text('Offline · 6.3\u00A0MB', findRichText: true),
+          find.descendant(
+            of: find.byType(RouteCard),
+            matching: find.text('Offline'),
+          ),
           findsOneWidget,
         );
+        expect(find.textContaining('6.3\u00A0MB'), findsNothing);
         expect(find.text('Anna Nowak · podgląd'), findsOneWidget);
 
         // Filter chip: Offline (shows only Orla Perć)
