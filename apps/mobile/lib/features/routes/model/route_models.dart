@@ -36,6 +36,7 @@ class RouteSummary {
     this.sharedWithCount = 0,
     this.photoCount = 0,
     this.isOfflineReady = false,
+    this.offlinePackSizeBytes,
   });
 
   final String id;
@@ -55,6 +56,7 @@ class RouteSummary {
   final int sharedWithCount;
   final int photoCount;
   final bool isOfflineReady;
+  final int? offlinePackSizeBytes;
 
   bool get isMine => accessRole == RouteAccessRole.owner;
 
@@ -89,7 +91,12 @@ class RouteSummary {
     return tags.any((t) => t.toLowerCase().contains(q));
   }
 
-  RouteSummary copyWith({int? photoCount, bool? isOfflineReady}) {
+  RouteSummary copyWith({
+    int? photoCount,
+    bool? isOfflineReady,
+    int? offlinePackSizeBytes,
+    bool clearOfflinePackSize = false,
+  }) {
     return RouteSummary(
       id: id,
       name: name,
@@ -108,6 +115,9 @@ class RouteSummary {
       sharedWithCount: sharedWithCount,
       photoCount: photoCount ?? this.photoCount,
       isOfflineReady: isOfflineReady ?? this.isOfflineReady,
+      offlinePackSizeBytes: clearOfflinePackSize
+          ? null
+          : (offlinePackSizeBytes ?? this.offlinePackSizeBytes),
     );
   }
 }

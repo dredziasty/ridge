@@ -52,11 +52,16 @@ class OfflinePacks extends Table {
   TextColumn get routeId => text().nullable()();
   TextColumn get name => text()();
   TextColumn get basemapId => text()();
+  TextColumn get basemapName => text().withDefault(const Constant(''))();
   TextColumn get status => text().withDefault(const Constant('pending'))();
   IntColumn get sizeBytes => integer().withDefault(const Constant(0))();
   IntColumn get minZoom => integer().withDefault(const Constant(10))();
   IntColumn get maxZoom => integer().withDefault(const Constant(15))();
+  IntColumn get tileCount => integer().withDefault(const Constant(0))();
+  TextColumn get regionIdsJson => text().withDefault(const Constant('[]'))();
   TextColumn get boundsJson => text()();
+  DateTimeColumn get downloadedAt => dateTime().nullable()();
+  TextColumn get errorMessage => text().nullable()();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override

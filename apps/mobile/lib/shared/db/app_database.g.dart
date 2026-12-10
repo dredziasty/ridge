@@ -1757,6 +1757,18 @@ class $OfflinePacksTable extends OfflinePacks
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _basemapNameMeta = const VerificationMeta(
+    'basemapName',
+  );
+  @override
+  late final GeneratedColumn<String> basemapName = GeneratedColumn<String>(
+    'basemap_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -1803,6 +1815,30 @@ class $OfflinePacksTable extends OfflinePacks
     requiredDuringInsert: false,
     defaultValue: const Constant(15),
   );
+  static const VerificationMeta _tileCountMeta = const VerificationMeta(
+    'tileCount',
+  );
+  @override
+  late final GeneratedColumn<int> tileCount = GeneratedColumn<int>(
+    'tile_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _regionIdsJsonMeta = const VerificationMeta(
+    'regionIdsJson',
+  );
+  @override
+  late final GeneratedColumn<String> regionIdsJson = GeneratedColumn<String>(
+    'region_ids_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   static const VerificationMeta _boundsJsonMeta = const VerificationMeta(
     'boundsJson',
   );
@@ -1813,6 +1849,28 @@ class $OfflinePacksTable extends OfflinePacks
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _downloadedAtMeta = const VerificationMeta(
+    'downloadedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> downloadedAt = GeneratedColumn<DateTime>(
+    'downloaded_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _errorMessageMeta = const VerificationMeta(
+    'errorMessage',
+  );
+  @override
+  late final GeneratedColumn<String> errorMessage = GeneratedColumn<String>(
+    'error_message',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -1832,11 +1890,16 @@ class $OfflinePacksTable extends OfflinePacks
     routeId,
     name,
     basemapId,
+    basemapName,
     status,
     sizeBytes,
     minZoom,
     maxZoom,
+    tileCount,
+    regionIdsJson,
     boundsJson,
+    downloadedAt,
+    errorMessage,
     updatedAt,
   ];
   @override
@@ -1878,6 +1941,15 @@ class $OfflinePacksTable extends OfflinePacks
     } else if (isInserting) {
       context.missing(_basemapIdMeta);
     }
+    if (data.containsKey('basemap_name')) {
+      context.handle(
+        _basemapNameMeta,
+        basemapName.isAcceptableOrUnknown(
+          data['basemap_name']!,
+          _basemapNameMeta,
+        ),
+      );
+    }
     if (data.containsKey('status')) {
       context.handle(
         _statusMeta,
@@ -1902,6 +1974,21 @@ class $OfflinePacksTable extends OfflinePacks
         maxZoom.isAcceptableOrUnknown(data['max_zoom']!, _maxZoomMeta),
       );
     }
+    if (data.containsKey('tile_count')) {
+      context.handle(
+        _tileCountMeta,
+        tileCount.isAcceptableOrUnknown(data['tile_count']!, _tileCountMeta),
+      );
+    }
+    if (data.containsKey('region_ids_json')) {
+      context.handle(
+        _regionIdsJsonMeta,
+        regionIdsJson.isAcceptableOrUnknown(
+          data['region_ids_json']!,
+          _regionIdsJsonMeta,
+        ),
+      );
+    }
     if (data.containsKey('bounds_json')) {
       context.handle(
         _boundsJsonMeta,
@@ -1909,6 +1996,24 @@ class $OfflinePacksTable extends OfflinePacks
       );
     } else if (isInserting) {
       context.missing(_boundsJsonMeta);
+    }
+    if (data.containsKey('downloaded_at')) {
+      context.handle(
+        _downloadedAtMeta,
+        downloadedAt.isAcceptableOrUnknown(
+          data['downloaded_at']!,
+          _downloadedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('error_message')) {
+      context.handle(
+        _errorMessageMeta,
+        errorMessage.isAcceptableOrUnknown(
+          data['error_message']!,
+          _errorMessageMeta,
+        ),
+      );
     }
     if (data.containsKey('updated_at')) {
       context.handle(
@@ -1941,6 +2046,10 @@ class $OfflinePacksTable extends OfflinePacks
         DriftSqlType.string,
         data['${effectivePrefix}basemap_id'],
       )!,
+      basemapName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}basemap_name'],
+      )!,
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -1957,10 +2066,26 @@ class $OfflinePacksTable extends OfflinePacks
         DriftSqlType.int,
         data['${effectivePrefix}max_zoom'],
       )!,
+      tileCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tile_count'],
+      )!,
+      regionIdsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}region_ids_json'],
+      )!,
       boundsJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}bounds_json'],
       )!,
+      downloadedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}downloaded_at'],
+      ),
+      errorMessage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_message'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -1979,22 +2104,32 @@ class OfflinePack extends DataClass implements Insertable<OfflinePack> {
   final String? routeId;
   final String name;
   final String basemapId;
+  final String basemapName;
   final String status;
   final int sizeBytes;
   final int minZoom;
   final int maxZoom;
+  final int tileCount;
+  final String regionIdsJson;
   final String boundsJson;
+  final DateTime? downloadedAt;
+  final String? errorMessage;
   final DateTime updatedAt;
   const OfflinePack({
     required this.id,
     this.routeId,
     required this.name,
     required this.basemapId,
+    required this.basemapName,
     required this.status,
     required this.sizeBytes,
     required this.minZoom,
     required this.maxZoom,
+    required this.tileCount,
+    required this.regionIdsJson,
     required this.boundsJson,
+    this.downloadedAt,
+    this.errorMessage,
     required this.updatedAt,
   });
   @override
@@ -2006,11 +2141,20 @@ class OfflinePack extends DataClass implements Insertable<OfflinePack> {
     }
     map['name'] = Variable<String>(name);
     map['basemap_id'] = Variable<String>(basemapId);
+    map['basemap_name'] = Variable<String>(basemapName);
     map['status'] = Variable<String>(status);
     map['size_bytes'] = Variable<int>(sizeBytes);
     map['min_zoom'] = Variable<int>(minZoom);
     map['max_zoom'] = Variable<int>(maxZoom);
+    map['tile_count'] = Variable<int>(tileCount);
+    map['region_ids_json'] = Variable<String>(regionIdsJson);
     map['bounds_json'] = Variable<String>(boundsJson);
+    if (!nullToAbsent || downloadedAt != null) {
+      map['downloaded_at'] = Variable<DateTime>(downloadedAt);
+    }
+    if (!nullToAbsent || errorMessage != null) {
+      map['error_message'] = Variable<String>(errorMessage);
+    }
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -2023,11 +2167,20 @@ class OfflinePack extends DataClass implements Insertable<OfflinePack> {
           : Value(routeId),
       name: Value(name),
       basemapId: Value(basemapId),
+      basemapName: Value(basemapName),
       status: Value(status),
       sizeBytes: Value(sizeBytes),
       minZoom: Value(minZoom),
       maxZoom: Value(maxZoom),
+      tileCount: Value(tileCount),
+      regionIdsJson: Value(regionIdsJson),
       boundsJson: Value(boundsJson),
+      downloadedAt: downloadedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(downloadedAt),
+      errorMessage: errorMessage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(errorMessage),
       updatedAt: Value(updatedAt),
     );
   }
@@ -2042,11 +2195,16 @@ class OfflinePack extends DataClass implements Insertable<OfflinePack> {
       routeId: serializer.fromJson<String?>(json['routeId']),
       name: serializer.fromJson<String>(json['name']),
       basemapId: serializer.fromJson<String>(json['basemapId']),
+      basemapName: serializer.fromJson<String>(json['basemapName']),
       status: serializer.fromJson<String>(json['status']),
       sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
       minZoom: serializer.fromJson<int>(json['minZoom']),
       maxZoom: serializer.fromJson<int>(json['maxZoom']),
+      tileCount: serializer.fromJson<int>(json['tileCount']),
+      regionIdsJson: serializer.fromJson<String>(json['regionIdsJson']),
       boundsJson: serializer.fromJson<String>(json['boundsJson']),
+      downloadedAt: serializer.fromJson<DateTime?>(json['downloadedAt']),
+      errorMessage: serializer.fromJson<String?>(json['errorMessage']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -2058,11 +2216,16 @@ class OfflinePack extends DataClass implements Insertable<OfflinePack> {
       'routeId': serializer.toJson<String?>(routeId),
       'name': serializer.toJson<String>(name),
       'basemapId': serializer.toJson<String>(basemapId),
+      'basemapName': serializer.toJson<String>(basemapName),
       'status': serializer.toJson<String>(status),
       'sizeBytes': serializer.toJson<int>(sizeBytes),
       'minZoom': serializer.toJson<int>(minZoom),
       'maxZoom': serializer.toJson<int>(maxZoom),
+      'tileCount': serializer.toJson<int>(tileCount),
+      'regionIdsJson': serializer.toJson<String>(regionIdsJson),
       'boundsJson': serializer.toJson<String>(boundsJson),
+      'downloadedAt': serializer.toJson<DateTime?>(downloadedAt),
+      'errorMessage': serializer.toJson<String?>(errorMessage),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -2072,22 +2235,32 @@ class OfflinePack extends DataClass implements Insertable<OfflinePack> {
     Value<String?> routeId = const Value.absent(),
     String? name,
     String? basemapId,
+    String? basemapName,
     String? status,
     int? sizeBytes,
     int? minZoom,
     int? maxZoom,
+    int? tileCount,
+    String? regionIdsJson,
     String? boundsJson,
+    Value<DateTime?> downloadedAt = const Value.absent(),
+    Value<String?> errorMessage = const Value.absent(),
     DateTime? updatedAt,
   }) => OfflinePack(
     id: id ?? this.id,
     routeId: routeId.present ? routeId.value : this.routeId,
     name: name ?? this.name,
     basemapId: basemapId ?? this.basemapId,
+    basemapName: basemapName ?? this.basemapName,
     status: status ?? this.status,
     sizeBytes: sizeBytes ?? this.sizeBytes,
     minZoom: minZoom ?? this.minZoom,
     maxZoom: maxZoom ?? this.maxZoom,
+    tileCount: tileCount ?? this.tileCount,
+    regionIdsJson: regionIdsJson ?? this.regionIdsJson,
     boundsJson: boundsJson ?? this.boundsJson,
+    downloadedAt: downloadedAt.present ? downloadedAt.value : this.downloadedAt,
+    errorMessage: errorMessage.present ? errorMessage.value : this.errorMessage,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   OfflinePack copyWithCompanion(OfflinePacksCompanion data) {
@@ -2096,13 +2269,26 @@ class OfflinePack extends DataClass implements Insertable<OfflinePack> {
       routeId: data.routeId.present ? data.routeId.value : this.routeId,
       name: data.name.present ? data.name.value : this.name,
       basemapId: data.basemapId.present ? data.basemapId.value : this.basemapId,
+      basemapName: data.basemapName.present
+          ? data.basemapName.value
+          : this.basemapName,
       status: data.status.present ? data.status.value : this.status,
       sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
       minZoom: data.minZoom.present ? data.minZoom.value : this.minZoom,
       maxZoom: data.maxZoom.present ? data.maxZoom.value : this.maxZoom,
+      tileCount: data.tileCount.present ? data.tileCount.value : this.tileCount,
+      regionIdsJson: data.regionIdsJson.present
+          ? data.regionIdsJson.value
+          : this.regionIdsJson,
       boundsJson: data.boundsJson.present
           ? data.boundsJson.value
           : this.boundsJson,
+      downloadedAt: data.downloadedAt.present
+          ? data.downloadedAt.value
+          : this.downloadedAt,
+      errorMessage: data.errorMessage.present
+          ? data.errorMessage.value
+          : this.errorMessage,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -2114,11 +2300,16 @@ class OfflinePack extends DataClass implements Insertable<OfflinePack> {
           ..write('routeId: $routeId, ')
           ..write('name: $name, ')
           ..write('basemapId: $basemapId, ')
+          ..write('basemapName: $basemapName, ')
           ..write('status: $status, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('minZoom: $minZoom, ')
           ..write('maxZoom: $maxZoom, ')
+          ..write('tileCount: $tileCount, ')
+          ..write('regionIdsJson: $regionIdsJson, ')
           ..write('boundsJson: $boundsJson, ')
+          ..write('downloadedAt: $downloadedAt, ')
+          ..write('errorMessage: $errorMessage, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -2130,11 +2321,16 @@ class OfflinePack extends DataClass implements Insertable<OfflinePack> {
     routeId,
     name,
     basemapId,
+    basemapName,
     status,
     sizeBytes,
     minZoom,
     maxZoom,
+    tileCount,
+    regionIdsJson,
     boundsJson,
+    downloadedAt,
+    errorMessage,
     updatedAt,
   );
   @override
@@ -2145,11 +2341,16 @@ class OfflinePack extends DataClass implements Insertable<OfflinePack> {
           other.routeId == this.routeId &&
           other.name == this.name &&
           other.basemapId == this.basemapId &&
+          other.basemapName == this.basemapName &&
           other.status == this.status &&
           other.sizeBytes == this.sizeBytes &&
           other.minZoom == this.minZoom &&
           other.maxZoom == this.maxZoom &&
+          other.tileCount == this.tileCount &&
+          other.regionIdsJson == this.regionIdsJson &&
           other.boundsJson == this.boundsJson &&
+          other.downloadedAt == this.downloadedAt &&
+          other.errorMessage == this.errorMessage &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -2158,11 +2359,16 @@ class OfflinePacksCompanion extends UpdateCompanion<OfflinePack> {
   final Value<String?> routeId;
   final Value<String> name;
   final Value<String> basemapId;
+  final Value<String> basemapName;
   final Value<String> status;
   final Value<int> sizeBytes;
   final Value<int> minZoom;
   final Value<int> maxZoom;
+  final Value<int> tileCount;
+  final Value<String> regionIdsJson;
   final Value<String> boundsJson;
+  final Value<DateTime?> downloadedAt;
+  final Value<String?> errorMessage;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const OfflinePacksCompanion({
@@ -2170,11 +2376,16 @@ class OfflinePacksCompanion extends UpdateCompanion<OfflinePack> {
     this.routeId = const Value.absent(),
     this.name = const Value.absent(),
     this.basemapId = const Value.absent(),
+    this.basemapName = const Value.absent(),
     this.status = const Value.absent(),
     this.sizeBytes = const Value.absent(),
     this.minZoom = const Value.absent(),
     this.maxZoom = const Value.absent(),
+    this.tileCount = const Value.absent(),
+    this.regionIdsJson = const Value.absent(),
     this.boundsJson = const Value.absent(),
+    this.downloadedAt = const Value.absent(),
+    this.errorMessage = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -2183,11 +2394,16 @@ class OfflinePacksCompanion extends UpdateCompanion<OfflinePack> {
     this.routeId = const Value.absent(),
     required String name,
     required String basemapId,
+    this.basemapName = const Value.absent(),
     this.status = const Value.absent(),
     this.sizeBytes = const Value.absent(),
     this.minZoom = const Value.absent(),
     this.maxZoom = const Value.absent(),
+    this.tileCount = const Value.absent(),
+    this.regionIdsJson = const Value.absent(),
     required String boundsJson,
+    this.downloadedAt = const Value.absent(),
+    this.errorMessage = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -2199,11 +2415,16 @@ class OfflinePacksCompanion extends UpdateCompanion<OfflinePack> {
     Expression<String>? routeId,
     Expression<String>? name,
     Expression<String>? basemapId,
+    Expression<String>? basemapName,
     Expression<String>? status,
     Expression<int>? sizeBytes,
     Expression<int>? minZoom,
     Expression<int>? maxZoom,
+    Expression<int>? tileCount,
+    Expression<String>? regionIdsJson,
     Expression<String>? boundsJson,
+    Expression<DateTime>? downloadedAt,
+    Expression<String>? errorMessage,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -2212,11 +2433,16 @@ class OfflinePacksCompanion extends UpdateCompanion<OfflinePack> {
       if (routeId != null) 'route_id': routeId,
       if (name != null) 'name': name,
       if (basemapId != null) 'basemap_id': basemapId,
+      if (basemapName != null) 'basemap_name': basemapName,
       if (status != null) 'status': status,
       if (sizeBytes != null) 'size_bytes': sizeBytes,
       if (minZoom != null) 'min_zoom': minZoom,
       if (maxZoom != null) 'max_zoom': maxZoom,
+      if (tileCount != null) 'tile_count': tileCount,
+      if (regionIdsJson != null) 'region_ids_json': regionIdsJson,
       if (boundsJson != null) 'bounds_json': boundsJson,
+      if (downloadedAt != null) 'downloaded_at': downloadedAt,
+      if (errorMessage != null) 'error_message': errorMessage,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -2227,11 +2453,16 @@ class OfflinePacksCompanion extends UpdateCompanion<OfflinePack> {
     Value<String?>? routeId,
     Value<String>? name,
     Value<String>? basemapId,
+    Value<String>? basemapName,
     Value<String>? status,
     Value<int>? sizeBytes,
     Value<int>? minZoom,
     Value<int>? maxZoom,
+    Value<int>? tileCount,
+    Value<String>? regionIdsJson,
     Value<String>? boundsJson,
+    Value<DateTime?>? downloadedAt,
+    Value<String?>? errorMessage,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -2240,11 +2471,16 @@ class OfflinePacksCompanion extends UpdateCompanion<OfflinePack> {
       routeId: routeId ?? this.routeId,
       name: name ?? this.name,
       basemapId: basemapId ?? this.basemapId,
+      basemapName: basemapName ?? this.basemapName,
       status: status ?? this.status,
       sizeBytes: sizeBytes ?? this.sizeBytes,
       minZoom: minZoom ?? this.minZoom,
       maxZoom: maxZoom ?? this.maxZoom,
+      tileCount: tileCount ?? this.tileCount,
+      regionIdsJson: regionIdsJson ?? this.regionIdsJson,
       boundsJson: boundsJson ?? this.boundsJson,
+      downloadedAt: downloadedAt ?? this.downloadedAt,
+      errorMessage: errorMessage ?? this.errorMessage,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -2265,6 +2501,9 @@ class OfflinePacksCompanion extends UpdateCompanion<OfflinePack> {
     if (basemapId.present) {
       map['basemap_id'] = Variable<String>(basemapId.value);
     }
+    if (basemapName.present) {
+      map['basemap_name'] = Variable<String>(basemapName.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
@@ -2277,8 +2516,20 @@ class OfflinePacksCompanion extends UpdateCompanion<OfflinePack> {
     if (maxZoom.present) {
       map['max_zoom'] = Variable<int>(maxZoom.value);
     }
+    if (tileCount.present) {
+      map['tile_count'] = Variable<int>(tileCount.value);
+    }
+    if (regionIdsJson.present) {
+      map['region_ids_json'] = Variable<String>(regionIdsJson.value);
+    }
     if (boundsJson.present) {
       map['bounds_json'] = Variable<String>(boundsJson.value);
+    }
+    if (downloadedAt.present) {
+      map['downloaded_at'] = Variable<DateTime>(downloadedAt.value);
+    }
+    if (errorMessage.present) {
+      map['error_message'] = Variable<String>(errorMessage.value);
     }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
@@ -2296,11 +2547,16 @@ class OfflinePacksCompanion extends UpdateCompanion<OfflinePack> {
           ..write('routeId: $routeId, ')
           ..write('name: $name, ')
           ..write('basemapId: $basemapId, ')
+          ..write('basemapName: $basemapName, ')
           ..write('status: $status, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('minZoom: $minZoom, ')
           ..write('maxZoom: $maxZoom, ')
+          ..write('tileCount: $tileCount, ')
+          ..write('regionIdsJson: $regionIdsJson, ')
           ..write('boundsJson: $boundsJson, ')
+          ..write('downloadedAt: $downloadedAt, ')
+          ..write('errorMessage: $errorMessage, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3400,11 +3656,16 @@ typedef $$OfflinePacksTableCreateCompanionBuilder =
       Value<String?> routeId,
       required String name,
       required String basemapId,
+      Value<String> basemapName,
       Value<String> status,
       Value<int> sizeBytes,
       Value<int> minZoom,
       Value<int> maxZoom,
+      Value<int> tileCount,
+      Value<String> regionIdsJson,
       required String boundsJson,
+      Value<DateTime?> downloadedAt,
+      Value<String?> errorMessage,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -3414,11 +3675,16 @@ typedef $$OfflinePacksTableUpdateCompanionBuilder =
       Value<String?> routeId,
       Value<String> name,
       Value<String> basemapId,
+      Value<String> basemapName,
       Value<String> status,
       Value<int> sizeBytes,
       Value<int> minZoom,
       Value<int> maxZoom,
+      Value<int> tileCount,
+      Value<String> regionIdsJson,
       Value<String> boundsJson,
+      Value<DateTime?> downloadedAt,
+      Value<String?> errorMessage,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -3452,6 +3718,11 @@ class $$OfflinePacksTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get basemapName => $composableBuilder(
+    column: $table.basemapName,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnFilters(column),
@@ -3472,8 +3743,28 @@ class $$OfflinePacksTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get tileCount => $composableBuilder(
+    column: $table.tileCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get regionIdsJson => $composableBuilder(
+    column: $table.regionIdsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get boundsJson => $composableBuilder(
     column: $table.boundsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get downloadedAt => $composableBuilder(
+    column: $table.downloadedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3512,6 +3803,11 @@ class $$OfflinePacksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get basemapName => $composableBuilder(
+    column: $table.basemapName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -3532,8 +3828,28 @@ class $$OfflinePacksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get tileCount => $composableBuilder(
+    column: $table.tileCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get regionIdsJson => $composableBuilder(
+    column: $table.regionIdsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get boundsJson => $composableBuilder(
     column: $table.boundsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get downloadedAt => $composableBuilder(
+    column: $table.downloadedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3564,6 +3880,11 @@ class $$OfflinePacksTableAnnotationComposer
   GeneratedColumn<String> get basemapId =>
       $composableBuilder(column: $table.basemapId, builder: (column) => column);
 
+  GeneratedColumn<String> get basemapName => $composableBuilder(
+    column: $table.basemapName,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
@@ -3576,8 +3897,26 @@ class $$OfflinePacksTableAnnotationComposer
   GeneratedColumn<int> get maxZoom =>
       $composableBuilder(column: $table.maxZoom, builder: (column) => column);
 
+  GeneratedColumn<int> get tileCount =>
+      $composableBuilder(column: $table.tileCount, builder: (column) => column);
+
+  GeneratedColumn<String> get regionIdsJson => $composableBuilder(
+    column: $table.regionIdsJson,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get boundsJson => $composableBuilder(
     column: $table.boundsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get downloadedAt => $composableBuilder(
+    column: $table.downloadedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
     builder: (column) => column,
   );
 
@@ -3620,11 +3959,16 @@ class $$OfflinePacksTableTableManager
                 Value<String?> routeId = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> basemapId = const Value.absent(),
+                Value<String> basemapName = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int> sizeBytes = const Value.absent(),
                 Value<int> minZoom = const Value.absent(),
                 Value<int> maxZoom = const Value.absent(),
+                Value<int> tileCount = const Value.absent(),
+                Value<String> regionIdsJson = const Value.absent(),
                 Value<String> boundsJson = const Value.absent(),
+                Value<DateTime?> downloadedAt = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OfflinePacksCompanion(
@@ -3632,11 +3976,16 @@ class $$OfflinePacksTableTableManager
                 routeId: routeId,
                 name: name,
                 basemapId: basemapId,
+                basemapName: basemapName,
                 status: status,
                 sizeBytes: sizeBytes,
                 minZoom: minZoom,
                 maxZoom: maxZoom,
+                tileCount: tileCount,
+                regionIdsJson: regionIdsJson,
                 boundsJson: boundsJson,
+                downloadedAt: downloadedAt,
+                errorMessage: errorMessage,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -3646,11 +3995,16 @@ class $$OfflinePacksTableTableManager
                 Value<String?> routeId = const Value.absent(),
                 required String name,
                 required String basemapId,
+                Value<String> basemapName = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int> sizeBytes = const Value.absent(),
                 Value<int> minZoom = const Value.absent(),
                 Value<int> maxZoom = const Value.absent(),
+                Value<int> tileCount = const Value.absent(),
+                Value<String> regionIdsJson = const Value.absent(),
                 required String boundsJson,
+                Value<DateTime?> downloadedAt = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OfflinePacksCompanion.insert(
@@ -3658,11 +4012,16 @@ class $$OfflinePacksTableTableManager
                 routeId: routeId,
                 name: name,
                 basemapId: basemapId,
+                basemapName: basemapName,
                 status: status,
                 sizeBytes: sizeBytes,
                 minZoom: minZoom,
                 maxZoom: maxZoom,
+                tileCount: tileCount,
+                regionIdsJson: regionIdsJson,
                 boundsJson: boundsJson,
+                downloadedAt: downloadedAt,
+                errorMessage: errorMessage,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),

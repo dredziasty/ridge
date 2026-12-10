@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/api/api_client.dart';
@@ -5,8 +6,26 @@ import '../../../shared/api/api_error.dart';
 import '../../../shared/api/server_config.dart';
 import '../model/auth_models.dart';
 
-const String mobileCallbackScheme = 'ridge';
-const String mobileRedirectUri = 'ridge://auth/callback';
+const String _callbackSchemeOverride = String.fromEnvironment(
+  'RIDGE_CALLBACK_SCHEME',
+);
+
+/// Resolves the custom OIDC deep-link scheme for the active build flavor.
+///
+/// Release builds use `ridge` (`org.ridge.mobile`); debug/profile builds use
+/// `ridge-dev` (`org.ridge.mobile.debug` / `.profile`) so development APKs can
+/// install side-by-side with production without OIDC callback collisions.
+String resolveMobileCallbackScheme({
+  bool isRelease = kReleaseMode,
+  String overrideScheme = _callbackSchemeOverride,
+}) {
+  final trimmed = overrideScheme.trim();
+  if (trimmed.isNotEmpty) return trimmed;
+  return isRelease ? 'ridge' : 'ridge-dev';
+}
+
+String get mobileCallbackScheme => resolveMobileCallbackScheme();
+String get mobileRedirectUri => '$mobileCallbackScheme://auth/callback';
 
 class AuthApi {
   const AuthApi({
@@ -25,13 +44,13 @@ class AuthApi {
   Uri buildMobileLoginUri({
     required String apiBaseUrl,
     required String codeChallenge,
-    String redirectUri = mobileRedirectUri,
+    String? redirectUri,
   }) {
     final base = Uri.parse('$apiBaseUrl/auth/mobile/login');
     return base.replace(
       queryParameters: <String, String>{
         'code_challenge': codeChallenge,
-        'redirect_uri': redirectUri,
+        'redirect_uri': redirectUri ?? mobileRedirectUri,
       },
     );
   }

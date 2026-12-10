@@ -6,6 +6,7 @@ import '../features/auth/model/auth_models.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/state/auth_controller.dart';
 import '../features/map/screens/map_screen.dart';
+import '../features/profile/screens/offline_packs_screen.dart';
 import '../features/profile/screens/profile_screen.dart';
 import '../features/routes/screens/route_detail_screen.dart';
 import '../features/routes/screens/routes_list_screen.dart';
@@ -105,6 +106,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.profile,
                 builder: (context, state) => const ProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'offline-packs',
+                    builder: (context, state) => const OfflinePacksScreen(),
+                  ),
+                ],
               ),
             ],
           ),

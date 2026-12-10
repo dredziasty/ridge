@@ -232,6 +232,7 @@ class _RouteShareSheetState extends State<RouteShareSheet> {
                       ? 'Brak innych aktywnych użytkowników na serwerze.'
                       : 'Wszyscy aktywni użytkownicy mają już dostęp.',
                   tone: RidgeTone.neutral,
+                  icon: Icons.info_outline_rounded,
                 ),
               const SizedBox(height: 20),
               Row(

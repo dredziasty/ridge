@@ -7,6 +7,7 @@ import 'package:ridge_mobile/app/theme_mode_provider.dart';
 import 'package:ridge_mobile/features/auth/model/auth_models.dart';
 import 'package:ridge_mobile/features/auth/screens/login_screen.dart';
 import 'package:ridge_mobile/features/auth/state/auth_controller.dart';
+import 'package:ridge_mobile/features/map/state/offline_pack_manager.dart';
 import 'package:ridge_mobile/features/profile/screens/profile_screen.dart';
 import 'package:ridge_mobile/shared/api/server_config.dart';
 import 'package:ridge_mobile/shared/ui/ui.dart';
@@ -35,6 +36,11 @@ class _FixedAuthController extends AuthController {
       serverConfig: state.serverConfig,
     );
   }
+}
+
+class _StaticOfflinePackManager extends OfflinePackManager {
+  @override
+  OfflinePacksState build() => const OfflinePacksState(isLoading: false);
 }
 
 const _demoServer = ServerConfig(
@@ -123,6 +129,9 @@ void main() {
           ProviderScope(
             overrides: [
               authControllerProvider.overrideWith(() => fakeController),
+              offlinePackManagerProvider.overrideWith(
+                _StaticOfflinePackManager.new,
+              ),
             ],
             child: MediaQuery(
               data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
@@ -208,6 +217,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          offlinePackManagerProvider.overrideWith(
+            _StaticOfflinePackManager.new,
+          ),
           authControllerProvider.overrideWith(
             () => _FixedAuthController(
               const AuthState(

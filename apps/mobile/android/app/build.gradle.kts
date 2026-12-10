@@ -54,6 +54,8 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appName"] = "Ridge"
+        manifestPlaceholders["oidcCallbackScheme"] = "ridge"
     }
 
     signingConfigs {
@@ -68,10 +70,22 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-dev"
+            manifestPlaceholders["appName"] = "Ridge Dev"
+            manifestPlaceholders["oidcCallbackScheme"] = "ridge-dev"
+        }
         release {
             if (hasReleaseSigningConfig) {
                 signingConfig = signingConfigs.getByName("release")
             }
+        }
+        matching { it.name == "profile" }.configureEach {
+            applicationIdSuffix = ".profile"
+            versionNameSuffix = "-profile"
+            manifestPlaceholders["appName"] = "Ridge Profile"
+            manifestPlaceholders["oidcCallbackScheme"] = "ridge-dev"
         }
     }
 }

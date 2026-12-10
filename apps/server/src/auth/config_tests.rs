@@ -61,7 +61,13 @@ fn matches_issuer_enforces_exact_match_without_trailing_slash() {
 fn mobile_redirect_uri_allowlist_defaults_and_rejects_wildcards() {
     let default_set = parse_mobile_redirect_uris(None).unwrap();
     assert!(default_set.contains("ridge://auth/callback"));
-    assert_eq!(default_set.len(), 1);
+    assert!(default_set.contains("ridge-dev://auth/callback"));
+    assert_eq!(default_set.len(), 2);
+
+    let restricted = parse_mobile_redirect_uris(Some("ridge://auth/callback")).unwrap();
+    assert!(restricted.contains("ridge://auth/callback"));
+    assert!(!restricted.contains("ridge-dev://auth/callback"));
+    assert_eq!(restricted.len(), 1);
 
     let multi = parse_mobile_redirect_uris(Some(
         "ridge://auth/callback, https://ridge.example.com/mobile/callback",

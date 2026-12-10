@@ -12,7 +12,7 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
-/// Offline-first SQLite cache database (schema v1) for Ridge Mobile.
+/// Offline-first SQLite cache database (schema v2) for Ridge Mobile.
 @DriftDatabase(
   tables: [CachedRoutes, RoutePlaces, OfflinePacks, CachedMapConfig],
 )
@@ -23,5 +23,19 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(offlinePacks, offlinePacks.basemapName);
+        await m.addColumn(offlinePacks, offlinePacks.tileCount);
+        await m.addColumn(offlinePacks, offlinePacks.regionIdsJson);
+        await m.addColumn(offlinePacks, offlinePacks.downloadedAt);
+        await m.addColumn(offlinePacks, offlinePacks.errorMessage);
+      }
+    },
+  );
 }

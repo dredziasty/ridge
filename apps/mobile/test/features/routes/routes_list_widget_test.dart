@@ -32,6 +32,7 @@ const _sampleRoutes = <RouteSummary>[
     accessRole: RouteAccessRole.owner,
     photoCount: 6,
     isOfflineReady: true,
+    offlinePackSizeBytes: 6553600,
   ),
   RouteSummary(
     id: 'r-2',
@@ -142,6 +143,10 @@ void main() {
         expect(find.text('1420 m'), findsOneWidget);
         expect(find.byIcon(Icons.north_east_rounded), findsAtLeastNWidgets(2));
         expect(find.text('6'), findsOneWidget);
+        expect(
+          find.text('Offline · 6.3\u00A0MB', findRichText: true),
+          findsOneWidget,
+        );
         expect(find.text('Anna Nowak · podgląd'), findsOneWidget);
 
         // Filter chip: Offline (shows only Orla Perć)

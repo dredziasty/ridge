@@ -46,7 +46,7 @@ class RouteSharePermissionToggle extends StatelessWidget {
                     onTap: enabled ? () => onChanged(perm) : null,
                     borderRadius: BorderRadius.circular(RidgeTokens.radiusSm),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 44),
+                      constraints: const BoxConstraints(minHeight: 48),
                       child: Center(
                         child: Text(
                           perm.polishLabel,
@@ -112,17 +112,35 @@ class RouteShareMemberRow extends StatelessWidget {
               ],
             ),
           ),
-          TextButton(
+          OutlinedButton(
             onPressed: enabled ? () => onPermissionChanged(nextPerm) : null,
-            style: TextButton.styleFrom(
+            style: OutlinedButton.styleFrom(
               minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              backgroundColor: tokens.surface,
               foregroundColor: tokens.accent,
+              side: BorderSide(color: tokens.line),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(RidgeTokens.radiusSm),
+              ),
             ),
-            child: Text(
-              entry.permission.polishLabel,
-              style: textTheme.labelMedium?.copyWith(color: tokens.accent),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  entry.permission.polishLabel,
+                  style: textTheme.labelMedium?.copyWith(color: tokens.accent),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.swap_horiz_rounded,
+                  size: 16,
+                  color: tokens.inkMuted,
+                ),
+              ],
             ),
           ),
+          const SizedBox(width: 8),
           IconButton(
             tooltip: 'Cofnij dostęp',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),

@@ -2,6 +2,7 @@ use reqwest::Url;
 use std::collections::HashSet;
 
 pub const DEFAULT_MOBILE_REDIRECT_URI: &str = "ridge://auth/callback";
+pub const DEFAULT_DEV_MOBILE_REDIRECT_URI: &str = "ridge-dev://auth/callback";
 
 #[derive(Debug, Clone)]
 pub struct AuthConfig {
@@ -198,7 +199,7 @@ pub fn parse_mobile_redirect_uris(raw: Option<&str>) -> Result<HashSet<String>, 
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .collect(),
-        None => vec![DEFAULT_MOBILE_REDIRECT_URI],
+        None => vec![DEFAULT_MOBILE_REDIRECT_URI, DEFAULT_DEV_MOBILE_REDIRECT_URI],
     };
 
     if entries.is_empty() {

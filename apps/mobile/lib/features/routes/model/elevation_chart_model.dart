@@ -7,11 +7,11 @@ import '../../map/model/map_models.dart';
 
 /// Elevation chart layout constants matching web `chartModel.ts` tuned for mobile legibility.
 abstract final class ElevationChartMetrics {
-  static const double chartHeight = 168.0;
-  static const double padLeft = 44.0;
+  static const double chartHeight = 178.0;
+  static const double padLeft = 50.0;
   static const double padRight = 14.0;
-  static const double padTop = 28.0;
-  static const double padBottom = 24.0;
+  static const double padTop = 32.0;
+  static const double padBottom = 28.0;
   static const double plotHeight = chartHeight - padTop - padBottom;
 }
 

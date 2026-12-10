@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/ui/ui.dart';
+import '../../map/model/offline_pack_models.dart';
 import '../model/route_models.dart';
 import 'route_thumbnail.dart';
 
@@ -77,8 +78,13 @@ class RouteCard extends StatelessWidget {
                   runSpacing: 6,
                   children: [
                     if (route.isOfflineReady)
-                      const _RouteMetaBadge(
+                      _RouteMetaBadge(
                         label: 'Offline',
+                        trailingTelemetry:
+                            route.offlinePackSizeBytes != null &&
+                                route.offlinePackSizeBytes! > 0
+                            ? formatBytesPolish(route.offlinePackSizeBytes!)
+                            : null,
                         icon: Icons.offline_pin_outlined,
                         tone: RidgeTone.success,
                       ),
@@ -183,12 +189,14 @@ class _RouteMetaBadge extends StatelessWidget {
     required this.tone,
     this.icon,
     this.monospace = false,
+    this.trailingTelemetry,
   });
 
   final String label;
   final RidgeTone tone;
   final IconData? icon;
   final bool monospace;
+  final String? trailingTelemetry;
 
   @override
   Widget build(BuildContext context) {
@@ -250,12 +258,33 @@ class _RouteMetaBadge extends StatelessWidget {
               const SizedBox(width: 4),
             ],
             Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textStyle,
-              ),
+              child: trailingTelemetry != null
+                  ? Text.rich(
+                      TextSpan(
+                        style: Theme.of(
+                          context,
+                        ).textTheme.labelSmall?.copyWith(color: ink),
+                        children: [
+                          TextSpan(text: '$label · '),
+                          TextSpan(
+                            text: trailingTelemetry,
+                            style: tokens.telemetryStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: ink,
+                            ),
+                          ),
+                        ],
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    )
+                  : Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textStyle,
+                    ),
             ),
           ],
         ),

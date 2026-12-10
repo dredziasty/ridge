@@ -143,6 +143,12 @@ class RouteTagEditor extends StatelessWidget {
                 InputChip(
                   label: Text(tag),
                   onDeleted: canEdit && !isBusy ? () => onRemoveTag(tag) : null,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  visualDensity: VisualDensity.standard,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
                   backgroundColor: tokens.accentSoft,
                   side: BorderSide(color: tokens.accent.withValues(alpha: 0.4)),
                   labelStyle: textTheme.labelMedium?.copyWith(
@@ -187,13 +193,24 @@ class RouteTagEditor extends StatelessWidget {
           if (suggestions.isNotEmpty) ...[
             const SizedBox(height: 10),
             Wrap(
-              spacing: 6,
-              runSpacing: 6,
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 for (final sugg in suggestions)
                   ActionChip(
-                    label: Text('+ $sugg'),
+                    avatar: Icon(
+                      Icons.add_rounded,
+                      size: 16,
+                      color: tokens.inkSecondary,
+                    ),
+                    label: Text(sugg),
                     onPressed: isBusy ? null : () => onAddTag(sugg),
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    visualDensity: VisualDensity.standard,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
                     backgroundColor: tokens.elevated,
                     side: BorderSide(color: tokens.lineSubtle),
                     labelStyle: textTheme.labelMedium?.copyWith(
