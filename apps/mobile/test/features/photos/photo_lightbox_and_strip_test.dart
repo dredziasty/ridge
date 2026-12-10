@@ -1,11 +1,32 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ridge_mobile/features/photos/model/photo_models.dart';
 import 'package:ridge_mobile/features/photos/screens/photo_lightbox_screen.dart';
+import 'package:ridge_mobile/features/photos/screens/route_photos_gallery_screen.dart';
+import 'package:ridge_mobile/features/photos/state/photo_upload_queue.dart';
+import 'package:ridge_mobile/features/photos/state/route_photos_controller.dart';
 import 'package:ridge_mobile/features/photos/widgets/gpx_match_dialog.dart';
 import 'package:ridge_mobile/features/photos/widgets/route_photo_strip.dart';
+import 'package:ridge_mobile/features/routes/model/route_detail_models.dart';
+import 'package:ridge_mobile/features/routes/model/route_models.dart';
 import 'package:ridge_mobile/shared/geo/distance.dart';
 import 'package:ridge_mobile/shared/ui/ui.dart';
+
+class _GalleryRoutePhotosController extends RoutePhotosController {
+  _GalleryRoutePhotosController(super.routeId, this._photos);
+
+  final List<RoutePhoto> _photos;
+
+  @override
+  RoutePhotosState build() =>
+      RoutePhotosState(routeId: routeId, photos: _photos, isLoading: false);
+}
+
+class _GalleryPhotoQueue extends PhotoUploadQueueController {
+  @override
+  PhotoQueueState build() => const PhotoQueueState();
+}
 
 RoutePhoto _samplePhoto({
   required String id,
@@ -90,7 +111,7 @@ void main() {
   );
 
   testWidgets(
-    'RoutePhotoStrip hides for read-only viewer when empty and renders cleanly for editor at 1.3x',
+    'RoutePhotoStrip hides for read-only viewer when empty, stays compact for 37 photos, and shows GPX match only for unlocated photos',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -114,6 +135,9 @@ void main() {
       );
       expect(find.text('Zdjęcia'), findsNothing);
 
+      final manyPhotos = [for (var i = 0; i < 37; i++) _samplePhoto(id: '$i')];
+      var openAllCalls = 0;
+
       for (final theme in [RidgeTheme.dark(), RidgeTheme.light()]) {
         await tester.pumpWidget(
           MaterialApp(
@@ -128,10 +152,7 @@ void main() {
               body: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: RoutePhotoStrip(
-                  photos: [
-                    _samplePhoto(id: '1'),
-                    _samplePhoto(id: '2', status: PhotoProcessingStatus.failed),
-                  ],
+                  photos: manyPhotos,
                   pendingUploads: const [],
                   imageHeaders: const {},
                   canEdit: true,
@@ -142,6 +163,7 @@ void main() {
                   onTapPhoto: (_) {},
                   onTapPending: (_) {},
                   onOpenGpxMatch: () {},
+                  onOpenAll: () => openAllCalls++,
                 ),
               ),
             ),
@@ -150,9 +172,44 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.text('Zdjęcia'), findsOneWidget);
-        expect(find.text('Dodaj'), findsOneWidget);
-        expect(find.text('Dopasuj zdjęcia po czasie GPX'), findsOneWidget);
+        expect(find.text('37'), findsOneWidget);
+        expect(find.text('Wszystkie'), findsOneWidget);
+        expect(find.byTooltip('Dodaj zdjęcia'), findsOneWidget);
+        // All 37 photos already have GPS coords -> inline GPX match button stays hidden.
+        expect(find.text('Dopasuj zdjęcia po czasie GPX'), findsNothing);
+
+        // Card height stays strictly bounded (< 240dp) even with 37 photos.
+        final stripSize = tester.getSize(find.byType(RoutePhotoStrip));
+        expect(stripSize.height, lessThan(240));
       }
+
+      await tester.tap(find.text('Wszystkie'));
+      await tester.pumpAndSettle();
+      expect(openAllCalls, 1);
+
+      // Unlocated timestamped photo triggers exception-only inline GPX match button.
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: RidgeTheme.dark(),
+          home: Scaffold(
+            body: RoutePhotoStrip(
+              photos: [_samplePhoto(id: 'u1', lon: null, lat: null)],
+              pendingUploads: const [],
+              imageHeaders: const {},
+              canEdit: true,
+              isLoading: false,
+              isMatchingGpx: false,
+              onAddCamera: () {},
+              onAddGallery: () {},
+              onTapPhoto: (_) {},
+              onTapPending: (_) {},
+              onOpenGpxMatch: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Dopasuj zdjęcia po czasie GPX'), findsOneWidget);
     },
   );
 
@@ -191,4 +248,58 @@ void main() {
     expect(result?.timeOffsetSecs, 900);
     expect(result?.overwriteGpxMatches, isTrue);
   });
+
+  testWidgets(
+    'RoutePhotosGalleryScreen renders lazy grid with count and editor actions in dark & light at 1.3x',
+    (tester) async {
+      final manyPhotos = [for (var i = 0; i < 37; i++) _samplePhoto(id: '$i')];
+      const route = SavedRoute(
+        summary: RouteSummary(
+          id: 'r-1',
+          name: 'Grześ - Rakoń - Wołowiec',
+          distanceKm: 18.2,
+          createdAt: '2026-08-14T10:00:00Z',
+          accessRole: RouteAccessRole.owner,
+        ),
+        routeCoords: [
+          GeoCoord(lon: 19.77, lat: 49.23),
+          GeoCoord(lon: 19.76, lat: 49.21),
+        ],
+      );
+
+      for (final theme in [RidgeTheme.dark(), RidgeTheme.light()]) {
+        await tester.pumpWidget(
+          ProviderScope(
+            key: ValueKey(theme.brightness),
+            overrides: [
+              routePhotosControllerProvider('r-1').overrideWith(
+                () => _GalleryRoutePhotosController('r-1', manyPhotos),
+              ),
+              photoUploadQueueProvider.overrideWith(_GalleryPhotoQueue.new),
+            ],
+            child: MaterialApp(
+              theme: theme,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: const TextScaler.linear(1.3)),
+                child: child!,
+              ),
+              home: const RoutePhotosGalleryScreen(
+                route: route,
+                styleJson: '{}',
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Zdjęcia'), findsOneWidget);
+        expect(find.text('37'), findsOneWidget);
+        expect(find.byTooltip('Dopasuj zdjęcia po czasie GPX'), findsOneWidget);
+        expect(find.byTooltip('Dodaj zdjęcia'), findsOneWidget);
+      }
+    },
+  );
 }

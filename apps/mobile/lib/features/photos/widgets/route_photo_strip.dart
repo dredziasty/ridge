@@ -2,10 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/ui/ui.dart';
 import '../model/photo_models.dart';
+import 'route_photo_actions.dart';
 import 'route_photo_tiles.dart';
 
-/// Clean flat route gallery section for `RouteDetailScreen`.
-/// Hidden for read-only viewers when no photos exist; zero decorative badges or helper walls.
+/// Compact single-row horizontal photo filmstrip for `RouteDetailScreen`.
+/// Strictly height-bounded regardless of photo count so offline map download
+/// and route management actions stay immediately reachable; opens the full
+/// lazy grid gallery when a route holds many photos.
 class RoutePhotoStrip extends StatelessWidget {
   const RoutePhotoStrip({
     super.key,
@@ -20,7 +23,11 @@ class RoutePhotoStrip extends StatelessWidget {
     required this.onTapPhoto,
     required this.onTapPending,
     required this.onOpenGpxMatch,
+    this.onOpenAll,
   });
+
+  static const int maxPreviewItems = 12;
+  static const double _tileSize = 104.0;
 
   final List<RoutePhoto> photos;
   final List<PendingPhotoUploadItem> pendingUploads;
@@ -33,49 +40,13 @@ class RoutePhotoStrip extends StatelessWidget {
   final ValueChanged<int> onTapPhoto;
   final ValueChanged<PendingPhotoUploadItem> onTapPending;
   final VoidCallback onOpenGpxMatch;
+  final VoidCallback? onOpenAll;
 
   void _showAddPicker(BuildContext context) {
-    final tokens = context.ridgeTokens;
-    final textTheme = Theme.of(context).textTheme;
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetCtx) => RidgeBottomSheetShell(
-        title: 'Dodaj zdjęcia',
-        maxHeightFactor: 0.45,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _PickerRow(
-                icon: Icons.photo_camera_outlined,
-                label: 'Zrób zdjęcie aparatem',
-                tokens: tokens,
-                textTheme: textTheme,
-                onTap: () {
-                  Navigator.of(sheetCtx).pop();
-                  onAddCamera();
-                },
-              ),
-              const SizedBox(height: 4),
-              _PickerRow(
-                icon: Icons.photo_library_outlined,
-                label: 'Wybierz z galerii',
-                tokens: tokens,
-                textTheme: textTheme,
-                onTap: () {
-                  Navigator.of(sheetCtx).pop();
-                  onAddGallery();
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
+    RoutePhotoActions.showAddPickerSheet(
+      context,
+      onAddCamera: onAddCamera,
+      onAddGallery: onAddGallery,
     );
   }
 
@@ -88,130 +59,232 @@ class RoutePhotoStrip extends StatelessWidget {
 
     final tokens = context.ridgeTokens;
     final textTheme = Theme.of(context).textTheme;
-    final showGpxMatch =
+    // Exception-only inline GPX match button: show on RouteDetailScreen only when
+    // unlocated photos with EXIF timestamps actually exist. Full gallery AppBar
+    // always exposes GPX matching for editors whenever any photo has takenAt.
+    final hasUnlocatedTimestamped =
         canEdit &&
-        photos.any((p) => p.takenAt != null && p.takenAt!.isNotEmpty);
+        photos.any(
+          (p) => !p.hasLocation && p.takenAt != null && p.takenAt!.isNotEmpty,
+        );
+    final showAllAction = onOpenAll != null && totalCount > 3;
 
     return RidgeSectionSurface(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Text('Zdjęcia', style: textTheme.titleMedium),
-              if (totalCount > 0) ...[
-                const SizedBox(width: 8),
-                Text(
-                  '$totalCount',
-                  style: tokens.telemetryStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: tokens.inkMuted,
-                  ),
-                ),
-              ],
-              const Spacer(),
-              if (canEdit)
-                RidgeGhostButton(
-                  label: 'Dodaj',
-                  icon: Icons.add_a_photo_outlined,
-                  onPressed: () => _showAddPicker(context),
-                ),
-            ],
-          ),
-          if (isLoading && totalCount == 0) ...[
-            const SizedBox(height: 12),
-            const Row(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 8, 4),
+            child: Row(
               children: [
-                Expanded(child: RidgeSkeletonBox(height: 92)),
-                SizedBox(width: 8),
-                Expanded(child: RidgeSkeletonBox(height: 92)),
-                SizedBox(width: 8),
-                Expanded(child: RidgeSkeletonBox(height: 92)),
+                Text('Zdjęcia', style: textTheme.titleMedium),
+                if (totalCount > 0) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    '$totalCount',
+                    style: tokens.telemetryStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: tokens.inkMuted,
+                    ),
+                  ),
+                ],
+                const Spacer(),
+                if (canEdit && totalCount == 0)
+                  RidgeGhostButton(
+                    label: 'Dodaj',
+                    icon: Icons.add_a_photo_outlined,
+                    onPressed: () => _showAddPicker(context),
+                  )
+                else ...[
+                  if (canEdit)
+                    IconButton(
+                      tooltip: 'Dodaj zdjęcia',
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      onPressed: () => _showAddPicker(context),
+                      icon: Icon(
+                        Icons.add_a_photo_outlined,
+                        size: 20,
+                        color: tokens.inkSecondary,
+                      ),
+                    ),
+                  if (showAllAction)
+                    TextButton(
+                      onPressed: onOpenAll,
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        foregroundColor: tokens.accent,
+                        textStyle: textTheme.labelMedium,
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('Wszystkie'),
+                          SizedBox(width: 2),
+                          Icon(Icons.chevron_right_rounded, size: 18),
+                        ],
+                      ),
+                    ),
+                ],
               ],
             ),
-          ] else if (totalCount == 0) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Brak zdjęć na trasie.',
-              style: textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
-            ),
-          ] else ...[
-            const SizedBox(height: 12),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: totalCount,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-                childAspectRatio: 1,
+          ),
+          if (isLoading && totalCount == 0)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 6, 16, 16),
+              child: Row(
+                children: [
+                  SizedBox.square(
+                    dimension: _tileSize,
+                    child: RidgeSkeletonBox(height: _tileSize),
+                  ),
+                  SizedBox(width: 8),
+                  SizedBox.square(
+                    dimension: _tileSize,
+                    child: RidgeSkeletonBox(height: _tileSize),
+                  ),
+                  SizedBox(width: 8),
+                  Expanded(child: RidgeSkeletonBox(height: _tileSize)),
+                ],
               ),
-              itemBuilder: (context, index) {
-                if (index < photos.length) {
-                  return ServerPhotoTile(
-                    photo: photos[index],
-                    imageHeaders: imageHeaders,
-                    onTap: () => onTapPhoto(index),
-                  );
-                }
-                final pending = pendingUploads[index - photos.length];
-                return PendingPhotoTile(
-                  item: pending,
-                  onTap: () => onTapPending(pending),
-                );
-              },
+            )
+          else if (totalCount == 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 16),
+              child: Text(
+                'Brak zdjęć na trasie.',
+                style: textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(top: 6, bottom: 16),
+              child: _buildFilmstrip(totalCount),
             ),
-          ],
-          if (showGpxMatch) ...[
-            const SizedBox(height: 12),
-            RidgeSecondaryButton(
-              label: isMatchingGpx
-                  ? 'Dopasowywanie…'
-                  : 'Dopasuj zdjęcia po czasie GPX',
-              icon: Icons.schedule_outlined,
-              isLoading: isMatchingGpx,
-              fullWidth: true,
-              onPressed: isMatchingGpx ? null : onOpenGpxMatch,
+          if (hasUnlocatedTimestamped)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: RidgeSecondaryButton(
+                label: isMatchingGpx
+                    ? 'Dopasowywanie…'
+                    : 'Dopasuj zdjęcia po czasie GPX',
+                icon: Icons.schedule_outlined,
+                isLoading: isMatchingGpx,
+                fullWidth: true,
+                onPressed: isMatchingGpx ? null : onOpenGpxMatch,
+              ),
             ),
-          ],
         ],
+      ),
+    );
+  }
+
+  Widget _buildFilmstrip(int totalCount) {
+    final hasOverflowTile = onOpenAll != null && totalCount > maxPreviewItems;
+    final visiblePhotoTiles = hasOverflowTile ? maxPreviewItems : totalCount;
+    final itemCount = visiblePhotoTiles + (hasOverflowTile ? 1 : 0);
+    final hiddenCount = totalCount - visiblePhotoTiles;
+
+    return SizedBox(
+      height: _tileSize,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: itemCount,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          if (hasOverflowTile && index == visiblePhotoTiles) {
+            return _OverflowGalleryTile(
+              remainingCount: hiddenCount,
+              size: _tileSize,
+              onTap: onOpenAll!,
+            );
+          }
+          if (index < photos.length) {
+            return SizedBox.square(
+              dimension: _tileSize,
+              child: ServerPhotoTile(
+                photo: photos[index],
+                imageHeaders: imageHeaders,
+                onTap: () => onTapPhoto(index),
+              ),
+            );
+          }
+          final pending = pendingUploads[index - photos.length];
+          return SizedBox.square(
+            dimension: _tileSize,
+            child: PendingPhotoTile(
+              item: pending,
+              onTap: () => onTapPending(pending),
+            ),
+          );
+        },
       ),
     );
   }
 }
 
-class _PickerRow extends StatelessWidget {
-  const _PickerRow({
-    required this.icon,
-    required this.label,
-    required this.tokens,
-    required this.textTheme,
+class _OverflowGalleryTile extends StatelessWidget {
+  const _OverflowGalleryTile({
+    required this.remainingCount,
+    required this.size,
     required this.onTap,
   });
 
-  final IconData icon;
-  final String label;
-  final RidgeTokens tokens;
-  final TextTheme textTheme;
+  final int remainingCount;
+  final double size;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(RidgeTokens.radiusMd),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          child: Row(
-            children: [
-              Icon(icon, size: 20, color: tokens.inkSecondary),
-              const SizedBox(width: 14),
-              Expanded(child: Text(label, style: textTheme.titleSmall)),
-            ],
+    final tokens = context.ridgeTokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Semantics(
+      button: true,
+      label: 'Zobacz wszystkie zdjęcia, jeszcze $remainingCount',
+      child: SizedBox.square(
+        dimension: size,
+        child: Material(
+          color: tokens.elevated,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(RidgeTokens.radiusSm),
+            side: BorderSide(color: tokens.line),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '+$remainingCount',
+                    maxLines: 1,
+                    style: tokens.telemetryStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.accent,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Wszystkie',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: tokens.inkSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
