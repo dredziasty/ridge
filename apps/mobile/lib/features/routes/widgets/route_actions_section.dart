@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../shared/ui/ui.dart';
 import '../model/route_detail_models.dart';
 
-/// Role-aware grouped management actions (`owner` / `editor` / `viewer`) for `RouteDetailScreen`.
+/// Role-aware grouped route actions (`owner` / `editor` / `viewer`) mirroring Ridge Web's simplicity.
 class RouteActionsSection extends StatelessWidget {
   const RouteActionsSection({
     super.key,
@@ -27,7 +27,6 @@ class RouteActionsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.ridgeTokens;
-    final textTheme = Theme.of(context).textTheme;
     final isOwner = route.isOwner;
     final canEdit = route.canEdit;
 
@@ -35,26 +34,22 @@ class RouteActionsSection extends StatelessWidget {
       _ActionRow(
         icon: canEdit ? Icons.edit_outlined : Icons.tune_rounded,
         title: canEdit ? 'Edytuj szczegóły' : 'Ustawienia i statystyki',
-        subtitle: canEdit
-            ? 'Nazwa, data wycieczki, tagi, wykluczenie ze statystyk'
-            : 'Wyklucz trasę ze swoich statystyk',
         enabled: !isMutating,
         onTap: onEditMeta,
       ),
       if (isOwner)
         _ActionRow(
           icon: Icons.group_add_outlined,
-          title: 'Udostępnij trasę',
-          subtitle: route.summary.sharedWithCount > 0
-              ? 'Udostępniona osobom: ${route.summary.sharedWithCount}'
-              : 'Zaproś towarzyszy wędrówki (podgląd lub edycja)',
+          title: 'Udostępnij',
+          badge: route.summary.sharedWithCount > 0
+              ? '${route.summary.sharedWithCount}'
+              : null,
           enabled: !isMutating,
           onTap: onManageShares,
         ),
       _ActionRow(
         icon: Icons.copy_outlined,
-        title: 'Utwórz kopię',
-        subtitle: 'Zapisz osobną kopię tej trasy na swoim koncie',
+        title: 'Kopiuj trasę',
         enabled: !isMutating,
         onTap: onCopyRoute,
       ),
@@ -62,7 +57,6 @@ class RouteActionsSection extends StatelessWidget {
         _ActionRow(
           icon: Icons.delete_outline_rounded,
           title: 'Usuń trasę',
-          subtitle: 'Trwale usuwa trasę i jej udostępnienia z serwera',
           danger: true,
           enabled: !isMutating,
           onTap: onDeleteRoute,
@@ -71,7 +65,6 @@ class RouteActionsSection extends StatelessWidget {
         _ActionRow(
           icon: Icons.exit_to_app_rounded,
           title: 'Opuść trasę',
-          subtitle: 'Usuwa tę udostępnioną trasę z Twojej listy',
           danger: true,
           enabled: !isMutating,
           onTap: onLeaveSharedRoute,
@@ -88,13 +81,8 @@ class RouteActionsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-            child: Text('Zarządzanie trasą', style: textTheme.titleMedium),
-          ),
-          Divider(height: 1, color: tokens.lineSubtle),
           for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) Divider(height: 1, indent: 56, color: tokens.lineSubtle),
+            if (i > 0) Divider(height: 1, indent: 52, color: tokens.lineSubtle),
             rows[i],
           ],
         ],
@@ -107,15 +95,15 @@ class _ActionRow extends StatelessWidget {
   const _ActionRow({
     required this.icon,
     required this.title,
-    required this.subtitle,
     required this.enabled,
     required this.onTap,
+    this.badge,
     this.danger = false,
   });
 
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? badge;
   final bool enabled;
   final VoidCallback onTap;
   final bool danger;
@@ -130,32 +118,45 @@ class _ActionRow extends StatelessWidget {
     return InkWell(
       onTap: enabled ? onTap : null,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
+        constraints: const BoxConstraints(minHeight: 52),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
-              Icon(icon, size: 22, color: iconColor),
+              Icon(icon, size: 20, color: iconColor),
               const SizedBox(width: 14),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      style: textTheme.titleSmall?.copyWith(color: fg),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: tokens.inkMuted,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  title,
+                  style: textTheme.titleSmall?.copyWith(color: fg),
                 ),
               ),
+              if (badge != null) ...[
+                const SizedBox(width: 8),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: tokens.infoSoft,
+                    borderRadius: BorderRadius.circular(RidgeTokens.radiusSm),
+                    border: Border.all(
+                      color: tokens.info.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    child: Text(
+                      badge!,
+                      style: tokens.telemetryStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: tokens.info,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(width: 8),
               Icon(
                 Icons.chevron_right_rounded,

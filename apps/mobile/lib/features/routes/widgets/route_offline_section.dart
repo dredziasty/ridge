@@ -101,80 +101,121 @@ class RouteOfflineSection extends ConsumerWidget {
     final pack = packsState.packForRoute(route.id);
     final live = packsState.activeDownloadForRoute(route.id);
 
-    return RidgeSectionSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text('Dostępność offline', style: textTheme.titleMedium),
+    Widget content;
+    if (live == null && pack == null) {
+      final enabled = route.hasGeometry;
+      content = Material(
+        color: tokens.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(RidgeTokens.radiusLg),
+          side: BorderSide(color: tokens.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: enabled
+              ? () => _openDownloadSheet(context, ref, mapState)
+              : null,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.download_for_offline_outlined,
+                    size: 22,
+                    color: enabled ? tokens.inkSecondary : tokens.inkMuted,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      'Pobierz mapę offline',
+                      style: textTheme.titleSmall?.copyWith(
+                        color: enabled ? tokens.ink : tokens.inkMuted,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: tokens.inkMuted,
+                  ),
+                ],
               ),
-              if (live != null)
-                RidgeStatusPill(
-                  label: '${live.percent}%',
-                  icon: Icons.downloading_rounded,
-                  tone: RidgeTone.accent,
-                )
-              else if (pack != null && pack.isReady)
-                const RidgeStatusPill(
-                  label: 'Gotowa offline',
-                  icon: Icons.offline_pin_outlined,
-                  tone: RidgeTone.success,
-                )
-              else if (pack != null && pack.canRetry)
-                RidgeStatusPill(
-                  label: pack.status.polishLabel,
-                  icon: Icons.warning_amber_rounded,
-                  tone: pack.status == OfflinePackStatus.partial
-                      ? RidgeTone.warning
-                      : RidgeTone.danger,
-                ),
-            ],
+            ),
           ),
-          const SizedBox(height: 10),
-          if (live != null)
-            RouteOfflineDownloadingBody(
-              live: live,
-              onCancel: () => manager.cancelDownload(route.id),
-            )
-          else if (pack != null && pack.isReady)
-            RouteOfflineReadyBody(
-              pack: pack,
-              onRefresh: () => manager.retryOrRefreshPack(pack),
-              onDelete: () => _confirmDeletePack(context, ref, pack),
-            )
-          else if (pack != null && pack.canRetry)
-            RouteOfflineRetryBody(
-              pack: pack,
-              onRetry: () => manager.retryOrRefreshPack(pack),
-              onDelete: () => _confirmDeletePack(context, ref, pack),
-            )
-          else
-            RouteOfflineNotDownloadedBody(
-              route: route,
-              activeBasemap: mapState.activeBasemap,
-              trailsAvailable: mapState.trailsAvailable,
-              onDownload: () => _openDownloadSheet(context, ref, mapState),
+        ),
+      );
+    } else {
+      content = RidgeSectionSurface(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Mapa offline', style: textTheme.titleMedium),
+                ),
+                if (live != null)
+                  RidgeStatusPill(
+                    label: '${live.percent}%',
+                    icon: Icons.downloading_rounded,
+                    tone: RidgeTone.accent,
+                  )
+                else if (pack != null && pack.isReady)
+                  const RidgeStatusPill(
+                    label: 'Gotowa',
+                    icon: Icons.offline_pin_outlined,
+                    tone: RidgeTone.success,
+                  )
+                else if (pack != null && pack.canRetry)
+                  RidgeStatusPill(
+                    label: pack.status.polishLabel,
+                    icon: Icons.warning_amber_rounded,
+                    tone: pack.status == OfflinePackStatus.partial
+                        ? RidgeTone.warning
+                        : RidgeTone.danger,
+                  ),
+              ],
             ),
-          if (packsState.noticeMessage != null) ...[
-            const SizedBox(height: 12),
-            RidgeInlineBanner(
-              message: packsState.noticeMessage!,
-              tone: RidgeTone.info,
-              actionLabel: 'Zamknij',
-              onAction: manager.clearNotice,
-            ),
+            const SizedBox(height: 10),
+            if (live != null)
+              RouteOfflineDownloadingBody(
+                live: live,
+                onCancel: () => manager.cancelDownload(route.id),
+              )
+            else if (pack != null && pack.isReady)
+              RouteOfflineReadyBody(
+                pack: pack,
+                onRefresh: () => manager.retryOrRefreshPack(pack),
+                onDelete: () => _confirmDeletePack(context, ref, pack),
+              )
+            else if (pack != null && pack.canRetry)
+              RouteOfflineRetryBody(
+                pack: pack,
+                onRetry: () => manager.retryOrRefreshPack(pack),
+                onDelete: () => _confirmDeletePack(context, ref, pack),
+              ),
           ],
-          if (live == null && pack == null && !route.hasGeometry) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Pobieranie offline wymaga wczytanej geometrii śladu.',
-              style: textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
-            ),
-          ],
-        ],
-      ),
+        ),
+      );
+    }
+
+    if (packsState.noticeMessage == null) return content;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        content,
+        const SizedBox(height: 10),
+        RidgeInlineBanner(
+          message: packsState.noticeMessage!,
+          tone: RidgeTone.info,
+          actionLabel: 'Zamknij',
+          onAction: manager.clearNotice,
+        ),
+      ],
     );
   }
 }

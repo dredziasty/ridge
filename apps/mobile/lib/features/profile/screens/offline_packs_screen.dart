@@ -144,7 +144,7 @@ class OfflinePacksScreen extends ConsumerWidget {
                       icon: Icons.offline_pin_outlined,
                       title: 'Brak pobranych pakietów',
                       description:
-                          'Otwórz wybraną trasę w zakładce Trasy i wybierz „Pobierz offline”, aby zapisać jej korytarz mapowy bez dostępu do sieci.',
+                          'Otwórz trasę w zakładce Trasy i wybierz „Pobierz mapę offline”, aby zapisać ją na urządzeniu.',
                     )
                   else ...[
                     for (var i = 0; i < state.packs.length; i++) ...[
