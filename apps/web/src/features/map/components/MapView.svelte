@@ -26,6 +26,11 @@
     syncRoutePhotosGeoJson,
   } from "../lib/photoLayers";
   import {
+    createPhotoPinIconManager,
+    ensurePhotoPinFallbackImage,
+    type PhotoPinIconManager,
+  } from "../lib/photoPinIcons";
+  import {
     fitMapToAllRoutes,
     fitMapToRoute,
     syncAllRoutesGeoJson,
@@ -38,6 +43,7 @@
 
   let mapContainer: HTMLDivElement;
   let map: maplibregl.Map | null = null;
+  let photoPinManager: PhotoPinIconManager | null = null;
   let styleReady = $state(false);
   const appliedBasemapSignatures = new Map<string, string>();
   let lastApplied3D: boolean | null = null;
@@ -101,6 +107,7 @@
     });
 
     m.once("style.load", () => {
+      ensurePhotoPinFallbackImage(m);
       if (mapState.mapConfig) {
         setupMapOverlays(m, mapState.mapConfig, {
           is3D: mapState.is3D,
@@ -113,6 +120,16 @@
         setupPhotoLayers(m, mapState.layers.route && mapState.layers.photos);
       }
       styleReady = true;
+    });
+
+    photoPinManager = createPhotoPinIconManager(m, () => {
+      if (!map || !styleReady) return;
+      syncRoutePhotosGeoJson(
+        map,
+        untrack(() => photoState.photos),
+        untrack(() => photoState.hoveredPhotoId),
+        untrack(() => photoState.selectedPhotoId),
+      );
     });
 
     attachMapInteractions(m, {
@@ -139,6 +156,8 @@
   });
 
   onDestroy(() => {
+    photoPinManager?.dispose();
+    photoPinManager = null;
     mapState.registerCameraActions(null);
     map?.remove();
     map = null;
@@ -259,6 +278,7 @@
     const hoveredId = photoState.hoveredPhotoId;
     const selectedId = photoState.selectedPhotoId;
     if (!map || !styleReady) return;
+    photoPinManager?.sync(photos);
     syncRoutePhotosGeoJson(map, photos, hoveredId, selectedId);
   });
 

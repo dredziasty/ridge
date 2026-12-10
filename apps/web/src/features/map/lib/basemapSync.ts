@@ -86,6 +86,7 @@ export function syncLayerVisibility(
   const photosVis = layers.route && layers.photos;
   for (const photoLayer of [
     "route-photos-clusters",
+    "route-photos-cluster-count",
     "route-photos-halo",
     "route-photos-pins",
   ]) {
