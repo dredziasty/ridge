@@ -46,7 +46,7 @@ class _PhotoMapPinWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.ridgeTokens;
-    final borderColor = pin.isLocalPending ? tokens.info : tokens.surface;
+    final borderColor = pin.isLocalPending ? tokens.info : Colors.white;
 
     return Semantics(
       button: true,
@@ -55,23 +55,40 @@ class _PhotoMapPinWidget extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Center(
-          child: Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: tokens.elevated,
-              shape: BoxShape.circle,
-              border: Border.all(color: borderColor, width: 2.5),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x40000000),
-                  blurRadius: 5,
-                  offset: Offset(0, 2),
-                ),
-              ],
+          child: SizedBox(
+            width: 36,
+            height: 36,
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x40000000),
+                    blurRadius: 5,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ClipOval(
+                    child: ColoredBox(
+                      color: tokens.elevated,
+                      child: SizedBox.expand(child: _buildPinThumb(tokens)),
+                    ),
+                  ),
+                  IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: borderColor, width: 2.5),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            clipBehavior: Clip.antiAlias,
-            child: _buildPinThumb(tokens),
           ),
         ),
       ),
@@ -85,8 +102,11 @@ class _PhotoMapPinWidget extends StatelessWidget {
       if (file.existsSync()) {
         return Image.file(
           file,
+          width: double.infinity,
+          height: double.infinity,
           fit: BoxFit.cover,
-          cacheWidth: 96,
+          alignment: Alignment.center,
+          cacheWidth: 144,
           errorBuilder: (_, _, _) => _fallbackGlyph(tokens),
         );
       }
@@ -98,8 +118,11 @@ class _PhotoMapPinWidget extends StatelessWidget {
       return CachedNetworkImage(
         imageUrl: thumbUrl,
         httpHeaders: imageHeaders,
+        width: double.infinity,
+        height: double.infinity,
         fit: BoxFit.cover,
-        memCacheWidth: 96,
+        alignment: Alignment.center,
+        memCacheWidth: 144,
         placeholder: (_, _) => _fallbackGlyph(tokens),
         errorWidget: (_, _, _) => _fallbackGlyph(tokens),
       );

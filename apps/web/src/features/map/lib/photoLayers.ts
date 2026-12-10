@@ -1,6 +1,7 @@
 import type * as maplibregl from "maplibre-gl";
 import { MAP_SEMANTIC_COLORS } from "@/shared/geo/routeColors";
 import type { RoutePhoto } from "@/features/photos/model/photoTypes";
+import { PHOTO_PIN_FALLBACK_ICON, photoPinIconId } from "./photoPinIcons";
 
 const EMPTY_FC = { type: "FeatureCollection" as const, features: [] };
 
@@ -29,15 +30,33 @@ export function setupPhotoLayers(m: maplibregl.Map, visible: boolean): void {
         "circle-radius": [
           "step",
           ["get", "point_count"],
-          11,
-          5,
           14,
-          15,
+          5,
           17,
+          15,
+          20,
         ],
         "circle-stroke-width": 2.5,
         "circle-stroke-color": MAP_SEMANTIC_COLORS.white,
-        "circle-opacity": 0.92,
+        "circle-opacity": 0.94,
+      },
+    });
+  }
+
+  if (!m.getLayer("route-photos-cluster-count")) {
+    m.addLayer({
+      id: "route-photos-cluster-count",
+      type: "symbol",
+      source: "route-photos",
+      filter: ["has", "point_count"],
+      layout: {
+        visibility: vis,
+        "text-field": "{point_count_abbreviated}",
+        "text-size": 11,
+        "text-allow-overlap": true,
+      },
+      paint: {
+        "text-color": MAP_SEMANTIC_COLORS.white,
       },
     });
   }
@@ -54,9 +73,9 @@ export function setupPhotoLayers(m: maplibregl.Map, visible: boolean): void {
       ],
       layout: { visibility: vis },
       paint: {
-        "circle-radius": 15,
-        "circle-color": MAP_SEMANTIC_COLORS.info,
-        "circle-opacity": 0.32,
+        "circle-radius": 24,
+        "circle-color": MAP_SEMANTIC_COLORS.accent,
+        "circle-opacity": 0.35,
       },
     });
   }
@@ -64,25 +83,25 @@ export function setupPhotoLayers(m: maplibregl.Map, visible: boolean): void {
   if (!m.getLayer("route-photos-pins")) {
     m.addLayer({
       id: "route-photos-pins",
-      type: "circle",
+      type: "symbol",
       source: "route-photos",
       filter: ["!", ["has", "point_count"]],
-      layout: { visibility: vis },
-      paint: {
-        "circle-radius": [
+      layout: {
+        visibility: vis,
+        "icon-image": [
+          "case",
+          ["==", ["get", "icon_ready"], true],
+          ["concat", "photo-pin-", ["get", "id"]],
+          PHOTO_PIN_FALLBACK_ICON,
+        ],
+        "icon-size": [
           "case",
           ["==", ["get", "highlighted"], true],
-          8.5,
-          6.5,
+          1.18,
+          1.0,
         ],
-        "circle-color": [
-          "case",
-          ["==", ["get", "highlighted"], true],
-          MAP_SEMANTIC_COLORS.accent,
-          MAP_SEMANTIC_COLORS.info,
-        ],
-        "circle-stroke-width": 2.5,
-        "circle-stroke-color": MAP_SEMANTIC_COLORS.white,
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
       },
     });
   }
@@ -112,6 +131,7 @@ export function syncRoutePhotosGeoJson(
           taken_at: p.taken_at ?? "",
           filename: p.original_filename,
           highlighted: p.id === hoveredPhotoId || p.id === selectedPhotoId,
+          icon_ready: m.hasImage(photoPinIconId(p.id)),
         },
         geometry: {
           type: "Point" as const,

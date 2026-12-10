@@ -65,7 +65,7 @@ export function attachPhotoInteractions(
   const popup = new maplibregl.Popup({
     closeButton: false,
     closeOnClick: false,
-    offset: 12,
+    offset: 22,
     className: "ridge-map-popup",
   });
 
