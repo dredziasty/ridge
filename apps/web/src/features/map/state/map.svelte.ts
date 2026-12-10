@@ -8,6 +8,12 @@ import type {
   MapLayersState,
 } from "@/shared/geo/mapTypes";
 import {
+  DEFAULT_DISPLAY_ROUTE_COLOR,
+  DEFAULT_PLANNING_ROUTE_COLOR,
+  sanitizeHexColor,
+} from "@/shared/geo/routeColors";
+import {
+  fetchAuthStatus,
   saveUserMapSettings,
   type UserMapSettings,
 } from "@/features/auth/api/authApi";
@@ -21,6 +27,13 @@ import {
   type PlaceSearchResponse,
 } from "../api/placesApi";
 import { fetchMapConfig } from "../api/tilesApi";
+import {
+  buildUserMapSettingsPayload,
+  DEFAULT_BASEMAP,
+  DEFAULT_EXAGGERATION,
+  defaultMapLayers,
+  normalizeUserMapSettings,
+} from "../lib/mapSettings";
 
 export type { BasemapProvider, MapConfig, MapLayersState };
 
@@ -33,19 +46,6 @@ interface MapCameraActions {
 
 const MAX_RECENT_SEARCHES = 8;
 
-const DEFAULT_BASEMAP = "freemap";
-const DEFAULT_EXAGGERATION = 1.3;
-
-function defaultLayers(): MapLayersState {
-  return {
-    trailsVector: true,
-    trailsHiking: false,
-    hillshade: true,
-    route: true,
-    photos: true,
-  };
-}
-
 class MapState {
   basemap = $state(DEFAULT_BASEMAP);
   exaggeration = $state(DEFAULT_EXAGGERATION);
@@ -54,8 +54,10 @@ class MapState {
   bearing = $state(0);
   pitch = $state(45);
   selectedPlace = $state<PlaceResult | null>(null);
-  layers = $state<MapLayersState>(defaultLayers());
+  layers = $state<MapLayersState>(defaultMapLayers());
   showAllRoutesPreference = $state(false);
+  planningRouteColor = $state<string>(DEFAULT_PLANNING_ROUTE_COLOR);
+  displayRouteColor = $state<string>(DEFAULT_DISPLAY_ROUTE_COLOR);
 
   recentSearches = $state<PlaceResult[]>([]);
 
@@ -69,6 +71,7 @@ class MapState {
   private recentLoadedForUserId: string | null = null;
   private mapConfigRefreshTimer: ReturnType<typeof setTimeout> | null = null;
   private recentRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private userSettingsRefreshTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     subscribeRealtime((frame) => this.handleRealtimeFrame(frame));
@@ -99,9 +102,21 @@ class MapState {
       return;
     }
 
+    if (frame.type === "user_map_settings_changed") {
+      if (this.userSettingsRefreshTimer !== null) {
+        clearTimeout(this.userSettingsRefreshTimer);
+      }
+      this.userSettingsRefreshTimer = setTimeout(() => {
+        this.userSettingsRefreshTimer = null;
+        void this.refreshUserMapSettings();
+      }, 200);
+      return;
+    }
+
     if (frame.type === "reconnected" || frame.type === "resync") {
       void this.loadMapConfig();
       void this.refreshRecentSearches();
+      void this.refreshUserMapSettings();
     }
   }
 
@@ -132,39 +147,32 @@ class MapState {
   hydrateFromUserSettings(userId: string, settings?: UserMapSettings | null) {
     this.hydratedForUserId = userId;
     if (!settings) return;
-
-    if (settings.basemap) {
-      this.basemap = settings.basemap;
+    const normalized = normalizeUserMapSettings(settings);
+    if (normalized.basemap) {
+      this.basemap = normalized.basemap;
     }
-    this.is3D = settings.is_3d;
-    this.pitch = settings.is_3d ? 45 : 0;
-    this.exaggeration = Number.isFinite(settings.exaggeration)
-      ? Math.max(0, Math.min(3, Math.round(settings.exaggeration * 10) / 10))
-      : DEFAULT_EXAGGERATION;
-    this.layers = {
-      trailsVector: settings.layers.trails_vector,
-      trailsHiking: settings.layers.trails_hiking,
-      hillshade: settings.layers.hillshade,
-      route: settings.layers.route,
-      photos: settings.layers.photos ?? true,
-    };
-    this.showAllRoutesPreference = settings.layers.show_all_routes;
+    this.is3D = normalized.is3D;
+    this.pitch = normalized.is3D ? 45 : 0;
+    this.exaggeration = normalized.exaggeration;
+    this.layers = normalized.layers;
+    this.showAllRoutesPreference = normalized.showAllRoutes;
+    this.planningRouteColor = normalized.planningRouteColor;
+    this.displayRouteColor = normalized.displayRouteColor;
   }
 
-  private buildSettingsSnapshot(): UserMapSettings {
-    return {
-      basemap: this.basemap,
-      is_3d: this.is3D,
-      exaggeration: this.exaggeration,
-      layers: {
-        trails_vector: this.layers.trailsVector,
-        trails_hiking: this.layers.trailsHiking,
-        hillshade: this.layers.hillshade,
-        route: this.layers.route,
-        photos: this.layers.photos,
-        show_all_routes: this.showAllRoutesPreference,
-      },
-    };
+  async refreshUserMapSettings() {
+    const userId = this.hydratedForUserId;
+    if (!userId) return;
+    try {
+      const res = await fetchAuthStatus();
+      if (res.authenticated && res.user?.id === userId && res.user.map_settings) {
+        const normalized = normalizeUserMapSettings(res.user.map_settings);
+        this.planningRouteColor = normalized.planningRouteColor;
+        this.displayRouteColor = normalized.displayRouteColor;
+      }
+    } catch {
+      // Non-critical background sync refresh.
+    }
   }
 
   private scheduleSettingsSave(delayMs = 150) {
@@ -177,7 +185,15 @@ class MapState {
       this.saveAbort?.abort();
       const controller = new AbortController();
       this.saveAbort = controller;
-      const snapshot = this.buildSettingsSnapshot();
+      const snapshot = buildUserMapSettingsPayload({
+        basemap: this.basemap,
+        is3D: this.is3D,
+        exaggeration: this.exaggeration,
+        layers: this.layers,
+        showAllRoutes: this.showAllRoutesPreference,
+        planningRouteColor: this.planningRouteColor,
+        displayRouteColor: this.displayRouteColor,
+      });
       void saveUserMapSettings(snapshot, controller.signal);
     }, delayMs);
   }
@@ -211,6 +227,20 @@ class MapState {
     if (this.showAllRoutesPreference === enabled) return;
     this.showAllRoutesPreference = enabled;
     this.scheduleSettingsSave(120);
+  }
+
+  setPlanningRouteColor(rawColor: string) {
+    const color = sanitizeHexColor(rawColor, DEFAULT_PLANNING_ROUTE_COLOR);
+    if (this.planningRouteColor === color) return;
+    this.planningRouteColor = color;
+    this.scheduleSettingsSave(180);
+  }
+
+  setDisplayRouteColor(rawColor: string) {
+    const color = sanitizeHexColor(rawColor, DEFAULT_DISPLAY_ROUTE_COLOR);
+    if (this.displayRouteColor === color) return;
+    this.displayRouteColor = color;
+    this.scheduleSettingsSave(180);
   }
 
   async loadRecentSearches(userId: string) {
@@ -255,18 +285,18 @@ class MapState {
   }
 
   reset() {
-    if (this.saveTimer !== null) {
-      clearTimeout(this.saveTimer);
-      this.saveTimer = null;
+    for (const timer of [
+      this.saveTimer,
+      this.mapConfigRefreshTimer,
+      this.recentRefreshTimer,
+      this.userSettingsRefreshTimer,
+    ]) {
+      if (timer !== null) clearTimeout(timer);
     }
-    if (this.mapConfigRefreshTimer !== null) {
-      clearTimeout(this.mapConfigRefreshTimer);
-      this.mapConfigRefreshTimer = null;
-    }
-    if (this.recentRefreshTimer !== null) {
-      clearTimeout(this.recentRefreshTimer);
-      this.recentRefreshTimer = null;
-    }
+    this.saveTimer = null;
+    this.mapConfigRefreshTimer = null;
+    this.recentRefreshTimer = null;
+    this.userSettingsRefreshTimer = null;
     this.saveAbort?.abort();
     this.saveAbort = null;
     this.hydratedForUserId = null;
@@ -276,8 +306,10 @@ class MapState {
     this.is3D = true;
     this.pitch = 45;
     this.bearing = 0;
-    this.layers = defaultLayers();
+    this.layers = defaultMapLayers();
     this.showAllRoutesPreference = false;
+    this.planningRouteColor = DEFAULT_PLANNING_ROUTE_COLOR;
+    this.displayRouteColor = DEFAULT_DISPLAY_ROUTE_COLOR;
     this.recentSearches = [];
     this.mapConfig = null;
     this.isDrawing = false;

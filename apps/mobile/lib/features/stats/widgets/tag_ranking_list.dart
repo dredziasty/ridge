@@ -175,7 +175,7 @@ class _TagRankingRow extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   widthFactor: fillRatio,
                   child: ColoredBox(
-                    color: tokens.accent.withValues(alpha: 0.85),
+                    color: tokens.accent.withValues(alpha: 0.80),
                   ),
                 ),
               ],

@@ -90,11 +90,11 @@
   {#if activeUploads > 0}
     <Upload size={14} class="shrink-0 text-accent" />
   {:else if processingCount > 0}
-    <Cpu size={14} class="shrink-0 text-sky-400" />
+    <Cpu size={14} class="shrink-0 text-info" />
   {:else if errorUploads > 0}
     <AlertCircle size={14} class="shrink-0 text-danger" />
   {:else}
-    <CheckCircle2 size={14} class="shrink-0 text-emerald-400" />
+    <CheckCircle2 size={14} class="shrink-0 text-success" />
   {/if}
 {/snippet}
 
@@ -111,7 +111,7 @@
       <span
         class={[
           "block h-full transition-[width] duration-300 ease-out",
-          activeUploads > 0 ? "bg-accent" : "bg-sky-400",
+          activeUploads > 0 ? "bg-accent" : "bg-info",
         ]}
         style={`width: ${progressPct}%`}
       ></span>
@@ -189,7 +189,7 @@
               Wysyłanie zdjęć ({doneUploads}/{totalUploads})
             </span>
             {#if processingCount > 0}
-              <span class="font-mono text-[10px] text-sky-400 tabular-nums">
+              <span class="font-mono text-[10px] text-info tabular-nums">
                 {processingDone}/{processingTotal} gotowe
               </span>
             {:else if !isBusy}
@@ -214,7 +214,7 @@
                 {:else if item.status === "queued"}
                   <span class="h-2 w-2 shrink-0 rounded-full bg-ink-muted/60"></span>
                 {:else if item.status === "done"}
-                  <CheckCircle2 size={12} class="shrink-0 text-emerald-400" />
+                  <CheckCircle2 size={12} class="shrink-0 text-success" />
                 {:else}
                   <AlertCircle size={12} class="shrink-0 text-danger" />
                 {/if}

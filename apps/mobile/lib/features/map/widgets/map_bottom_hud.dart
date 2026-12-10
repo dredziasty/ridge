@@ -21,6 +21,8 @@ class MapBottomHud extends StatelessWidget {
     required this.activeNav,
     required this.recState,
     required this.plannerState,
+    this.displayRouteColor,
+    this.planningRouteColor,
     required this.onOpenLayers,
     required this.onResetNorth,
     required this.onCycleTracking,
@@ -44,6 +46,8 @@ class MapBottomHud extends StatelessWidget {
   final ActiveNavState activeNav;
   final RecordingState recState;
   final RoutePlannerState plannerState;
+  final Color? displayRouteColor;
+  final Color? planningRouteColor;
   final VoidCallback onOpenLayers;
   final VoidCallback onResetNorth;
   final VoidCallback onCycleTracking;
@@ -139,6 +143,7 @@ class MapBottomHud extends StatelessWidget {
                 width: double.infinity,
                 child: PlannerToolbar(
                   state: plannerState,
+                  routeColor: planningRouteColor,
                   onUndo: onPlannerUndo,
                   onReverse: onPlannerReverse,
                   onClear: onPlannerClear,
@@ -163,6 +168,7 @@ class MapBottomHud extends StatelessWidget {
                   progress: activeNav.progress!,
                   scrubPreview: activeNav.scrubPreview,
                   isExpanded: activeNav.isSheetExpanded,
+                  routeColor: displayRouteColor,
                   onToggleExpanded: onToggleElevationSheet,
                   onScrubChanged: onElevationScrubChanged,
                 ),

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T08:50:00.000Z",
+  "generatedAt": "2026-12-10T19:27:00.000Z",
   "title": "Design System: Ridge",
   "extensions": {
     "colorMeta": {
@@ -363,6 +363,41 @@
           "oklch(89% 0.095 149.6)",
           "oklch(96% 0.030 149.6)"
         ]
+      },
+      "route-orange": {
+        "role": "cartographic-route",
+        "displayName": "Trail Blaze Orange (Default Display)",
+        "canonical": "oklch(70.5% 0.213 47.6)"
+      },
+      "route-magenta": {
+        "role": "cartographic-route",
+        "displayName": "Alpine Magenta (Default Planning)",
+        "canonical": "oklch(65.6% 0.241 354.3)"
+      },
+      "route-cyan": {
+        "role": "cartographic-route",
+        "displayName": "Glacier Cyan",
+        "canonical": "oklch(68.5% 0.169 237.3)"
+      },
+      "route-violet": {
+        "role": "cartographic-route",
+        "displayName": "Ridge Violet",
+        "canonical": "oklch(62.7% 0.265 303.9)"
+      },
+      "route-teal": {
+        "role": "cartographic-route",
+        "displayName": "Alpine Teal",
+        "canonical": "oklch(70.4% 0.140 182.5)"
+      },
+      "route-crimson": {
+        "role": "cartographic-route",
+        "displayName": "Crimson",
+        "canonical": "oklch(63.7% 0.237 25.3)"
+      },
+      "route-amber": {
+        "role": "cartographic-route",
+        "displayName": "Amber",
+        "canonical": "oklch(76.9% 0.188 70.1)"
       }
     },
     "typographyMeta": {
@@ -520,6 +555,11 @@
       "Compact, tactile controls modeled after physical dials and toggle switches with immediate visual state feedback."
     ],
     "rules": [
+      {
+        "name": "The Cartographic Route Color Separation Rule",
+        "body": "Route planning (#ec4899 default) and saved route display (#f97316 default) are separate user-synced cartographic colors propagating consistently across MapLibre layers, elevation profiles, route thumbnails, and 3D Studio crop mini-maps, while application chrome stays strictly anchored to Ridge semantic tokens.",
+        "section": "colors"
+      },
       {
         "name": "The Trail Blaze Rule",
         "body": "Alpine Trail Orange is reserved for primary action, active selection, and focus—never for decorative backgrounds, large card fills, or passive chrome. Like a painted trail marker on basalt rock, its clarity depends on restraint.",

@@ -2,8 +2,10 @@
   import type { Snippet } from "svelte";
   import { Layers, LoaderCircle, Maximize2, Minus, Plus } from "@lucide/svelte";
   import type { BasemapProvider } from "@/shared/geo/mapTypes";
+  import { ROUTE_COLORS } from "@/shared/geo/routeColors";
   import {
     Button,
+    ColorSwatches,
     Popover,
     SegmentedControl,
     SliderField,
@@ -165,6 +167,36 @@
                   {/if}
                 </Button>
               {/if}
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2.5 border-t border-line-subtle pt-3">
+            <span
+              class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
+            >
+              Kolory tras
+            </span>
+            <div class="flex flex-col gap-1.5">
+              <span class="text-xs text-ink-secondary">Planowanie</span>
+              <ColorSwatches
+                bind:value={
+                  () => mapState.planningRouteColor,
+                  (v) => mapState.setPlanningRouteColor(v)
+                }
+                options={ROUTE_COLORS}
+                allowCustom
+              />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <span class="text-xs text-ink-secondary">Wyświetlanie</span>
+              <ColorSwatches
+                bind:value={
+                  () => mapState.displayRouteColor,
+                  (v) => mapState.setDisplayRouteColor(v)
+                }
+                options={ROUTE_COLORS}
+                allowCustom
+              />
             </div>
           </div>
         </div>

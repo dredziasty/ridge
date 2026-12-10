@@ -56,12 +56,15 @@ pub fn authenticated_router<S>() -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
     PgPool: FromRef<S>,
+    AuthState: FromRef<S>,
 {
     Router::new()
         .route("/auth/me", get(handler::me))
         .route(
             "/auth/me/map-settings",
-            put(handler::update_map_settings).layer(DefaultBodyLimit::max(8 * 1024)),
+            put(handler::update_map_settings)
+                .patch(handler::patch_map_settings)
+                .layer(DefaultBodyLimit::max(8 * 1024)),
         )
         .route("/users", get(handler::list_peer_users))
 }

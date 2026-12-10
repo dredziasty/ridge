@@ -14,6 +14,7 @@
   } from "@lucide/svelte";
   import { formatDuration } from "@/shared/geo/elevation";
   import { Button, ColorSwatches, InputField, StatTile } from "@/shared/ui";
+  import { mapState } from "@/features/map/state/map.svelte";
   import { ROUTE_COLORS, routeState } from "../../state/routes.svelte";
 
   let {
@@ -149,10 +150,13 @@
     <span
       class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
     >
-      Kolor linii
+      Kolor planowanej trasy
     </span>
     <ColorSwatches
-      bind:value={routeState.routeColor}
+      bind:value={
+        () => mapState.planningRouteColor,
+        (v) => mapState.setPlanningRouteColor(v)
+      }
       options={ROUTE_COLORS}
       allowCustom
     />

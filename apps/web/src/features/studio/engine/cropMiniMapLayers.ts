@@ -1,11 +1,18 @@
 import type * as maplibregl from "maplibre-gl";
+import {
+  DEFAULT_DISPLAY_ROUTE_COLOR,
+  MAP_SEMANTIC_COLORS,
+} from "@/shared/geo/routeColors";
 import { ensureVectorTrailsLayer } from "@/shared/geo/trailsAsset";
 import type { CropFootprintGeometry } from "./cropFootprint";
 import type { BaseShape, RoutePlace } from "../model/studioTypes";
 
 const EMPTY_FC = { type: "FeatureCollection" as const, features: [] };
 
-export function setupCropMiniMapLayers(m: maplibregl.Map): void {
+export function setupCropMiniMapLayers(
+  m: maplibregl.Map,
+  routeColor: string = DEFAULT_DISPLAY_ROUTE_COLOR,
+): void {
   ensureVectorTrailsLayer(m, {
     sourceId: "mini-trails",
     layerId: "mini-trails-layer",
@@ -22,7 +29,7 @@ export function setupCropMiniMapLayers(m: maplibregl.Map): void {
       type: "line",
       source: "mini-crop-outer",
       paint: {
-        "line-color": "#94a3b8",
+        "line-color": MAP_SEMANTIC_COLORS.inkMuted,
         "line-width": 1.2,
         "line-dasharray": [3, 2],
         "line-opacity": 0.75,
@@ -39,7 +46,7 @@ export function setupCropMiniMapLayers(m: maplibregl.Map): void {
       type: "fill",
       source: "mini-crop-shape",
       paint: {
-        "fill-color": "#f97316",
+        "fill-color": MAP_SEMANTIC_COLORS.accent,
         "fill-opacity": 0.14,
       },
     });
@@ -50,7 +57,7 @@ export function setupCropMiniMapLayers(m: maplibregl.Map): void {
       type: "line",
       source: "mini-crop-shape",
       paint: {
-        "line-color": "#f97316",
+        "line-color": MAP_SEMANTIC_COLORS.accent,
         "line-width": 2.4,
       },
     });
@@ -66,7 +73,7 @@ export function setupCropMiniMapLayers(m: maplibregl.Map): void {
       source: "mini-front-edge",
       layout: { "line-cap": "round" },
       paint: {
-        "line-color": "#38bdf8",
+        "line-color": MAP_SEMANTIC_COLORS.info,
         "line-width": 4,
       },
     });
@@ -82,7 +89,7 @@ export function setupCropMiniMapLayers(m: maplibregl.Map): void {
       source: "mini-route",
       layout: { "line-join": "round", "line-cap": "round" },
       paint: {
-        "line-color": "#ffffff",
+        "line-color": MAP_SEMANTIC_COLORS.white,
         "line-width": 4.2,
         "line-opacity": 0.9,
       },
@@ -95,7 +102,7 @@ export function setupCropMiniMapLayers(m: maplibregl.Map): void {
       source: "mini-route",
       layout: { "line-join": "round", "line-cap": "round" },
       paint: {
-        "line-color": "#ef4444",
+        "line-color": routeColor,
         "line-width": 2.4,
       },
     });
@@ -114,13 +121,30 @@ export function setupCropMiniMapLayers(m: maplibregl.Map): void {
         "circle-color": [
           "case",
           ["==", ["get", "selected"], true],
-          "#f97316",
-          ["match", ["get", "kind"], "hut", "#38bdf8", "saddle", "#a78bfa", "#f59e0b"],
+          MAP_SEMANTIC_COLORS.accent,
+          [
+            "match",
+            ["get", "kind"],
+            "hut",
+            MAP_SEMANTIC_COLORS.info,
+            "saddle",
+            MAP_SEMANTIC_COLORS.success,
+            MAP_SEMANTIC_COLORS.warning,
+          ],
         ],
         "circle-stroke-width": 1.5,
-        "circle-stroke-color": "#ffffff",
+        "circle-stroke-color": MAP_SEMANTIC_COLORS.white,
       },
     });
+  }
+}
+
+export function syncMiniMapRouteColor(
+  map: maplibregl.Map,
+  routeColor: string,
+): void {
+  if (map.getLayer("mini-route-line")) {
+    map.setPaintProperty("mini-route-line", "line-color", routeColor);
   }
 }
 
@@ -232,9 +256,9 @@ export function buildMiniPlacePopupNode(
   const el = document.createElement("div");
   el.style.fontSize = "11px";
   el.style.fontWeight = "600";
-  el.style.color = "#f8fafc";
-  el.style.background = "#111827";
-  el.style.border = "1px solid #334155";
+  el.style.color = MAP_SEMANTIC_COLORS.ink;
+  el.style.background = MAP_SEMANTIC_COLORS.surface;
+  el.style.border = `1px solid ${MAP_SEMANTIC_COLORS.line}`;
   el.style.borderRadius = "4px";
   el.style.padding = "3px 6px";
   const elev = elevationM ? ` · ${String(elevationM)} m` : "";

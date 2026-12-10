@@ -268,7 +268,7 @@
 
     <div class="flex items-center justify-end gap-2">
       {#if savedFeedback}
-        <span class="text-xs text-emerald-400">Zapisano</span>
+        <span class="text-xs text-success">Zapisano</span>
       {/if}
       <Button
         type="submit"

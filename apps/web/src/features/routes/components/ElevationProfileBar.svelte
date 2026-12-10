@@ -193,7 +193,7 @@
                   {Math.round(trimPreviewStats.ascentM)} m
                 </span>
                 <span class="inline-flex items-center gap-0.5 font-mono tabular-nums">
-                  <ArrowDownRight size={13} class="text-sky-400" />
+                  <ArrowDownRight size={13} class="text-info" />
                   {Math.round(trimPreviewStats.descentM)} m
                 </span>
                 {#if trimPreviewStats.estimatedMinutes > 0}
@@ -218,7 +218,7 @@
               {/if}
               {#if routeState.descentM !== null}
                 <span class="inline-flex items-center gap-0.5 font-mono tabular-nums" title="Suma zejść">
-                  <ArrowDownRight size={13} class="text-sky-400" />
+                  <ArrowDownRight size={13} class="text-info" />
                   {Math.round(routeState.descentM)} m
                 </span>
               {/if}

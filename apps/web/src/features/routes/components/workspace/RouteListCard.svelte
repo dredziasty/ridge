@@ -74,7 +74,11 @@
       }}
       class="flex min-w-0 flex-1 items-center gap-2.5 rounded-sm bg-transparent p-0 text-left"
     >
-      <RouteThumbnail path={item.thumbnail_path} active={isActive} />
+      <RouteThumbnail
+        path={item.thumbnail_path}
+        active={isActive}
+        routeColor={mapState.displayRouteColor}
+      />
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
         <strong
           class="truncate text-[13px] font-medium text-ink"
@@ -126,7 +130,7 @@
       {/if}
       {#if photoCount > 0}
         <span
-          class="inline-flex h-5 items-center gap-1 rounded-sm border border-sky-500/35 bg-sky-500/15 px-1.5 font-mono text-[10px] leading-none font-medium text-sky-400 tabular-nums"
+          class="inline-flex h-5 items-center gap-1 rounded-sm border border-info/35 bg-info-soft px-1.5 font-mono text-[10px] leading-none font-medium text-info tabular-nums"
           title="Zdjęcia w dzienniku trasy"
         >
           <Camera size={9} />

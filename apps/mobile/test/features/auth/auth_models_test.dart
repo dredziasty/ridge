@@ -10,7 +10,11 @@ void main() {
         'username': 'jan.kowalski',
         'display_name': 'Jan Kowalski',
         'role': 'admin',
-        'map_settings': <String, Object?>{'is_3d': true},
+        'map_settings': <String, Object?>{
+          'is_3d': true,
+          'planning_route_color': '#0EA5E9',
+          'display_route_color': '#14B8A6',
+        },
       });
 
       final profile = dto.toDomain();
@@ -19,6 +23,8 @@ void main() {
       expect(profile.displayName, 'Jan Kowalski');
       expect(profile.role, UserRole.admin);
       expect(profile.initials, 'JK');
+      expect(profile.mapSettings.planningRouteColor, '#0ea5e9');
+      expect(profile.mapSettings.displayRouteColor, '#14b8a6');
 
       final restored = UserProfile.tryFromCacheJson(profile.toCacheJson());
       expect(restored, profile);

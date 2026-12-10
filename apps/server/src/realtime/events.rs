@@ -8,6 +8,7 @@ pub const EVENT_ADMIN_USERS_CHANGED: &str = "admin_users_changed";
 pub const EVENT_TILE_CACHE_CHANGED: &str = "tile_cache_changed";
 pub const EVENT_DB_STATS_CHANGED: &str = "db_stats_changed";
 pub const EVENT_MAP_CONFIG_CHANGED: &str = "map_config_changed";
+pub const EVENT_USER_MAP_SETTINGS_CHANGED: &str = "user_map_settings_changed";
 pub const EVENT_RECENT_PLACES_CHANGED: &str = "recent_places_changed";
 pub const EVENT_MOBILE_RELEASES_CHANGED: &str = "mobile_releases_changed";
 

@@ -47,18 +47,18 @@
           <td class="py-1 pr-2">
             <span class="inline-flex items-center gap-1.5 font-medium text-ink">
               {#if leg.kind === "peak"}
-                <Mountain size={11} class="shrink-0 text-amber-400" />
+                <Mountain size={11} class="shrink-0 text-warning" />
               {:else if leg.kind === "hut"}
-                <Home size={11} class="shrink-0 text-sky-400" />
+                <Home size={11} class="shrink-0 text-info" />
               {:else if leg.kind === "start" || leg.kind === "end"}
                 <Flag
                   size={11}
                   class={leg.kind === "start"
-                    ? "shrink-0 text-emerald-400"
+                    ? "shrink-0 text-success"
                     : "shrink-0 text-accent"}
                 />
               {:else}
-                <span class="h-2 w-2 shrink-0 rotate-45 bg-violet-400"></span>
+                <span class="h-2 w-2 shrink-0 rotate-45 bg-success"></span>
               {/if}
               <span class="truncate max-w-[160px]">{leg.name}</span>
               {#if leg.elevationM !== null}

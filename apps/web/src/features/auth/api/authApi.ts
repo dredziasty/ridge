@@ -16,6 +16,8 @@ export interface UserMapSettings {
   is_3d: boolean;
   exaggeration: number;
   layers: UserMapLayersSettings;
+  planning_route_color?: string;
+  display_route_color?: string;
 }
 
 export interface UserProfile {

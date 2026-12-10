@@ -1,4 +1,5 @@
 import type * as maplibregl from "maplibre-gl";
+import { MAP_SEMANTIC_COLORS } from "@/shared/geo/routeColors";
 import type { RoutePhoto } from "@/features/photos/model/photoTypes";
 
 const EMPTY_FC = { type: "FeatureCollection" as const, features: [] };
@@ -24,7 +25,7 @@ export function setupPhotoLayers(m: maplibregl.Map, visible: boolean): void {
       filter: ["has", "point_count"],
       layout: { visibility: vis },
       paint: {
-        "circle-color": "#0ea5e9",
+        "circle-color": MAP_SEMANTIC_COLORS.info,
         "circle-radius": [
           "step",
           ["get", "point_count"],
@@ -35,7 +36,7 @@ export function setupPhotoLayers(m: maplibregl.Map, visible: boolean): void {
           17,
         ],
         "circle-stroke-width": 2.5,
-        "circle-stroke-color": "#ffffff",
+        "circle-stroke-color": MAP_SEMANTIC_COLORS.white,
         "circle-opacity": 0.92,
       },
     });
@@ -54,7 +55,7 @@ export function setupPhotoLayers(m: maplibregl.Map, visible: boolean): void {
       layout: { visibility: vis },
       paint: {
         "circle-radius": 15,
-        "circle-color": "#38bdf8",
+        "circle-color": MAP_SEMANTIC_COLORS.info,
         "circle-opacity": 0.32,
       },
     });
@@ -77,11 +78,11 @@ export function setupPhotoLayers(m: maplibregl.Map, visible: boolean): void {
         "circle-color": [
           "case",
           ["==", ["get", "highlighted"], true],
-          "#f97316",
-          "#0ea5e9",
+          MAP_SEMANTIC_COLORS.accent,
+          MAP_SEMANTIC_COLORS.info,
         ],
         "circle-stroke-width": 2.5,
-        "circle-stroke-color": "#ffffff",
+        "circle-stroke-color": MAP_SEMANTIC_COLORS.white,
       },
     });
   }

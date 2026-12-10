@@ -108,6 +108,7 @@
           layers: mapState.layers,
           showAllRoutes: routeState.showAllRoutesOnMap,
           routeColor: routeState.routeColor,
+          displayRouteColor: mapState.displayRouteColor,
         });
         setupPhotoLayers(m, mapState.layers.route && mapState.layers.photos);
       }
@@ -197,8 +198,9 @@
 
   $effect(() => {
     const color = routeState.routeColor;
+    const displayColor = mapState.displayRouteColor;
     if (!map || !styleReady) return;
-    syncRouteColorPaint(map, color);
+    syncRouteColorPaint(map, color, displayColor);
   });
 
   $effect(() => {

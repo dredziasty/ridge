@@ -21,7 +21,7 @@
 >
   <Printer size={14} class="shrink-0 text-accent" />
   {#if prompt.saved}
-    <span class="font-medium text-emerald-400">
+    <span class="font-medium text-success">
       Zapisano w dzienniku wydruków
     </span>
   {:else}

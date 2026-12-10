@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../shared/ui/ui.dart';
+import '../../map/state/route_colors_controller.dart';
 import '../../navigation/state/gps_recorder_controller.dart';
 import '../model/route_models.dart';
 import '../state/gpx_import_controller.dart';
@@ -65,6 +66,9 @@ class _RoutesListScreenState extends ConsumerState<RoutesListScreen> {
     );
     final isSyncingUploads = ref.watch(
       gpsRecorderControllerProvider.select((s) => s.isSyncingUploads),
+    );
+    final displayRouteColor = ref.watch(
+      routeColorsControllerProvider.select((s) => s.displayColor),
     );
     final tokens = context.ridgeTokens;
     final textTheme = Theme.of(context).textTheme;
@@ -235,7 +239,14 @@ class _RoutesListScreenState extends ConsumerState<RoutesListScreen> {
                   onAction: () => notifier.refresh(),
                 ),
               ),
-            Expanded(child: _buildListBody(state, visible, notifier)),
+            Expanded(
+              child: _buildListBody(
+                state,
+                visible,
+                notifier,
+                displayRouteColor,
+              ),
+            ),
           ],
         ),
       ),
@@ -246,6 +257,7 @@ class _RoutesListScreenState extends ConsumerState<RoutesListScreen> {
     RoutesListState state,
     List<RouteSummary> visible,
     RoutesListController notifier,
+    Color displayRouteColor,
   ) {
     if (state.isInitialLoading && state.routes.isEmpty) {
       return ListView.separated(
@@ -306,7 +318,11 @@ class _RoutesListScreenState extends ConsumerState<RoutesListScreen> {
         separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           final route = visible[index];
-          return RouteCard(route: route, onTap: () => _openRouteDetail(route));
+          return RouteCard(
+            route: route,
+            routeColor: displayRouteColor,
+            onTap: () => _openRouteDetail(route),
+          );
         },
       ),
     );

@@ -233,7 +233,7 @@
       {#if routeState.remoteGeometryConflict}
         <div
           role="status"
-          class="pointer-events-auto flex w-full flex-col gap-2 rounded-md border border-amber-500/45 bg-surface/95 px-3 py-2.5 text-xs text-ink shadow-panel backdrop-blur-md"
+          class="pointer-events-auto flex w-full flex-col gap-2 rounded-md border border-warning/45 bg-surface/95 px-3 py-2.5 text-xs text-ink shadow-panel backdrop-blur-md"
         >
           <span class="leading-relaxed">
             Trasa została zmieniona w innej sesji. Twoje niezapisane zmiany są bezpieczne.

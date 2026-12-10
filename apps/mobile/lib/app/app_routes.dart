@@ -8,6 +8,7 @@ abstract final class AppRoutes {
   static const String profile = '/profile';
   static const String offlinePacks = '/profile/offline-packs';
   static const String syncQueue = '/profile/sync-queue';
+  static const String recordingSettings = '/profile/recording-settings';
 
   static String routeDetail(String routeId) =>
       '$routes/${Uri.encodeComponent(routeId)}';

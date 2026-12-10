@@ -73,6 +73,7 @@ class RidgeInlineBanner extends StatelessWidget {
     this.icon,
     this.actionLabel,
     this.onAction,
+    this.opaqueBackdrop = false,
   });
 
   final String message;
@@ -80,11 +81,16 @@ class RidgeInlineBanner extends StatelessWidget {
   final IconData? icon;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final bool opaqueBackdrop;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.ridgeTokens;
     final (ink, wash, border) = _resolveToneColors(tokens, tone);
+    final hasAction = actionLabel != null && onAction != null;
+    final backgroundColor = opaqueBackdrop
+        ? Color.alphaBlend(wash, tokens.surface)
+        : wash;
     final resolvedIcon =
         icon ??
         switch (tone) {
@@ -99,12 +105,14 @@ class RidgeInlineBanner extends StatelessWidget {
       liveRegion: tone == RidgeTone.danger || tone == RidgeTone.warning,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: wash,
+          color: backgroundColor,
           borderRadius: BorderRadius.circular(RidgeTokens.radiusMd),
-          border: Border.all(color: border),
+          border: Border.all(
+            color: opaqueBackdrop ? ink.withValues(alpha: 0.55) : border,
+          ),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: EdgeInsets.fromLTRB(14, 12, 14, hasAction ? 4 : 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -127,8 +135,8 @@ class RidgeInlineBanner extends StatelessWidget {
                   ),
                 ],
               ),
-              if (actionLabel != null && onAction != null) ...[
-                const SizedBox(height: 8),
+              if (hasAction) ...[
+                const SizedBox(height: 2),
                 Align(
                   alignment: Alignment.centerRight,
                   child: RidgeGhostButton(

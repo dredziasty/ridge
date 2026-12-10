@@ -2,7 +2,7 @@ use super::super::{
     config::AuthConfig,
     crypto::sha256_bytes,
     error::AuthError,
-    model::{CurrentUser, PeerUser, Role, UserMapSettings, UserProfile},
+    model::{CurrentUser, MapSettingsPatch, PeerUser, Role, UserMapSettings, UserProfile},
     repo::{self, CleanupCounts},
 };
 use chrono::{Duration, Utc};
@@ -104,6 +104,19 @@ pub async fn update_map_settings(
         .map_err(|err| AuthError::Internal(format!("Failed to serialize map settings: {err}")))?;
     repo::update_user_map_settings(db, user_id, &value).await?;
     Ok(())
+}
+
+pub async fn patch_map_settings(
+    db: &PgPool,
+    user_id: Uuid,
+    patch: MapSettingsPatch,
+) -> Result<UserMapSettings, AuthError> {
+    let current = load_map_settings(db, user_id).await?;
+    let updated = current.apply_patch(patch);
+    let value = serde_json::to_value(&updated)
+        .map_err(|err| AuthError::Internal(format!("Failed to serialize map settings: {err}")))?;
+    repo::update_user_map_settings(db, user_id, &value).await?;
+    Ok(updated)
 }
 
 pub async fn list_peer_users(db: &PgPool, user_id: Uuid) -> Result<Vec<PeerUser>, AuthError> {

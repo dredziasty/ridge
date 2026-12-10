@@ -8,6 +8,8 @@ import '../../../shared/ui/ui.dart';
 import '../../auth/model/auth_models.dart';
 import '../../auth/state/auth_controller.dart';
 import '../../map/state/offline_pack_manager.dart';
+import '../../navigation/state/active_nav_controller.dart';
+import '../../navigation/state/gps_recorder_controller.dart';
 import '../../photos/model/photo_models.dart';
 import '../../updates/state/update_controller.dart';
 import '../../updates/widgets/update_section_card.dart';
@@ -60,6 +62,12 @@ class ProfileScreen extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final offlineState = ref.watch(offlinePackManagerProvider);
     final syncState = ref.watch(syncQueueControllerProvider);
+    final recPreset = ref.watch(
+      gpsRecorderControllerProvider.select((s) => s.preset),
+    );
+    final offRouteM = ref.watch(
+      activeNavControllerProvider.select((s) => s.offRouteThresholdM),
+    );
     final installedInfo = ref.watch(
       updateControllerProvider.select((state) => state.installedInfo),
     );
@@ -196,6 +204,13 @@ class ProfileScreen extends ConsumerWidget {
                     selectedMode: themeMode,
                     onChanged: (mode) =>
                         ref.read(themeModeProvider.notifier).setThemeMode(mode),
+                  ),
+                  const SizedBox(height: RidgeTokens.spaceLg),
+                  ProfileNavEntryCard(
+                    title: 'Nagrywanie i nawigacja',
+                    subtitle:
+                        '${recPreset.polishLabel} · alarm ${offRouteM.round()} m',
+                    onTap: () => context.push(AppRoutes.recordingSettings),
                   ),
                   const SizedBox(height: RidgeTokens.spaceLg),
                   ProfileNavEntryCard(

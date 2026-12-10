@@ -10,6 +10,7 @@ import '../../routes/model/route_models.dart';
 import '../../routes/state/route_planner_controller.dart';
 import '../../routes/widgets/save_planned_route_sheet.dart';
 import '../state/map_controller.dart';
+import '../state/route_colors_controller.dart';
 import 'layer_selector_sheet.dart';
 import 'place_search_sheet.dart';
 
@@ -32,6 +33,10 @@ void openMapLayersSheet(BuildContext context, WidgetRef ref) {
       builder: (sheetContext, sheetRef, _) {
         final state = sheetRef.watch(mapControllerProvider);
         final notifier = sheetRef.read(mapControllerProvider.notifier);
+        final routeColors = sheetRef.watch(routeColorsControllerProvider);
+        final colorNotifier = sheetRef.read(
+          routeColorsControllerProvider.notifier,
+        );
         return LayerSelectorSheet(
           groupedBasemaps: state.groupedBasemaps,
           activeBasemapId: state.activeBasemap?.id,
@@ -42,6 +47,12 @@ void openMapLayersSheet(BuildContext context, WidgetRef ref) {
           onSelectBasemap: notifier.selectBasemap,
           onToggleVectorTrails: notifier.setShowVectorTrails,
           onRetryLoad: notifier.loadMapConfig,
+          planningRouteColorHex: routeColors.planningHex,
+          displayRouteColorHex: routeColors.displayHex,
+          onPlanningColorChanged: (hex) =>
+              unawaited(colorNotifier.setPlanningColor(hex)),
+          onDisplayColorChanged: (hex) =>
+              unawaited(colorNotifier.setDisplayColor(hex)),
         );
       },
     ),

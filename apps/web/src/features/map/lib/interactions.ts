@@ -1,4 +1,5 @@
 import * as maplibregl from "maplibre-gl";
+import { MAP_SEMANTIC_COLORS } from "@/shared/geo/routeColors";
 import { buildWaypointGeoJson } from "./syncGeoJson";
 
 export interface MapInteractionCallbacks {
@@ -19,7 +20,7 @@ export interface MapInteractionCallbacks {
 function buildRoutePopupNode(props: Record<string, unknown>): HTMLDivElement {
   const wrapper = document.createElement("div");
   wrapper.style.cssText =
-    "font-family:var(--font-sans,system-ui);font-size:12px;color:#f8fafc;background:#111827;border:1px solid #334155;border-radius:6px;padding:6px 8px;box-shadow:0 6px 20px rgba(0,0,0,0.45);";
+    `font-family:var(--font-sans,system-ui);font-size:12px;color:${MAP_SEMANTIC_COLORS.ink};background:${MAP_SEMANTIC_COLORS.surface};border:1px solid ${MAP_SEMANTIC_COLORS.line};border-radius:6px;padding:6px 8px;box-shadow:0 12px 32px rgba(0,0,0,0.45);`;
 
   const title = document.createElement("div");
   title.style.cssText = "font-weight:600;margin-bottom:2px;";
@@ -38,7 +39,7 @@ function buildRoutePopupNode(props: Record<string, unknown>): HTMLDivElement {
       : "";
 
   const meta = document.createElement("div");
-  meta.style.cssText = "font-size:11px;color:#94a3b8;font-family:monospace;";
+  meta.style.cssText = `font-size:11px;color:${MAP_SEMANTIC_COLORS.inkSecondary};font-family:var(--font-mono,monospace);font-variant-numeric:tabular-nums;`;
   meta.textContent = `${Number(props.distance_km).toFixed(2)} km${statusBadge ? ` · ${statusBadge}` : ""}${tagsText}`;
 
   wrapper.append(title, meta);

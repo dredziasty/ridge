@@ -1,6 +1,7 @@
 import type * as maplibregl from "maplibre-gl";
 import { DEM_MAX_ZOOM, HIKING_OVERLAY_MAX_ZOOM } from "@/shared/geo/mapStyles";
 import type { MapConfig, MapLayersState } from "@/shared/geo/mapTypes";
+import { MAP_SEMANTIC_COLORS } from "@/shared/geo/routeColors";
 import { ensureVectorTrailsLayer } from "@/shared/geo/trailsAsset";
 export {
   setLayerVisibility,
@@ -17,6 +18,7 @@ export interface OverlayInitState {
   layers: MapLayersState;
   showAllRoutes: boolean;
   routeColor: string;
+  displayRouteColor: string;
 }
 
 function ensureGeoJsonSource(m: maplibregl.Map, id: string): void {
@@ -95,7 +97,7 @@ export function setupMapOverlays(
         "line-cap": "round",
         visibility: allVis,
       },
-      paint: { "line-color": "#0f172a", "line-width": 5.5, "line-opacity": 0.48 },
+      paint: { "line-color": MAP_SEMANTIC_COLORS.canvas, "line-width": 5.5, "line-opacity": 0.52 },
     });
   }
   if (!m.getLayer("all-routes-line")) {
@@ -113,13 +115,13 @@ export function setupMapOverlays(
           "match",
           ["get", "status"],
           "printed",
-          "#10b981",
+          MAP_SEMANTIC_COLORS.success,
           "planned",
-          "#f59e0b",
-          "#38bdf8",
+          MAP_SEMANTIC_COLORS.warning,
+          init.displayRouteColor,
         ],
         "line-width": 3,
-        "line-opacity": 0.85,
+        "line-opacity": 0.82,
       },
     });
   }
@@ -137,7 +139,7 @@ export function setupMapOverlays(
         visibility: routeVis,
       },
       paint: {
-        "line-color": "#94a3b8",
+        "line-color": MAP_SEMANTIC_COLORS.inkMuted,
         "line-width": 3.5,
         "line-opacity": 0.65,
         "line-dasharray": [2, 2],
@@ -156,7 +158,7 @@ export function setupMapOverlays(
         "line-cap": "round",
         visibility: routeVis,
       },
-      paint: { "line-color": "#ffffff", "line-width": 7, "line-opacity": 0.9 },
+      paint: { "line-color": MAP_SEMANTIC_COLORS.white, "line-width": 7, "line-opacity": 0.9 },
     });
   }
   if (!m.getLayer("route-line-layer")) {
@@ -186,19 +188,19 @@ export function setupMapOverlays(
           "match",
           ["get", "role"],
           "start",
-          "#22c55e",
+          MAP_SEMANTIC_COLORS.success,
           "end",
-          "#f97316",
-          "#ffffff",
+          init.routeColor,
+          MAP_SEMANTIC_COLORS.white,
         ],
         "circle-stroke-width": 2.5,
         "circle-stroke-color": [
           "match",
           ["get", "role"],
           "start",
-          "#ffffff",
+          MAP_SEMANTIC_COLORS.white,
           "end",
-          "#ffffff",
+          MAP_SEMANTIC_COLORS.white,
           init.routeColor,
         ],
       },
@@ -223,10 +225,10 @@ export function setupMapOverlays(
           "match",
           ["get", "kind"],
           "hut",
-          "#38bdf8",
+          MAP_SEMANTIC_COLORS.info,
           "saddle",
-          "#a78bfa",
-          "#f59e0b",
+          MAP_SEMANTIC_COLORS.success,
+          MAP_SEMANTIC_COLORS.warning,
         ],
         "circle-stroke-width": [
           "case",
@@ -234,7 +236,7 @@ export function setupMapOverlays(
           2.5,
           1.5,
         ],
-        "circle-stroke-color": "#ffffff",
+        "circle-stroke-color": MAP_SEMANTIC_COLORS.white,
       },
     });
   }
@@ -246,7 +248,7 @@ export function setupMapOverlays(
       type: "circle",
       source: "route-hover-point",
       layout: { visibility: routeVis },
-      paint: { "circle-radius": 11, "circle-color": "#f97316", "circle-opacity": 0.28 },
+      paint: { "circle-radius": 11, "circle-color": init.routeColor, "circle-opacity": 0.28 },
     });
   }
   if (!m.getLayer("route-hover-layer")) {
@@ -257,9 +259,9 @@ export function setupMapOverlays(
       layout: { visibility: routeVis },
       paint: {
         "circle-radius": 5.5,
-        "circle-color": "#f97316",
+        "circle-color": init.routeColor,
         "circle-stroke-width": 2,
-        "circle-stroke-color": "#ffffff",
+        "circle-stroke-color": MAP_SEMANTIC_COLORS.white,
       },
     });
   }
@@ -270,7 +272,11 @@ export function setupMapOverlays(
       id: "search-place-halo",
       type: "circle",
       source: "search-place-point",
-      paint: { "circle-radius": 14, "circle-color": "#f97316", "circle-opacity": 0.22 },
+      paint: {
+        "circle-radius": 14,
+        "circle-color": MAP_SEMANTIC_COLORS.accent,
+        "circle-opacity": 0.22,
+      },
     });
   }
   if (!m.getLayer("search-place-layer")) {
@@ -280,9 +286,9 @@ export function setupMapOverlays(
       source: "search-place-point",
       paint: {
         "circle-radius": 6.5,
-        "circle-color": "#f97316",
+        "circle-color": MAP_SEMANTIC_COLORS.accent,
         "circle-stroke-width": 2.5,
-        "circle-stroke-color": "#ffffff",
+        "circle-stroke-color": MAP_SEMANTIC_COLORS.white,
       },
     });
   }

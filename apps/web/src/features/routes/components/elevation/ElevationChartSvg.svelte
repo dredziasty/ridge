@@ -28,6 +28,7 @@
   let draggingHandle = $state<"start" | "end" | null>(null);
 
   let profile = $derived(routeState.elevationProfile);
+  let routeColor = $derived(routeState.routeColor);
   let trimRange = $derived(routeState.trimRangeM);
   let totalDistM = $derived(routeState.totalReferenceDistanceM);
   let plotW = $derived(Math.max(80, chartWidth - PAD_LEFT - PAD_RIGHT));
@@ -158,8 +159,8 @@
     >
       <defs>
         <linearGradient id="ridge-elev-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="var(--color-accent)" stop-opacity="0.34" />
-          <stop offset="100%" stop-color="var(--color-accent)" stop-opacity="0.02" />
+          <stop offset="0%" stop-color={routeColor} stop-opacity="0.32" />
+          <stop offset="100%" stop-color={routeColor} stop-opacity="0.02" />
         </linearGradient>
       </defs>
 
@@ -177,7 +178,7 @@
       {/each}
 
       <path d={chartGeometry.areaPath} fill="url(#ridge-elev-fill)" />
-      <path d={chartGeometry.linePath} fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d={chartGeometry.linePath} fill="none" stroke={routeColor} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
 
       {#if !trimHandles && plottedPois.length > 0}
         {#each plottedPois as item (item.poi.id)}
@@ -236,13 +237,13 @@
         {#if trimHandles.endX < PAD_LEFT + plotW}
           <rect x={trimHandles.endX} y={PAD_TOP} width={Math.max(0, PAD_LEFT + plotW - trimHandles.endX)} height={PLOT_H} fill="var(--color-canvas)" fill-opacity="0.72" />
         {/if}
-        {@render trimHandle("start", trimHandles.startX, "#22c55e", "Początek przycięcia", trimRange?.[0] ?? 0, chartGeometry.totalDistM)}
-        {@render trimHandle("end", trimHandles.endX, "#f97316", "Koniec przycięcia", trimRange?.[1] ?? 0, chartGeometry.totalDistM)}
+        {@render trimHandle("start", trimHandles.startX, "var(--color-success)", "Początek przycięcia", trimRange?.[0] ?? 0, chartGeometry.totalDistM)}
+        {@render trimHandle("end", trimHandles.endX, routeColor, "Koniec przycięcia", trimRange?.[1] ?? 0, chartGeometry.totalDistM)}
       {/if}
 
       {#if hoverCoords && !draggingHandle}
         <line x1={hoverCoords.x} y1={PAD_TOP} x2={hoverCoords.x} y2={PAD_TOP + PLOT_H} stroke="var(--color-ink-secondary)" stroke-width="1" stroke-dasharray="3 2" />
-        <circle cx={hoverCoords.x} cy={hoverCoords.y} r="4.5" fill="var(--color-accent)" stroke="var(--color-ink)" stroke-width="1.5" />
+        <circle cx={hoverCoords.x} cy={hoverCoords.y} r="4.5" fill={routeColor} stroke="var(--color-ink)" stroke-width="1.5" />
       {/if}
     </svg>
 

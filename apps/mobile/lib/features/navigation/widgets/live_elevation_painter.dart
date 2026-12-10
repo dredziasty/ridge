@@ -17,6 +17,7 @@ class LiveElevationPainter extends CustomPainter {
     required this.liveElevationM,
     required this.scrubPreview,
     required this.tokens,
+    this.routeColor,
     this.textScaler = TextScaler.noScaling,
   });
 
@@ -26,6 +27,7 @@ class LiveElevationPainter extends CustomPainter {
   final double liveElevationM;
   final ScrubPreview? scrubPreview;
   final RidgeTokens tokens;
+  final Color? routeColor;
   final TextScaler textScaler;
 
   @override
@@ -38,6 +40,7 @@ class LiveElevationPainter extends CustomPainter {
     final plotRight = padLeft + geometry.plotWidth;
     final baselineY = padTop + plotH;
     final yScale = plotH / ElevationChartMetrics.plotHeight;
+    final activeColor = routeColor ?? tokens.accent;
     double mapY(double origY) => padTop + (origY - padTop) * yScale;
 
     final gridPaint = Paint()
@@ -56,11 +59,12 @@ class LiveElevationPainter extends CustomPainter {
 
     for (final tick in geometry.yTicks) {
       final ty = mapY(tick.y);
-      _drawDashed(
+      drawDashedLine(
         canvas,
         Offset(padLeft, ty),
         Offset(plotRight, ty),
         gridPaint,
+        gap: 2.5,
       );
       final tp = TextPainter(
         text: TextSpan(text: tick.label, style: tickStyle),
@@ -98,7 +102,7 @@ class LiveElevationPainter extends CustomPainter {
           Rect.fromLTRB(left, padTop, right, baselineY),
           Paint()
             ..color =
-                (scrubPreview!.isAhead ? tokens.accent : tokens.inkSecondary)
+                (scrubPreview!.isAhead ? activeColor : tokens.inkSecondary)
                     .withValues(alpha: 0.14),
         );
       }
@@ -149,8 +153,8 @@ class LiveElevationPainter extends CustomPainter {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  tokens.accent.withValues(alpha: 0.28),
-                  tokens.accent.withValues(alpha: 0.02),
+                  activeColor.withValues(alpha: 0.28),
+                  activeColor.withValues(alpha: 0.02),
                 ],
               ).createShader(
                 Rect.fromLTWH(padLeft, padTop, geometry.plotWidth, plotH),
@@ -159,7 +163,7 @@ class LiveElevationPainter extends CustomPainter {
       canvas.drawPath(
         fullLine,
         Paint()
-          ..color = tokens.accent
+          ..color = activeColor
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.4
           ..strokeCap = StrokeCap.round
@@ -217,7 +221,7 @@ class LiveElevationPainter extends CustomPainter {
       final placed = placedLabels[item.poi.id];
 
       if (placed != null && iy > padTop + 4) {
-        _drawDashed(
+        drawDashedLine(
           canvas,
           Offset(item.x, padTop - 4),
           Offset(item.x, iy - 6),
@@ -244,19 +248,16 @@ class LiveElevationPainter extends CustomPainter {
     }
 
     // Live hiker GPS marker on the elevation profile.
-    _drawDashed(
+    drawDashedLine(
       canvas,
       Offset(liveX, padTop),
       Offset(liveX, baselineY),
       Paint()
-        ..color = tokens.accent.withValues(alpha: 0.55)
+        ..color = activeColor.withValues(alpha: 0.55)
         ..strokeWidth = 1.2,
+      gap: 2.5,
     );
-    canvas.drawCircle(
-      Offset(liveX, liveY),
-      5.5,
-      Paint()..color = tokens.accent,
-    );
+    canvas.drawCircle(Offset(liveX, liveY), 5.5, Paint()..color = activeColor);
     canvas.drawCircle(
       Offset(liveX, liveY),
       5.5,
@@ -270,13 +271,14 @@ class LiveElevationPainter extends CustomPainter {
     if (scrubPreview != null) {
       final sx = geometry.xForDistance(scrubPreview!.targetDistanceM);
       final sy = mapY(geometry.yForElevation(scrubPreview!.targetElevationM));
-      _drawDashed(
+      drawDashedLine(
         canvas,
         Offset(sx, padTop),
         Offset(sx, baselineY),
         Paint()
           ..color = tokens.inkSecondary
           ..strokeWidth = 1.2,
+        gap: 2.5,
       );
       canvas.drawCircle(Offset(sx, sy), 5.0, Paint()..color = tokens.info);
       canvas.drawCircle(
@@ -298,26 +300,8 @@ class LiveElevationPainter extends CustomPainter {
       oldDelegate.liveElevationM != liveElevationM ||
       oldDelegate.scrubPreview != scrubPreview ||
       oldDelegate.tokens != tokens ||
+      oldDelegate.routeColor != routeColor ||
       oldDelegate.textScaler != textScaler;
-}
-
-void _drawDashed(
-  Canvas canvas,
-  Offset start,
-  Offset end,
-  Paint paint, {
-  double dash = 3,
-  double gap = 2.5,
-}) {
-  final total = (end - start).distance;
-  if (total <= 0) return;
-  final dir = (end - start) / total;
-  var dist = 0.0;
-  while (dist < total) {
-    final segEnd = (dist + dash).clamp(0.0, total);
-    canvas.drawLine(start + dir * dist, start + dir * segEnd, paint);
-    dist += dash + gap;
-  }
 }
 
 TextPainter _layoutPoiLabel({

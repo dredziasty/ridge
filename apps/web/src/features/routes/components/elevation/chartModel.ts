@@ -2,6 +2,7 @@ import {
   sampleElevationAtDistance,
   type ElevationSample,
 } from "@/shared/geo/elevation";
+import { poiSemanticColor } from "@/shared/geo/routeColors";
 import type { RouteProfilePlace } from "@/features/map/api/placesApi";
 
 export const CHART_HEIGHT = 122;
@@ -144,9 +145,7 @@ export function buildPlottedPois(
 }
 
 export function poiColor(kind: string): string {
-  if (kind === "hut") return "#38bdf8";
-  if (kind === "saddle") return "#a78bfa";
-  return "#f59e0b";
+  return poiSemanticColor(kind);
 }
 
 export function poiKindLabel(kind: string): string {
@@ -159,7 +158,7 @@ export function poiKindLabel(kind: string): string {
 export function gradeColorClass(gradePct: number): string {
   if (gradePct >= 12) return "text-danger";
   if (gradePct >= 6) return "text-accent";
-  if (gradePct <= -12) return "text-sky-400";
+  if (gradePct <= -12) return "text-info";
   return "text-ink-secondary";
 }
 

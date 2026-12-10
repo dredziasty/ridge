@@ -7,14 +7,23 @@ use uuid::Uuid;
 pub type OnAdminLoginHook =
     Arc<dyn Fn(Uuid, String) -> Pin<Box<dyn Future<Output = ()> + Send>> + Send + Sync>;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub enum AuthLifecycleEvent {
     UserLoggedIn,
     UserLoggedOut,
-    BackchannelLogout { user_id: Uuid },
+    BackchannelLogout {
+        user_id: Uuid,
+    },
+    MapSettingsChanged {
+        user_id: Uuid,
+        origin_client_id: Option<String>,
+    },
 }
 
 pub type AuthLifecycleHook = Arc<dyn Fn(AuthLifecycleEvent) + Send + Sync>;
+
+pub const DEFAULT_PLANNING_ROUTE_COLOR: &str = "#ec4899";
+pub const DEFAULT_DISPLAY_ROUTE_COLOR: &str = "#f97316";
 
 fn default_true() -> bool {
     true
@@ -22,6 +31,26 @@ fn default_true() -> bool {
 
 fn default_exaggeration() -> f64 {
     1.3
+}
+
+fn default_planning_route_color() -> String {
+    DEFAULT_PLANNING_ROUTE_COLOR.to_string()
+}
+
+fn default_display_route_color() -> String {
+    DEFAULT_DISPLAY_ROUTE_COLOR.to_string()
+}
+
+fn sanitize_hex_color(raw: &str, fallback: &'static str) -> String {
+    let trimmed = raw.trim();
+    if trimmed.len() == 7
+        && trimmed.starts_with('#')
+        && trimmed.bytes().skip(1).all(|b| b.is_ascii_hexdigit())
+    {
+        trimmed.to_ascii_lowercase()
+    } else {
+        fallback.to_string()
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -89,6 +118,19 @@ pub struct UserMapSettings {
     pub exaggeration: f64,
     #[serde(default)]
     pub layers: MapLayersSettings,
+    #[serde(default = "default_planning_route_color")]
+    pub planning_route_color: String,
+    #[serde(default = "default_display_route_color")]
+    pub display_route_color: String,
+}
+
+#[derive(Debug, Default, Clone)]
+pub struct MapSettingsPatch {
+    pub basemap: Option<String>,
+    pub is_3d: Option<bool>,
+    pub exaggeration: Option<f64>,
+    pub planning_route_color: Option<String>,
+    pub display_route_color: Option<String>,
 }
 
 impl Default for UserMapSettings {
@@ -98,6 +140,8 @@ impl Default for UserMapSettings {
             is_3d: true,
             exaggeration: default_exaggeration(),
             layers: MapLayersSettings::default(),
+            planning_route_color: default_planning_route_color(),
+            display_route_color: default_display_route_color(),
         }
     }
 }
@@ -107,6 +151,25 @@ impl UserMapSettings {
         serde_json::from_value::<Self>(value)
             .unwrap_or_default()
             .sanitized()
+    }
+
+    pub fn apply_patch(mut self, patch: MapSettingsPatch) -> Self {
+        if let Some(basemap) = patch.basemap {
+            self.basemap = Some(basemap);
+        }
+        if let Some(is_3d) = patch.is_3d {
+            self.is_3d = is_3d;
+        }
+        if let Some(exaggeration) = patch.exaggeration {
+            self.exaggeration = exaggeration;
+        }
+        if let Some(planning_route_color) = patch.planning_route_color {
+            self.planning_route_color = planning_route_color;
+        }
+        if let Some(display_route_color) = patch.display_route_color {
+            self.display_route_color = display_route_color;
+        }
+        self.sanitized()
     }
 
     pub fn sanitized(mut self) -> Self {
@@ -120,6 +183,11 @@ impl UserMapSettings {
         } else {
             default_exaggeration()
         };
+
+        self.planning_route_color =
+            sanitize_hex_color(&self.planning_route_color, DEFAULT_PLANNING_ROUTE_COLOR);
+        self.display_route_color =
+            sanitize_hex_color(&self.display_route_color, DEFAULT_DISPLAY_ROUTE_COLOR);
 
         self
     }

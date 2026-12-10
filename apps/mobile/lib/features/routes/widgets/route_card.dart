@@ -6,10 +6,16 @@ import 'route_thumbnail.dart';
 
 /// Scannable route list item following "The Alpine Instrument" flat tonal surface rules.
 class RouteCard extends StatelessWidget {
-  const RouteCard({super.key, required this.route, required this.onTap});
+  const RouteCard({
+    super.key,
+    required this.route,
+    required this.onTap,
+    this.routeColor,
+  });
 
   final RouteSummary route;
   final VoidCallback onTap;
+  final Color? routeColor;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +46,10 @@ class RouteCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  RouteThumbnail(thumbnailPath: route.thumbnailPath),
+                  RouteThumbnail(
+                    thumbnailPath: route.thumbnailPath,
+                    routeColor: routeColor,
+                  ),
                   const SizedBox(width: RidgeTokens.spaceMd),
                   Expanded(
                     child: Column(

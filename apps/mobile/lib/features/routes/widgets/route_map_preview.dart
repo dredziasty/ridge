@@ -18,12 +18,14 @@ class RouteMapPreviewProps {
     required this.coords,
     required this.thumbnailPath,
     this.scrubCoord,
+    this.routeColor,
   });
 
   final String styleJson;
   final List<GeoCoord> coords;
   final String? thumbnailPath;
   final GeoCoord? scrubCoord;
+  final Color? routeColor;
 }
 
 typedef RouteMapPreviewBuilder =
@@ -101,11 +103,13 @@ class _RouteMapPreviewState extends State<RouteMapPreview> {
   Widget build(BuildContext context) {
     final tokens = context.ridgeTokens;
     final coords = widget.props.coords;
+    final activeColor = widget.props.routeColor ?? tokens.accent;
 
     if (coords.length < 2 || !_supportsNativeMapLibre) {
       return _FallbackPreview(
         thumbnailPath: widget.props.thumbnailPath,
         hasCoords: coords.length >= 2,
+        routeColor: activeColor,
       );
     }
 
@@ -135,7 +139,7 @@ class _RouteMapPreviewState extends State<RouteMapPreview> {
       PolylineLayer(
         id: 'route-preview-line',
         polylines: [routeFeature],
-        color: Expression.literal(tokens.accent),
+        color: Expression.literal(activeColor),
         width: const Expression.literal(3.6),
       ),
       CircleLayer(
@@ -150,7 +154,7 @@ class _RouteMapPreviewState extends State<RouteMapPreview> {
         id: 'route-preview-end',
         points: [Feature<Point>(geometry: Point(endPoint))],
         radius: const Expression.literal(5.5),
-        color: Expression.literal(tokens.accent),
+        color: Expression.literal(activeColor),
         strokeWidth: const Expression.literal(2.0),
         strokeColor: Expression.literal(tokens.surface),
       ),
@@ -163,7 +167,7 @@ class _RouteMapPreviewState extends State<RouteMapPreview> {
             ),
           ],
           radius: const Expression.literal(7.0),
-          color: Expression.literal(tokens.accent),
+          color: Expression.literal(activeColor),
           strokeWidth: const Expression.literal(2.5),
           strokeColor: Expression.literal(tokens.ink),
         ),
@@ -194,10 +198,12 @@ class _FallbackPreview extends StatelessWidget {
   const _FallbackPreview({
     required this.thumbnailPath,
     required this.hasCoords,
+    this.routeColor,
   });
 
   final String? thumbnailPath;
   final bool hasCoords;
+  final Color? routeColor;
 
   @override
   Widget build(BuildContext context) {
@@ -213,6 +219,7 @@ class _FallbackPreview extends StatelessWidget {
               thumbnailPath: thumbnailPath,
               size: 72,
               highlighted: hasCoords,
+              routeColor: routeColor,
             ),
             if (!hasCoords) ...[
               const SizedBox(height: 8),

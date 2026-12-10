@@ -4,6 +4,7 @@ import {
   clampBasemapMaxZoom,
 } from "@/shared/geo/mapStyles";
 import type { BasemapProvider, MapLayersState } from "@/shared/geo/mapTypes";
+import { MAP_SEMANTIC_COLORS } from "@/shared/geo/routeColors";
 
 export function setLayerVisibility(
   m: maplibregl.Map,
@@ -92,19 +93,49 @@ export function syncLayerVisibility(
   }
 }
 
-export function syncRouteColorPaint(m: maplibregl.Map, color: string): void {
+export function syncRouteColorPaint(
+  m: maplibregl.Map,
+  activeColor: string,
+  displayColor: string,
+): void {
   if (m.getLayer("route-line-layer")) {
-    m.setPaintProperty("route-line-layer", "line-color", color);
+    m.setPaintProperty("route-line-layer", "line-color", activeColor);
   }
   if (m.getLayer("route-waypoints-layer")) {
+    m.setPaintProperty("route-waypoints-layer", "circle-color", [
+      "match",
+      ["get", "role"],
+      "start",
+      MAP_SEMANTIC_COLORS.success,
+      "end",
+      activeColor,
+      MAP_SEMANTIC_COLORS.white,
+    ]);
     m.setPaintProperty("route-waypoints-layer", "circle-stroke-color", [
       "match",
       ["get", "role"],
       "start",
-      "#ffffff",
+      MAP_SEMANTIC_COLORS.white,
       "end",
-      "#ffffff",
-      color,
+      MAP_SEMANTIC_COLORS.white,
+      activeColor,
+    ]);
+  }
+  if (m.getLayer("route-hover-halo")) {
+    m.setPaintProperty("route-hover-halo", "circle-color", activeColor);
+  }
+  if (m.getLayer("route-hover-layer")) {
+    m.setPaintProperty("route-hover-layer", "circle-color", activeColor);
+  }
+  if (m.getLayer("all-routes-line")) {
+    m.setPaintProperty("all-routes-line", "line-color", [
+      "match",
+      ["get", "status"],
+      "printed",
+      MAP_SEMANTIC_COLORS.success,
+      "planned",
+      MAP_SEMANTIC_COLORS.warning,
+      displayColor,
     ]);
   }
 }

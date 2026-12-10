@@ -124,6 +124,7 @@ class MapTopOverlay extends StatelessWidget {
             RidgeInlineBanner(
               message: plannerError!,
               tone: RidgeTone.warning,
+              opaqueBackdrop: true,
               actionLabel: onDismissPlannerError != null ? 'Zamknij' : null,
               onAction: onDismissPlannerError,
             ),
@@ -136,6 +137,7 @@ class MapTopOverlay extends StatelessWidget {
               message:
                   'Przerwane nagrywanie (${(recoveredSession!.distanceM / 1000.0).toStringAsFixed(2)} km)',
               tone: RidgeTone.warning,
+              opaqueBackdrop: true,
               actionLabel: 'Otwórz',
               onAction: onOpenRecoveredSession,
             ),
@@ -147,6 +149,7 @@ class MapTopOverlay extends StatelessWidget {
             RidgeInlineBanner(
               message: locationNotice!,
               tone: RidgeTone.warning,
+              opaqueBackdrop: true,
               actionLabel: needsSettingsAction ? 'Ustawienia' : 'Zamknij',
               onAction: onLocationNoticeAction,
             ),
@@ -157,6 +160,7 @@ class MapTopOverlay extends StatelessWidget {
             RidgeInlineBanner(
               message: configError!,
               tone: RidgeTone.warning,
+              opaqueBackdrop: true,
               actionLabel: 'Ponów',
               onAction: onRetryMapConfig,
             ),

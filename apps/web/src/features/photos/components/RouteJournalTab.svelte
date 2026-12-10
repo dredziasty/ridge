@@ -119,7 +119,7 @@
         </span>
         {#if photoState.processingCount > 0}
           <span
-            class="inline-flex items-center gap-1 font-mono text-[10px] text-sky-400 tabular-nums"
+            class="inline-flex items-center gap-1 font-mono text-[10px] text-info tabular-nums"
           >
             <LoaderCircle size={10} class="animate-spin" />
             <span>{photoState.processingCount} w tle</span>
@@ -218,7 +218,7 @@
                   title={`Przetwarzanie: ${photo.original_filename || "zdjęcie"}`}
                   class="flex h-full w-full animate-pulse flex-col items-center justify-center gap-1 bg-elevated/70 p-1.5 text-center"
                 >
-                  <LoaderCircle size={15} class="animate-spin text-sky-400" />
+                  <LoaderCircle size={15} class="animate-spin text-info" />
                   <span class="text-[9px] text-ink-muted">Przetwarzanie…</span>
                 </div>
               {/if}

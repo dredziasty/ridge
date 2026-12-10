@@ -15,6 +15,7 @@ import '../../routes/state/gpx_import_controller.dart';
 import '../../routes/state/route_planner_controller.dart';
 import '../model/map_style_builder.dart';
 import '../state/map_controller.dart';
+import '../state/route_colors_controller.dart';
 import '../widgets/map_bottom_hud.dart';
 import '../widgets/map_libre_canvas.dart';
 import '../widgets/map_sheet_helpers.dart';
@@ -100,6 +101,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
     final auth = ref.watch(authControllerProvider);
     final mapState = ref.watch(mapControllerProvider);
+    final routeColors = ref.watch(routeColorsControllerProvider);
     final activeNav = ref.watch(activeNavControllerProvider);
     final recState = ref.watch(gpsRecorderControllerProvider);
     final plannerState = ref.watch(routePlannerControllerProvider);
@@ -139,6 +141,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 recordedTrackCoords: recState.trackCoords,
                 plannedRouteCoords: plannerState.routeCoords,
                 plannedWaypoints: plannerState.waypoints,
+                displayRouteColor: routeColors.displayColor,
+                planningRouteColor: routeColors.planningColor,
                 photoPins: photoPinsBundle.pins,
                 photoImageHeaders: photoPinsBundle.headers,
                 onTapPhotoPin: (pin) => openMapPhotoPinLightbox(
@@ -190,7 +194,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ),
           ),
           SafeArea(
-            bottom: false,
+            bottom: MediaQuery.sizeOf(context).width >= 600,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -243,6 +247,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   activeNav: activeNav,
                   recState: recState,
                   plannerState: plannerState,
+                  displayRouteColor: routeColors.displayColor,
+                  planningRouteColor: routeColors.planningColor,
                   onOpenLayers: () => openMapLayersSheet(context, ref),
                   onResetNorth: _handleResetNorth,
                   onCycleTracking: notifier.cycleTrackingMode,

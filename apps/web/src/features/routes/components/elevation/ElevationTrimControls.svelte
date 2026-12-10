@@ -25,7 +25,7 @@
   class="flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle bg-surface/65 px-3 py-2 text-[11px]"
 >
   <div class="flex flex-1 items-center gap-2 min-w-[180px]">
-    <span class="shrink-0 font-medium text-emerald-400">Start</span>
+    <span class="shrink-0 font-medium text-success">Start</span>
     <input
       type="range"
       min={0}
@@ -37,7 +37,7 @@
           Number((e.currentTarget as HTMLInputElement).value),
           trimRange[1],
         )}
-      class="h-1.5 flex-1 accent-emerald-500 cursor-pointer"
+      class="h-1.5 flex-1 accent-success cursor-pointer"
     />
     <input
       type="number"

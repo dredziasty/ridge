@@ -8,11 +8,13 @@ import '../../auth/state/auth_controller.dart';
 import '../../map/model/map_models.dart';
 import '../../map/model/map_style_builder.dart';
 import '../../map/state/map_controller.dart';
+import '../../map/state/route_colors_controller.dart';
 import '../../navigation/state/active_nav_controller.dart';
 import '../../photos/widgets/route_photos_section_connector.dart';
 import '../model/route_detail_models.dart';
 import '../state/gpx_import_controller.dart';
 import '../state/route_detail_controller.dart';
+import '../state/route_planner_controller.dart';
 import '../widgets/route_actions_section.dart';
 import '../widgets/route_detail_dialogs.dart';
 import '../widgets/route_elevation_chart.dart';
@@ -42,6 +44,7 @@ class RouteDetailScreen extends ConsumerWidget {
       );
       return;
     }
+    ref.read(routePlannerControllerProvider.notifier).exitPlanning();
     ref
         .read(activeNavControllerProvider.notifier)
         .startNavigation(route, places: places);
@@ -77,6 +80,9 @@ class RouteDetailScreen extends ConsumerWidget {
     final notifier = ref.read(routeDetailControllerProvider(routeId).notifier);
     final auth = ref.watch(authControllerProvider);
     final mapState = ref.watch(mapControllerProvider);
+    final routeColor = ref.watch(
+      routeColorsControllerProvider.select((s) => s.displayColor),
+    );
     final previewBuilder = ref.watch(routeMapPreviewBuilderProvider);
     final tokens = context.ridgeTokens;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -142,6 +148,7 @@ class RouteDetailScreen extends ConsumerWidget {
           route: route,
           styleJson: styleJson,
           previewBuilder: previewBuilder,
+          routeColor: routeColor,
           tokens: tokens,
         ),
       ),
@@ -156,6 +163,7 @@ class RouteDetailScreen extends ConsumerWidget {
     required SavedRoute? route,
     required String styleJson,
     required RouteMapPreviewBuilder previewBuilder,
+    required Color routeColor,
     required RidgeTokens tokens,
   }) {
     if (state.isInitialLoading && route == null) {
@@ -194,6 +202,7 @@ class RouteDetailScreen extends ConsumerWidget {
                   coords: route.routeCoords,
                   thumbnailPath: route.summary.thumbnailPath,
                   scrubCoord: state.scrubPoint?.coord,
+                  routeColor: routeColor,
                 ),
               ),
             ),
@@ -259,6 +268,7 @@ class RouteDetailScreen extends ConsumerWidget {
                         totalCoordsDistanceM: state.totalCoordsDistanceM,
                         scrubPoint: state.scrubPoint,
                         activePoiId: state.activePoiId,
+                        routeColor: routeColor,
                         onScrubChanged: (d, {poiId}) =>
                             notifier.setScrubDistance(d, poiId: poiId),
                       ),

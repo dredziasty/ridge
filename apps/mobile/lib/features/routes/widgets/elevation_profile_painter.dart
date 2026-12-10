@@ -31,6 +31,7 @@ class ElevationProfilePainter extends CustomPainter {
     required this.scrubPoint,
     required this.activePoiId,
     required this.tokens,
+    this.routeColor,
     this.textScaler = TextScaler.noScaling,
   });
 
@@ -39,6 +40,7 @@ class ElevationProfilePainter extends CustomPainter {
   final RouteHoverPoint? scrubPoint;
   final String? activePoiId;
   final RidgeTokens tokens;
+  final Color? routeColor;
   final TextScaler textScaler;
 
   @override
@@ -48,6 +50,7 @@ class ElevationProfilePainter extends CustomPainter {
     const plotH = ElevationChartMetrics.plotHeight;
     final plotRight = padLeft + geometry.plotWidth;
     const baselineY = padTop + plotH;
+    final activeColor = routeColor ?? tokens.accent;
 
     final gridPaint = Paint()
       ..color = tokens.lineSubtle
@@ -64,7 +67,7 @@ class ElevationProfilePainter extends CustomPainter {
     );
 
     for (final tick in geometry.yTicks) {
-      _drawDashedLine(
+      drawDashedLine(
         canvas,
         Offset(padLeft, tick.y),
         Offset(plotRight, tick.y),
@@ -111,8 +114,8 @@ class ElevationProfilePainter extends CustomPainter {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                tokens.accent.withValues(alpha: 0.26),
-                tokens.accent.withValues(alpha: 0.02),
+                activeColor.withValues(alpha: 0.26),
+                activeColor.withValues(alpha: 0.02),
               ],
             ).createShader(
               Rect.fromLTWH(padLeft, padTop, geometry.plotWidth, plotH),
@@ -120,7 +123,7 @@ class ElevationProfilePainter extends CustomPainter {
       canvas.drawPath(areaPath, areaPaint);
 
       final linePaint = Paint()
-        ..color = tokens.accent
+        ..color = activeColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.2
         ..strokeCap = StrokeCap.round
@@ -142,7 +145,7 @@ class ElevationProfilePainter extends CustomPainter {
         final stemPaint = Paint()
           ..color = color.withValues(alpha: isHighlighted ? 0.9 : 0.45)
           ..strokeWidth = 1.0;
-        _drawDashedLine(
+        drawDashedLine(
           canvas,
           Offset(item.x, padTop - 4),
           Offset(item.x, item.y - 6),
@@ -186,7 +189,7 @@ class ElevationProfilePainter extends CustomPainter {
       final crosshairPaint = Paint()
         ..color = tokens.inkSecondary
         ..strokeWidth = 1.0;
-      _drawDashedLine(
+      drawDashedLine(
         canvas,
         Offset(sx, padTop),
         Offset(sx, baselineY),
@@ -194,7 +197,7 @@ class ElevationProfilePainter extends CustomPainter {
         dash: 3,
         gap: 2,
       );
-      canvas.drawCircle(Offset(sx, sy), 5.0, Paint()..color = tokens.accent);
+      canvas.drawCircle(Offset(sx, sy), 5.0, Paint()..color = activeColor);
       canvas.drawCircle(
         Offset(sx, sy),
         5.0,
@@ -213,6 +216,7 @@ class ElevationProfilePainter extends CustomPainter {
       oldDelegate.scrubPoint != scrubPoint ||
       oldDelegate.activePoiId != activePoiId ||
       oldDelegate.tokens != tokens ||
+      oldDelegate.routeColor != routeColor ||
       oldDelegate.textScaler != textScaler;
 }
 
@@ -272,7 +276,7 @@ void drawPoiMarker(
   }
 }
 
-void _drawDashedLine(
+void drawDashedLine(
   Canvas canvas,
   Offset start,
   Offset end,
