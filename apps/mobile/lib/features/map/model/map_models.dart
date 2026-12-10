@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../shared/geo/distance.dart';
+
 /// Basemap source type matching Ridge backend `BasemapProvider.kind`.
 enum BasemapKind { raster, vector }
 
@@ -169,6 +171,88 @@ class MapFlyToRequest {
   final double lat;
   final double? zoom;
   final double? bearing;
+}
+
+/// One-shot camera fit-bounds request dispatched when displaying a route on `MapScreen`.
+@immutable
+class MapFitBoundsRequest {
+  const MapFitBoundsRequest({required this.seq, required this.bounds});
+
+  final int seq;
+  final GeoBounds bounds;
+}
+
+/// Active route polyline overlaid on the full-screen `MapScreen` via `"Pokaż na mapie"`.
+@immutable
+class MapRouteOverlay {
+  const MapRouteOverlay({
+    required this.routeId,
+    required this.name,
+    required this.distanceKm,
+    required this.coords,
+    this.bounds,
+  });
+
+  final String routeId;
+  final String name;
+  final double distanceKm;
+  final List<GeoCoord> coords;
+  final GeoBounds? bounds;
+}
+
+/// Mountain peak, saddle, or hut located along a route (`POST /places/along-route`).
+@immutable
+class RouteProfilePlace {
+  const RouteProfilePlace({
+    required this.id,
+    required this.name,
+    required this.kind,
+    this.elevationM,
+    required this.lon,
+    required this.lat,
+    required this.routeDistanceM,
+    this.distanceToRouteM = 0,
+    this.importance = 0,
+    this.priorityRank = 0,
+  });
+
+  final String id;
+  final String name;
+  final String kind;
+  final int? elevationM;
+  final double lon;
+  final double lat;
+  final double routeDistanceM;
+  final double distanceToRouteM;
+  final int importance;
+  final int priorityRank;
+
+  String get polishKindLabel => placeKindPolishLabel(kind);
+
+  @override
+  bool operator ==(Object other) {
+    return other is RouteProfilePlace &&
+        other.id == id &&
+        other.name == name &&
+        other.kind == kind &&
+        other.elevationM == elevationM &&
+        other.lon == lon &&
+        other.lat == lat &&
+        other.routeDistanceM == routeDistanceM &&
+        other.priorityRank == priorityRank;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    kind,
+    elevationM,
+    lon,
+    lat,
+    routeDistanceM,
+    priorityRank,
+  );
 }
 
 /// Polish place-kind labels matching `apps/web/src/features/map/state/placeSearch.svelte.ts`.

@@ -22,7 +22,9 @@ class MapCanvasProps {
     required this.trackingMode,
     required this.latestFix,
     required this.selectedPlace,
+    this.activeRouteOverlay,
     required this.flyToRequest,
+    this.fitBoundsRequest,
     required this.northResetSeq,
     required this.onUserStoppedTracking,
     required this.onCameraBearingChanged,
@@ -32,7 +34,9 @@ class MapCanvasProps {
   final CameraTrackingMode trackingMode;
   final LocationFix? latestFix;
   final PlaceResult? selectedPlace;
+  final MapRouteOverlay? activeRouteOverlay;
   final MapFlyToRequest? flyToRequest;
+  final MapFitBoundsRequest? fitBoundsRequest;
   final int northResetSeq;
   final VoidCallback onUserStoppedTracking;
   final ValueChanged<double> onCameraBearingChanged;
@@ -64,12 +68,14 @@ class _RidgeMapLibreCanvasState extends State<RidgeMapLibreCanvas> {
       StreamController<UserLocation>.broadcast();
   MapController? _controller;
   int _handledFlySeq = 0;
+  int _handledFitSeq = 0;
   int _handledNorthSeq = 0;
 
   @override
   void initState() {
     super.initState();
     _handledFlySeq = widget.props.flyToRequest?.seq ?? 0;
+    _handledFitSeq = widget.props.fitBoundsRequest?.seq ?? 0;
     _handledNorthSeq = widget.props.northResetSeq;
     _pushLocation(widget.props.latestFix);
   }
@@ -85,6 +91,12 @@ class _RidgeMapLibreCanvasState extends State<RidgeMapLibreCanvas> {
     if (flyReq != null && flyReq.seq != _handledFlySeq) {
       _handledFlySeq = flyReq.seq;
       unawaited(_performFlyTo(flyReq));
+    }
+
+    final fitReq = widget.props.fitBoundsRequest;
+    if (fitReq != null && fitReq.seq != _handledFitSeq) {
+      _handledFitSeq = fitReq.seq;
+      unawaited(_performFitBounds(fitReq));
     }
 
     if (widget.props.northResetSeq != _handledNorthSeq) {
@@ -132,6 +144,28 @@ class _RidgeMapLibreCanvasState extends State<RidgeMapLibreCanvas> {
     }
   }
 
+  Future<void> _performFitBounds(MapFitBoundsRequest req) async {
+    final controller = _controller;
+    if (controller == null) return;
+    final b = req.bounds;
+    final update = CameraUpdate.bounds(
+      GeoBox(west: b.west, south: b.south, east: b.east, north: b.north),
+      padding: const EdgeInsets.fromLTRB(48, 128, 48, 120),
+      maxZoom: 15.5,
+    );
+    final disableMotion = mounted && MediaQuery.disableAnimationsOf(context);
+    if (disableMotion) {
+      await controller.moveCamera(update);
+    } else {
+      await controller.animateCamera(
+        update,
+        animation: const CameraAnimation.fly(
+          duration: Duration(milliseconds: 700),
+        ),
+      );
+    }
+  }
+
   Future<void> _performResetNorth() async {
     final controller = _controller;
     if (controller == null) return;
@@ -166,7 +200,50 @@ class _RidgeMapLibreCanvasState extends State<RidgeMapLibreCanvas> {
     }
 
     final place = widget.props.selectedPlace;
+    final overlay = widget.props.activeRouteOverlay;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final overlayLine = overlay != null && overlay.coords.length >= 2
+        ? [for (final c in overlay.coords) Geographic(lon: c.lon, lat: c.lat)]
+        : null;
     final markerLayers = <Layer>[
+      if (overlayLine != null) ...[
+        PolylineLayer(
+          id: 'ridge-active-route-casing',
+          polylines: [
+            Feature<LineString>(geometry: LineString.from(overlayLine)),
+          ],
+          color: Expression.literal(
+            isDark
+                ? tokens.canvas.withValues(alpha: 0.85)
+                : Colors.white.withValues(alpha: 0.92),
+          ),
+          width: const Expression.literal(7.0),
+        ),
+        PolylineLayer(
+          id: 'ridge-active-route-line',
+          polylines: [
+            Feature<LineString>(geometry: LineString.from(overlayLine)),
+          ],
+          color: Expression.literal(tokens.accent),
+          width: const Expression.literal(4.0),
+        ),
+        CircleLayer(
+          id: 'ridge-active-route-start',
+          points: [Feature<Point>(geometry: Point(overlayLine.first))],
+          radius: const Expression.literal(6.0),
+          color: Expression.literal(tokens.success),
+          strokeWidth: const Expression.literal(2.0),
+          strokeColor: Expression.literal(tokens.surface),
+        ),
+        CircleLayer(
+          id: 'ridge-active-route-end',
+          points: [Feature<Point>(geometry: Point(overlayLine.last))],
+          radius: const Expression.literal(6.0),
+          color: Expression.literal(tokens.accent),
+          strokeWidth: const Expression.literal(2.0),
+          strokeColor: Expression.literal(tokens.surface),
+        ),
+      ],
       if (place != null)
         MarkerLayer(
           id: 'ridge-selected-place',
@@ -202,6 +279,11 @@ class _RidgeMapLibreCanvasState extends State<RidgeMapLibreCanvas> {
         if (pending != null && pending.seq != _handledFlySeq) {
           _handledFlySeq = pending.seq;
           unawaited(_performFlyTo(pending));
+        }
+        final pendingFit = widget.props.fitBoundsRequest;
+        if (pendingFit != null && pendingFit.seq != _handledFitSeq) {
+          _handledFitSeq = pendingFit.seq;
+          unawaited(_performFitBounds(pendingFit));
         }
       },
       onCameraMove: (event) {

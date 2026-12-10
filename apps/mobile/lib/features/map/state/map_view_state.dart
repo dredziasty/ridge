@@ -17,7 +17,9 @@ class MapViewState {
     this.latestFix,
     this.cameraBearing = 0,
     this.selectedPlace,
+    this.activeRouteOverlay,
     this.flyToRequest,
+    this.fitBoundsRequest,
     this.isLoadingConfig = false,
     this.configError,
     this.locationNotice,
@@ -31,7 +33,9 @@ class MapViewState {
   final LocationFix? latestFix;
   final double cameraBearing;
   final PlaceResult? selectedPlace;
+  final MapRouteOverlay? activeRouteOverlay;
   final MapFlyToRequest? flyToRequest;
+  final MapFitBoundsRequest? fitBoundsRequest;
   final bool isLoadingConfig;
   final String? configError;
   final String? locationNotice;
@@ -62,7 +66,9 @@ class MapViewState {
     Object? latestFix = _sentinel,
     double? cameraBearing,
     Object? selectedPlace = _sentinel,
+    Object? activeRouteOverlay = _sentinel,
     Object? flyToRequest = _sentinel,
+    Object? fitBoundsRequest = _sentinel,
     bool? isLoadingConfig,
     Object? configError = _sentinel,
     Object? locationNotice = _sentinel,
@@ -84,9 +90,15 @@ class MapViewState {
       selectedPlace: identical(selectedPlace, _sentinel)
           ? this.selectedPlace
           : selectedPlace as PlaceResult?,
+      activeRouteOverlay: identical(activeRouteOverlay, _sentinel)
+          ? this.activeRouteOverlay
+          : activeRouteOverlay as MapRouteOverlay?,
       flyToRequest: identical(flyToRequest, _sentinel)
           ? this.flyToRequest
           : flyToRequest as MapFlyToRequest?,
+      fitBoundsRequest: identical(fitBoundsRequest, _sentinel)
+          ? this.fitBoundsRequest
+          : fitBoundsRequest as MapFitBoundsRequest?,
       isLoadingConfig: isLoadingConfig ?? this.isLoadingConfig,
       configError: identical(configError, _sentinel)
           ? this.configError

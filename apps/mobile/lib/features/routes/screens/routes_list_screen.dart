@@ -1,11 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/app_routes.dart';
 import '../../../shared/ui/ui.dart';
 import '../model/route_models.dart';
 import '../state/routes_list_controller.dart';
 import '../widgets/route_card.dart';
-import '../widgets/route_thumbnail.dart';
 
 /// Offline-first `"Trasy"` screen with search, filter chips, SVG thumbnails, and live WS sync.
 class RoutesListScreen extends ConsumerStatefulWidget {
@@ -32,83 +33,8 @@ class _RoutesListScreenState extends ConsumerState<RoutesListScreen> {
     super.dispose();
   }
 
-  void _showRouteSummarySheet(RouteSummary route) {
-    final tokens = context.ridgeTokens;
-    final textTheme = Theme.of(context).textTheme;
-
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
-        return SafeArea(
-          top: false,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: tokens.surface,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(RidgeTokens.radiusLg),
-              ),
-              border: Border(top: BorderSide(color: tokens.line)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      margin: const EdgeInsets.only(bottom: 16),
-                      decoration: BoxDecoration(
-                        color: tokens.lineStrong,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      RouteThumbnail(
-                        thumbnailPath: route.thumbnailPath,
-                        size: 52,
-                        highlighted: true,
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(route.name, style: textTheme.titleLarge),
-                            const SizedBox(height: 4),
-                            RouteTelemetryStrip(
-                              distanceLabel: route.formattedDistance,
-                              ascentLabel: route.formattedAscent,
-                              trailingLabel: route.photoCount > 0
-                                  ? '${route.photoCount} zdj.'
-                                  : null,
-                              fontSize: 13,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  const RidgeInlineBanner(
-                    message:
-                        'Pełny widok trasy, profil wysokości i pakiety offline pojawią się w kolejnym etapie.',
-                    tone: RidgeTone.info,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
+  void _openRouteDetail(RouteSummary route) {
+    context.push('${AppRoutes.routes}/${Uri.encodeComponent(route.id)}');
   }
 
   @override
@@ -335,10 +261,7 @@ class _RoutesListScreenState extends ConsumerState<RoutesListScreen> {
         separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           final route = visible[index];
-          return RouteCard(
-            route: route,
-            onTap: () => _showRouteSummarySheet(route),
-          );
+          return RouteCard(route: route, onTap: () => _openRouteDetail(route));
         },
       ),
     );
