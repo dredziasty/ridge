@@ -292,6 +292,7 @@ void main() {
     }) {
       return ProviderContainer(
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
           routesDaoProvider.overrideWithValue(dao),
           routesApiProvider.overrideWithValue(routesApi),
           placesApiProvider.overrideWithValue(placesApi),

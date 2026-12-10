@@ -5,7 +5,7 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
-        android:label="Ridge"
+        android:label="${appName}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -30,7 +30,7 @@
             </intent-filter>
         </activity>
 
-        <!-- OIDC PKCE deep-link callback for flutter_web_auth_2 (ridge://auth/callback) -->
+        <!-- OIDC PKCE deep-link callback for flutter_web_auth_2 (ridge:// in release, ridge-dev:// in debug/profile) -->
         <activity
             android:name="com.linusu.flutter_web_auth_2.CallbackActivity"
             android:exported="true"
@@ -40,7 +40,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:scheme="ridge"
+                    android:scheme="${oidcCallbackScheme}"
                     android:host="auth"
                     android:pathPrefix="/callback" />
             </intent-filter>

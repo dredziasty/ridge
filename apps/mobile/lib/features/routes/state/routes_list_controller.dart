@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/api/api_error.dart';
 import '../../../shared/api/realtime_client.dart';
+import '../../../shared/db/app_database.dart';
+import '../../../shared/db/daos/offline_packs_dao.dart';
 import '../../../shared/db/daos/routes_dao.dart';
 import '../../auth/model/auth_models.dart';
 import '../../auth/state/auth_controller.dart';
@@ -80,6 +82,8 @@ final routesListControllerProvider =
 /// refreshes `/routes` + `/routes/photo-counts` in background, and applies live `/ws` events.
 class RoutesListController extends Notifier<RoutesListState> {
   StreamSubscription<RealtimeEvent>? _realtimeSub;
+  StreamSubscription<Map<String, int>>? _offlineSizesSub;
+  Map<String, int> _offlineSizes = const <String, int>{};
   Timer? _debounceRefreshTimer;
   bool _initialized = false;
 
@@ -90,6 +94,8 @@ class RoutesListController extends Notifier<RoutesListState> {
       _debounceRefreshTimer = null;
       unawaited(_realtimeSub?.cancel());
       _realtimeSub = null;
+      unawaited(_offlineSizesSub?.cancel());
+      _offlineSizesSub = null;
     });
 
     ref.listen<AuthState>(authControllerProvider, (prev, next) {
@@ -118,6 +124,31 @@ class RoutesListController extends Notifier<RoutesListState> {
   void _subscribeRealtime() {
     final realtime = ref.read(realtimeClientProvider);
     _realtimeSub = realtime.events.listen(_handleRealtimeEvent);
+    _offlineSizesSub = ref
+        .read(offlinePacksDaoProvider)
+        .watchReadySizeBytesByRouteId()
+        .listen(_applyOfflineSizes);
+  }
+
+  void _applyOfflineSizes(Map<String, int> sizes) {
+    _offlineSizes = sizes;
+    if (!ref.mounted || state.routes.isEmpty) return;
+    final next = state.routes
+        .map((r) {
+          final size = sizes[r.id];
+          if (size != null) {
+            return r.copyWith(isOfflineReady: true, offlinePackSizeBytes: size);
+          }
+          if (r.offlinePackSizeBytes != null) {
+            return r.copyWith(
+              isOfflineReady: false,
+              clearOfflinePackSize: true,
+            );
+          }
+          return r;
+        })
+        .toList(growable: false);
+    state = state.copyWith(routes: next);
   }
 
   void _handleRealtimeEvent(RealtimeEvent event) {
@@ -177,10 +208,12 @@ class RoutesListController extends Notifier<RoutesListState> {
     final dao = ref.read(routesDaoProvider);
     try {
       final cachedRows = await dao.listRoutes();
+      final sizes = await ref
+          .read(offlinePacksDaoProvider)
+          .listReadySizeBytesByRouteId();
       if (!ref.mounted) return;
-      final cached = cachedRows
-          .map(routeSummaryFromRow)
-          .toList(growable: false);
+      _offlineSizes = sizes;
+      final cached = _mapRowsWithSizes(cachedRows, sizes);
       if (cached.isNotEmpty) {
         state = state.copyWith(
           routes: cached,
@@ -226,9 +259,7 @@ class RoutesListController extends Notifier<RoutesListState> {
 
       final syncedRows = await dao.listRoutes();
       if (!ref.mounted) return;
-      final synced = syncedRows
-          .map(routeSummaryFromRow)
-          .toList(growable: false);
+      final synced = _mapRowsWithSizes(syncedRows, _offlineSizes);
 
       state = state.copyWith(
         routes: synced,
@@ -288,6 +319,24 @@ class RoutesListController extends Notifier<RoutesListState> {
               .toList(growable: false)
         : <RouteSummary>[updated, ...state.routes];
     state = state.copyWith(routes: next);
+  }
+
+  List<RouteSummary> _mapRowsWithSizes(
+    List<CachedRoute> rows,
+    Map<String, int> sizes,
+  ) {
+    return rows
+        .map((row) {
+          final summary = routeSummaryFromRow(row);
+          final size = sizes[summary.id];
+          return size != null
+              ? summary.copyWith(
+                  isOfflineReady: true,
+                  offlinePackSizeBytes: size,
+                )
+              : summary;
+        })
+        .toList(growable: false);
   }
 
   /// Removes a route immediately after delete or leave-shared-route.

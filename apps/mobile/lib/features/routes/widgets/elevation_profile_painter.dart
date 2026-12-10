@@ -31,6 +31,7 @@ class ElevationProfilePainter extends CustomPainter {
     required this.scrubPoint,
     required this.activePoiId,
     required this.tokens,
+    this.textScaler = TextScaler.noScaling,
   });
 
   final ElevationChartGeometry geometry;
@@ -38,6 +39,7 @@ class ElevationProfilePainter extends CustomPainter {
   final RouteHoverPoint? scrubPoint;
   final String? activePoiId;
   final RidgeTokens tokens;
+  final TextScaler textScaler;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -52,9 +54,13 @@ class ElevationProfilePainter extends CustomPainter {
       ..strokeWidth = 1.0;
 
     final tickStyle = tokens.telemetryStyle(
-      fontSize: 10,
+      fontSize: 11,
       fontWeight: FontWeight.w500,
       color: tokens.inkMuted,
+    );
+    final effectiveScaler = textScaler.clamp(
+      minScaleFactor: 1.0,
+      maxScaleFactor: 1.35,
     );
 
     for (final tick in geometry.yTicks) {
@@ -67,14 +73,17 @@ class ElevationProfilePainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(text: tick.label, style: tickStyle),
         textDirection: TextDirection.ltr,
+        textScaler: effectiveScaler,
       )..layout();
-      tp.paint(canvas, Offset(padLeft - tp.width - 6, tick.y - tp.height / 2));
+      final yDx = (padLeft - tp.width - 6).clamp(0.0, padLeft);
+      tp.paint(canvas, Offset(yDx, tick.y - tp.height / 2));
     }
 
     for (final tick in geometry.xTicks) {
       final tp = TextPainter(
         text: TextSpan(text: tick.label, style: tickStyle),
         textDirection: TextDirection.ltr,
+        textScaler: effectiveScaler,
       )..layout();
       final dx = switch (tick.align) {
         -1 => tick.x,
@@ -129,7 +138,7 @@ class ElevationProfilePainter extends CustomPainter {
       final color = poiToneColor(item.poi.kind, tokens);
       final shape = poiShapeForKind(item.poi.kind);
 
-      if (item.showLabel || isHighlighted) {
+      if (item.showLabel) {
         final stemPaint = Paint()
           ..color = color.withValues(alpha: isHighlighted ? 0.9 : 0.45)
           ..strokeWidth = 1.0;
@@ -154,14 +163,15 @@ class ElevationProfilePainter extends CustomPainter {
             text: item.shortLabel,
             style: TextStyle(
               fontFamily: RidgeTokens.sansFamily,
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: isHighlighted ? FontWeight.w600 : FontWeight.w500,
               color: isHighlighted ? tokens.ink : tokens.inkSecondary,
             ),
           ),
           textDirection: TextDirection.ltr,
+          textScaler: effectiveScaler,
           maxLines: 1,
-        )..layout(maxWidth: 110);
+        )..layout(maxWidth: 136);
         final lx = (item.x - labelTp.width / 2).clamp(
           padLeft,
           plotRight - labelTp.width,
@@ -202,7 +212,8 @@ class ElevationProfilePainter extends CustomPainter {
       oldDelegate.plottedPois != plottedPois ||
       oldDelegate.scrubPoint != scrubPoint ||
       oldDelegate.activePoiId != activePoiId ||
-      oldDelegate.tokens != tokens;
+      oldDelegate.tokens != tokens ||
+      oldDelegate.textScaler != textScaler;
 }
 
 /// Small legend swatch painter matching the elevation chart markers.
