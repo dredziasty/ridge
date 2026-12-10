@@ -172,12 +172,6 @@ class _RecordingSettingsScreenState
                               'Nie wygaszaj ekranu',
                               style: textTheme.titleSmall,
                             ),
-                            subtitle: Text(
-                              'Utrzymuje podświetlenie ekranu podczas aktywnej nawigacji.',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: tokens.inkMuted,
-                              ),
-                            ),
                           ),
                         ),
                       ],
@@ -191,13 +185,6 @@ class _RecordingSettingsScreenState
                         Text(
                           'Kolory tras na mapie',
                           style: textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Synchronizowane między telefonem a przeglądarką.',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: tokens.inkMuted,
-                          ),
                         ),
                         const SizedBox(height: RidgeTokens.spaceMd),
                         RouteColorPickerSection(
@@ -229,12 +216,6 @@ class _RecordingSettingsScreenState
                         title: Text(
                           'Wysyłaj zdjęcia tylko przez Wi-Fi',
                           style: textTheme.titleSmall,
-                        ),
-                        subtitle: Text(
-                          'Oszczędza transfer komórkowy w górach.',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: tokens.inkMuted,
-                          ),
                         ),
                       ),
                     ),

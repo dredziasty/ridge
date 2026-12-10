@@ -255,12 +255,23 @@ void main() {
         await tester.pumpAndSettle();
         expect(service.batterySettingsOpens, 1);
 
-        await tester.scrollUntilVisible(
-          find.text('Ochrona przed usypianiem GPS'),
-          180,
-          scrollable: find.byType(Scrollable).first,
+        expect(find.text('Wymaga uprawnień'), findsOneWidget);
+        expect(find.text('Gotowe do pracy w tle'), findsNothing);
+        expect(find.text('Ochrona przed usypianiem GPS'), findsNothing);
+        expect(
+          find.text(
+            'Utrzymuje podświetlenie ekranu podczas aktywnej nawigacji.',
+          ),
+          findsNothing,
         );
-        expect(find.text('Ochrona przed usypianiem GPS'), findsOneWidget);
+        expect(
+          find.text('Synchronizowane między telefonem a przeglądarką.'),
+          findsNothing,
+        );
+        expect(
+          find.text('Oszczędza transfer komórkowy w górach.'),
+          findsNothing,
+        );
         expect(tester.takeException(), isNull);
       }
     },
@@ -307,7 +318,8 @@ void main() {
       250,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Gotowe do pracy w tle'), findsOneWidget);
+    expect(find.text('Gotowe do pracy w tle'), findsNothing);
+    expect(find.text('Wymaga uprawnień'), findsNothing);
     expect(find.text('Otwórz ustawienia baterii'), findsNothing);
     expect(find.text('Ochrona przed usypianiem GPS'), findsNothing);
     expect(find.textContaining('Na iOS wybierz'), findsOneWidget);

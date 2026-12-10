@@ -4,7 +4,7 @@ import '../../../shared/platform/recorder_contract.dart';
 import '../../../shared/ui/ui.dart';
 
 /// Live background-GPS permissions, Android Doze battery-exemption check,
-/// battery settings deep link, and concise OEM background guidance.
+/// and battery settings deep link.
 class BatteryDozeSection extends StatelessWidget {
   const BatteryDozeSection({
     super.key,
@@ -56,16 +56,12 @@ class BatteryDozeSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Bateria i praca w tle', style: textTheme.titleMedium),
-                    if (perms != null) ...[
+                    if (perms != null && !allReady) ...[
                       const SizedBox(height: 6),
-                      RidgeStatusPill(
-                        label: allReady
-                            ? 'Gotowe do pracy w tle'
-                            : 'Wymaga uprawnień',
-                        icon: allReady
-                            ? Icons.check_circle_outline_rounded
-                            : Icons.warning_amber_rounded,
-                        tone: allReady ? RidgeTone.success : RidgeTone.warning,
+                      const RidgeStatusPill(
+                        label: 'Wymaga uprawnień',
+                        icon: Icons.warning_amber_rounded,
+                        tone: RidgeTone.warning,
                       ),
                     ],
                   ],
@@ -138,8 +134,6 @@ class BatteryDozeSection extends StatelessWidget {
               fullWidth: true,
               onPressed: isBusy ? null : onOpenBatterySettings,
             ),
-            const SizedBox(height: RidgeTokens.spaceMd),
-            const _OemDozeGuide(),
           ] else ...[
             const SizedBox(height: RidgeTokens.spaceMd),
             Text(
@@ -219,75 +213,6 @@ class _ReadinessRow extends StatelessWidget {
                 ),
                 child: const Text('Włącz'),
               ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OemDozeGuide extends StatelessWidget {
-  const _OemDozeGuide();
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.ridgeTokens;
-    final textTheme = Theme.of(context).textTheme;
-
-    const vendors = <(String, String)>[
-      (
-        'Samsung',
-        'Aplikacje · Ridge · Bateria · Bez ograniczeń (wyłącz usypianie w tle).',
-      ),
-      (
-        'Xiaomi / HyperOS',
-        'Oszczędzanie baterii · Bez ograniczeń oraz włącz Autostart w tle.',
-      ),
-      (
-        'Pixel / Android',
-        'Informacje o aplikacji · Bateria · Zezwalaj na działanie w tle.',
-      ),
-    ];
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tokens.elevated,
-        borderRadius: BorderRadius.circular(RidgeTokens.radiusMd),
-        border: Border.all(color: tokens.lineSubtle),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(RidgeTokens.spaceMd),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Ochrona przed usypianiem GPS',
-              style: textTheme.labelMedium?.copyWith(
-                color: tokens.inkSecondary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            for (var i = 0; i < vendors.length; i++) ...[
-              if (i > 0) const SizedBox(height: 8),
-              Text.rich(
-                TextSpan(
-                  style: textTheme.bodySmall?.copyWith(
-                    color: tokens.inkMuted,
-                    height: 1.35,
-                  ),
-                  children: [
-                    TextSpan(
-                      text: '${vendors[i].$1}: ',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: tokens.ink,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    TextSpan(text: vendors[i].$2),
-                  ],
-                ),
-              ),
-            ],
           ],
         ),
       ),
