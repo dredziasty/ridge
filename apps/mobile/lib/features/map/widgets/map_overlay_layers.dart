@@ -5,13 +5,15 @@ import '../../../shared/geo/distance.dart';
 import '../../../shared/ui/ui.dart';
 import '../model/map_models.dart';
 
-/// Builds declarative MapLibre overlay layers for active routes, live navigation
-/// split-scrub markers, recorded GPS tracks, and searched places.
+/// Builds declarative MapLibre overlay layers for active routes, planned route
+/// previews, live navigation split-scrub markers, recorded GPS tracks, and searched places.
 List<Layer> buildMapOverlayLayers({
   required RidgeTokens tokens,
   required bool isDark,
   MapRouteOverlay? activeRouteOverlay,
   List<GeoCoord> recordedTrackCoords = const <GeoCoord>[],
+  List<GeoCoord> plannedRouteCoords = const <GeoCoord>[],
+  List<GeoCoord> plannedWaypoints = const <GeoCoord>[],
   GeoCoord? navScrubCoord,
   PlaceResult? selectedPlace,
 }) {
@@ -29,6 +31,17 @@ List<Layer> buildMapOverlayLayers({
             Geographic(lon: c.lon, lat: c.lat),
         ]
       : null;
+
+  final plannedLine = plannedRouteCoords.length >= 2
+      ? [for (final c in plannedRouteCoords) Geographic(lon: c.lon, lat: c.lat)]
+      : null;
+
+  final waypointPoints = [
+    for (final w in plannedWaypoints)
+      Feature<Point>(
+        geometry: Point(Geographic(lon: w.lon, lat: w.lat)),
+      ),
+  ];
 
   return <Layer>[
     if (overlayLine != null) ...[
@@ -91,6 +104,37 @@ List<Layer> buildMapOverlayLayers({
         width: const Expression.literal(3.6),
       ),
     ],
+    if (plannedLine != null) ...[
+      PolylineLayer(
+        id: 'ridge-planned-route-casing',
+        polylines: [
+          Feature<LineString>(geometry: LineString.from(plannedLine)),
+        ],
+        color: Expression.literal(
+          isDark
+              ? tokens.canvas.withValues(alpha: 0.9)
+              : Colors.white.withValues(alpha: 0.92),
+        ),
+        width: const Expression.literal(7.0),
+      ),
+      PolylineLayer(
+        id: 'ridge-planned-route-line',
+        polylines: [
+          Feature<LineString>(geometry: LineString.from(plannedLine)),
+        ],
+        color: Expression.literal(tokens.accent),
+        width: const Expression.literal(4.0),
+      ),
+    ],
+    if (waypointPoints.isNotEmpty)
+      CircleLayer(
+        id: 'ridge-planned-waypoints',
+        points: waypointPoints,
+        radius: const Expression.literal(7.0),
+        color: Expression.literal(tokens.accent),
+        strokeWidth: const Expression.literal(2.5),
+        strokeColor: Expression.literal(tokens.surface),
+      ),
     if (navScrubCoord != null)
       CircleLayer(
         id: 'ridge-nav-scrub-marker',

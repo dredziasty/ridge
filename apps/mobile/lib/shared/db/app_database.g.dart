@@ -4437,6 +4437,1505 @@ class PendingRouteUploadsCompanion extends UpdateCompanion<PendingRouteUpload> {
   }
 }
 
+class $PendingPhotoUploadsTable extends PendingPhotoUploads
+    with TableInfo<$PendingPhotoUploadsTable, PendingPhotoUpload> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PendingPhotoUploadsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _localFilePathMeta = const VerificationMeta(
+    'localFilePath',
+  );
+  @override
+  late final GeneratedColumn<String> localFilePath = GeneratedColumn<String>(
+    'local_file_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalFilenameMeta = const VerificationMeta(
+    'originalFilename',
+  );
+  @override
+  late final GeneratedColumn<String> originalFilename = GeneratedColumn<String>(
+    'original_filename',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _routeIdMeta = const VerificationMeta(
+    'routeId',
+  );
+  @override
+  late final GeneratedColumn<String> routeId = GeneratedColumn<String>(
+    'route_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _localRecordingIdMeta = const VerificationMeta(
+    'localRecordingId',
+  );
+  @override
+  late final GeneratedColumn<String> localRecordingId = GeneratedColumn<String>(
+    'local_recording_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lonMeta = const VerificationMeta('lon');
+  @override
+  late final GeneratedColumn<double> lon = GeneratedColumn<double>(
+    'lon',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _latMeta = const VerificationMeta('lat');
+  @override
+  late final GeneratedColumn<double> lat = GeneratedColumn<double>(
+    'lat',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tzOffsetMinutesMeta = const VerificationMeta(
+    'tzOffsetMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> tzOffsetMinutes = GeneratedColumn<int>(
+    'tz_offset_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _takenAtMeta = const VerificationMeta(
+    'takenAt',
+  );
+  @override
+  late final GeneratedColumn<String> takenAt = GeneratedColumn<String>(
+    'taken_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('queued'),
+  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta(
+    'attempts',
+  );
+  @override
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+    'attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _nextRetryAtMeta = const VerificationMeta(
+    'nextRetryAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> nextRetryAt = GeneratedColumn<DateTime>(
+    'next_retry_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
+    'lastError',
+  );
+  @override
+  late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
+    'last_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    localFilePath,
+    originalFilename,
+    routeId,
+    localRecordingId,
+    lon,
+    lat,
+    tzOffsetMinutes,
+    takenAt,
+    status,
+    attempts,
+    nextRetryAt,
+    lastError,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pending_photo_uploads';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PendingPhotoUpload> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('local_file_path')) {
+      context.handle(
+        _localFilePathMeta,
+        localFilePath.isAcceptableOrUnknown(
+          data['local_file_path']!,
+          _localFilePathMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_localFilePathMeta);
+    }
+    if (data.containsKey('original_filename')) {
+      context.handle(
+        _originalFilenameMeta,
+        originalFilename.isAcceptableOrUnknown(
+          data['original_filename']!,
+          _originalFilenameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originalFilenameMeta);
+    }
+    if (data.containsKey('route_id')) {
+      context.handle(
+        _routeIdMeta,
+        routeId.isAcceptableOrUnknown(data['route_id']!, _routeIdMeta),
+      );
+    }
+    if (data.containsKey('local_recording_id')) {
+      context.handle(
+        _localRecordingIdMeta,
+        localRecordingId.isAcceptableOrUnknown(
+          data['local_recording_id']!,
+          _localRecordingIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('lon')) {
+      context.handle(
+        _lonMeta,
+        lon.isAcceptableOrUnknown(data['lon']!, _lonMeta),
+      );
+    }
+    if (data.containsKey('lat')) {
+      context.handle(
+        _latMeta,
+        lat.isAcceptableOrUnknown(data['lat']!, _latMeta),
+      );
+    }
+    if (data.containsKey('tz_offset_minutes')) {
+      context.handle(
+        _tzOffsetMinutesMeta,
+        tzOffsetMinutes.isAcceptableOrUnknown(
+          data['tz_offset_minutes']!,
+          _tzOffsetMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('taken_at')) {
+      context.handle(
+        _takenAtMeta,
+        takenAt.isAcceptableOrUnknown(data['taken_at']!, _takenAtMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('attempts')) {
+      context.handle(
+        _attemptsMeta,
+        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
+      );
+    }
+    if (data.containsKey('next_retry_at')) {
+      context.handle(
+        _nextRetryAtMeta,
+        nextRetryAt.isAcceptableOrUnknown(
+          data['next_retry_at']!,
+          _nextRetryAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_error')) {
+      context.handle(
+        _lastErrorMeta,
+        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PendingPhotoUpload map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PendingPhotoUpload(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      localFilePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_file_path'],
+      )!,
+      originalFilename: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}original_filename'],
+      )!,
+      routeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}route_id'],
+      ),
+      localRecordingId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_recording_id'],
+      ),
+      lon: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lon'],
+      ),
+      lat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lat'],
+      ),
+      tzOffsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tz_offset_minutes'],
+      )!,
+      takenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}taken_at'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      attempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempts'],
+      )!,
+      nextRetryAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}next_retry_at'],
+      ),
+      lastError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PendingPhotoUploadsTable createAlias(String alias) {
+    return $PendingPhotoUploadsTable(attachedDatabase, alias);
+  }
+}
+
+class PendingPhotoUpload extends DataClass
+    implements Insertable<PendingPhotoUpload> {
+  final String id;
+  final String localFilePath;
+  final String originalFilename;
+  final String? routeId;
+  final String? localRecordingId;
+  final double? lon;
+  final double? lat;
+  final int tzOffsetMinutes;
+  final String? takenAt;
+  final String status;
+  final int attempts;
+  final DateTime? nextRetryAt;
+  final String? lastError;
+  final DateTime createdAt;
+  const PendingPhotoUpload({
+    required this.id,
+    required this.localFilePath,
+    required this.originalFilename,
+    this.routeId,
+    this.localRecordingId,
+    this.lon,
+    this.lat,
+    required this.tzOffsetMinutes,
+    this.takenAt,
+    required this.status,
+    required this.attempts,
+    this.nextRetryAt,
+    this.lastError,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['local_file_path'] = Variable<String>(localFilePath);
+    map['original_filename'] = Variable<String>(originalFilename);
+    if (!nullToAbsent || routeId != null) {
+      map['route_id'] = Variable<String>(routeId);
+    }
+    if (!nullToAbsent || localRecordingId != null) {
+      map['local_recording_id'] = Variable<String>(localRecordingId);
+    }
+    if (!nullToAbsent || lon != null) {
+      map['lon'] = Variable<double>(lon);
+    }
+    if (!nullToAbsent || lat != null) {
+      map['lat'] = Variable<double>(lat);
+    }
+    map['tz_offset_minutes'] = Variable<int>(tzOffsetMinutes);
+    if (!nullToAbsent || takenAt != null) {
+      map['taken_at'] = Variable<String>(takenAt);
+    }
+    map['status'] = Variable<String>(status);
+    map['attempts'] = Variable<int>(attempts);
+    if (!nullToAbsent || nextRetryAt != null) {
+      map['next_retry_at'] = Variable<DateTime>(nextRetryAt);
+    }
+    if (!nullToAbsent || lastError != null) {
+      map['last_error'] = Variable<String>(lastError);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PendingPhotoUploadsCompanion toCompanion(bool nullToAbsent) {
+    return PendingPhotoUploadsCompanion(
+      id: Value(id),
+      localFilePath: Value(localFilePath),
+      originalFilename: Value(originalFilename),
+      routeId: routeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(routeId),
+      localRecordingId: localRecordingId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(localRecordingId),
+      lon: lon == null && nullToAbsent ? const Value.absent() : Value(lon),
+      lat: lat == null && nullToAbsent ? const Value.absent() : Value(lat),
+      tzOffsetMinutes: Value(tzOffsetMinutes),
+      takenAt: takenAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(takenAt),
+      status: Value(status),
+      attempts: Value(attempts),
+      nextRetryAt: nextRetryAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextRetryAt),
+      lastError: lastError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastError),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PendingPhotoUpload.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PendingPhotoUpload(
+      id: serializer.fromJson<String>(json['id']),
+      localFilePath: serializer.fromJson<String>(json['localFilePath']),
+      originalFilename: serializer.fromJson<String>(json['originalFilename']),
+      routeId: serializer.fromJson<String?>(json['routeId']),
+      localRecordingId: serializer.fromJson<String?>(json['localRecordingId']),
+      lon: serializer.fromJson<double?>(json['lon']),
+      lat: serializer.fromJson<double?>(json['lat']),
+      tzOffsetMinutes: serializer.fromJson<int>(json['tzOffsetMinutes']),
+      takenAt: serializer.fromJson<String?>(json['takenAt']),
+      status: serializer.fromJson<String>(json['status']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      nextRetryAt: serializer.fromJson<DateTime?>(json['nextRetryAt']),
+      lastError: serializer.fromJson<String?>(json['lastError']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'localFilePath': serializer.toJson<String>(localFilePath),
+      'originalFilename': serializer.toJson<String>(originalFilename),
+      'routeId': serializer.toJson<String?>(routeId),
+      'localRecordingId': serializer.toJson<String?>(localRecordingId),
+      'lon': serializer.toJson<double?>(lon),
+      'lat': serializer.toJson<double?>(lat),
+      'tzOffsetMinutes': serializer.toJson<int>(tzOffsetMinutes),
+      'takenAt': serializer.toJson<String?>(takenAt),
+      'status': serializer.toJson<String>(status),
+      'attempts': serializer.toJson<int>(attempts),
+      'nextRetryAt': serializer.toJson<DateTime?>(nextRetryAt),
+      'lastError': serializer.toJson<String?>(lastError),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PendingPhotoUpload copyWith({
+    String? id,
+    String? localFilePath,
+    String? originalFilename,
+    Value<String?> routeId = const Value.absent(),
+    Value<String?> localRecordingId = const Value.absent(),
+    Value<double?> lon = const Value.absent(),
+    Value<double?> lat = const Value.absent(),
+    int? tzOffsetMinutes,
+    Value<String?> takenAt = const Value.absent(),
+    String? status,
+    int? attempts,
+    Value<DateTime?> nextRetryAt = const Value.absent(),
+    Value<String?> lastError = const Value.absent(),
+    DateTime? createdAt,
+  }) => PendingPhotoUpload(
+    id: id ?? this.id,
+    localFilePath: localFilePath ?? this.localFilePath,
+    originalFilename: originalFilename ?? this.originalFilename,
+    routeId: routeId.present ? routeId.value : this.routeId,
+    localRecordingId: localRecordingId.present
+        ? localRecordingId.value
+        : this.localRecordingId,
+    lon: lon.present ? lon.value : this.lon,
+    lat: lat.present ? lat.value : this.lat,
+    tzOffsetMinutes: tzOffsetMinutes ?? this.tzOffsetMinutes,
+    takenAt: takenAt.present ? takenAt.value : this.takenAt,
+    status: status ?? this.status,
+    attempts: attempts ?? this.attempts,
+    nextRetryAt: nextRetryAt.present ? nextRetryAt.value : this.nextRetryAt,
+    lastError: lastError.present ? lastError.value : this.lastError,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PendingPhotoUpload copyWithCompanion(PendingPhotoUploadsCompanion data) {
+    return PendingPhotoUpload(
+      id: data.id.present ? data.id.value : this.id,
+      localFilePath: data.localFilePath.present
+          ? data.localFilePath.value
+          : this.localFilePath,
+      originalFilename: data.originalFilename.present
+          ? data.originalFilename.value
+          : this.originalFilename,
+      routeId: data.routeId.present ? data.routeId.value : this.routeId,
+      localRecordingId: data.localRecordingId.present
+          ? data.localRecordingId.value
+          : this.localRecordingId,
+      lon: data.lon.present ? data.lon.value : this.lon,
+      lat: data.lat.present ? data.lat.value : this.lat,
+      tzOffsetMinutes: data.tzOffsetMinutes.present
+          ? data.tzOffsetMinutes.value
+          : this.tzOffsetMinutes,
+      takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
+      status: data.status.present ? data.status.value : this.status,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      nextRetryAt: data.nextRetryAt.present
+          ? data.nextRetryAt.value
+          : this.nextRetryAt,
+      lastError: data.lastError.present ? data.lastError.value : this.lastError,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingPhotoUpload(')
+          ..write('id: $id, ')
+          ..write('localFilePath: $localFilePath, ')
+          ..write('originalFilename: $originalFilename, ')
+          ..write('routeId: $routeId, ')
+          ..write('localRecordingId: $localRecordingId, ')
+          ..write('lon: $lon, ')
+          ..write('lat: $lat, ')
+          ..write('tzOffsetMinutes: $tzOffsetMinutes, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('status: $status, ')
+          ..write('attempts: $attempts, ')
+          ..write('nextRetryAt: $nextRetryAt, ')
+          ..write('lastError: $lastError, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    localFilePath,
+    originalFilename,
+    routeId,
+    localRecordingId,
+    lon,
+    lat,
+    tzOffsetMinutes,
+    takenAt,
+    status,
+    attempts,
+    nextRetryAt,
+    lastError,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PendingPhotoUpload &&
+          other.id == this.id &&
+          other.localFilePath == this.localFilePath &&
+          other.originalFilename == this.originalFilename &&
+          other.routeId == this.routeId &&
+          other.localRecordingId == this.localRecordingId &&
+          other.lon == this.lon &&
+          other.lat == this.lat &&
+          other.tzOffsetMinutes == this.tzOffsetMinutes &&
+          other.takenAt == this.takenAt &&
+          other.status == this.status &&
+          other.attempts == this.attempts &&
+          other.nextRetryAt == this.nextRetryAt &&
+          other.lastError == this.lastError &&
+          other.createdAt == this.createdAt);
+}
+
+class PendingPhotoUploadsCompanion extends UpdateCompanion<PendingPhotoUpload> {
+  final Value<String> id;
+  final Value<String> localFilePath;
+  final Value<String> originalFilename;
+  final Value<String?> routeId;
+  final Value<String?> localRecordingId;
+  final Value<double?> lon;
+  final Value<double?> lat;
+  final Value<int> tzOffsetMinutes;
+  final Value<String?> takenAt;
+  final Value<String> status;
+  final Value<int> attempts;
+  final Value<DateTime?> nextRetryAt;
+  final Value<String?> lastError;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const PendingPhotoUploadsCompanion({
+    this.id = const Value.absent(),
+    this.localFilePath = const Value.absent(),
+    this.originalFilename = const Value.absent(),
+    this.routeId = const Value.absent(),
+    this.localRecordingId = const Value.absent(),
+    this.lon = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.tzOffsetMinutes = const Value.absent(),
+    this.takenAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.nextRetryAt = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PendingPhotoUploadsCompanion.insert({
+    required String id,
+    required String localFilePath,
+    required String originalFilename,
+    this.routeId = const Value.absent(),
+    this.localRecordingId = const Value.absent(),
+    this.lon = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.tzOffsetMinutes = const Value.absent(),
+    this.takenAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.nextRetryAt = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       localFilePath = Value(localFilePath),
+       originalFilename = Value(originalFilename);
+  static Insertable<PendingPhotoUpload> custom({
+    Expression<String>? id,
+    Expression<String>? localFilePath,
+    Expression<String>? originalFilename,
+    Expression<String>? routeId,
+    Expression<String>? localRecordingId,
+    Expression<double>? lon,
+    Expression<double>? lat,
+    Expression<int>? tzOffsetMinutes,
+    Expression<String>? takenAt,
+    Expression<String>? status,
+    Expression<int>? attempts,
+    Expression<DateTime>? nextRetryAt,
+    Expression<String>? lastError,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (localFilePath != null) 'local_file_path': localFilePath,
+      if (originalFilename != null) 'original_filename': originalFilename,
+      if (routeId != null) 'route_id': routeId,
+      if (localRecordingId != null) 'local_recording_id': localRecordingId,
+      if (lon != null) 'lon': lon,
+      if (lat != null) 'lat': lat,
+      if (tzOffsetMinutes != null) 'tz_offset_minutes': tzOffsetMinutes,
+      if (takenAt != null) 'taken_at': takenAt,
+      if (status != null) 'status': status,
+      if (attempts != null) 'attempts': attempts,
+      if (nextRetryAt != null) 'next_retry_at': nextRetryAt,
+      if (lastError != null) 'last_error': lastError,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PendingPhotoUploadsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? localFilePath,
+    Value<String>? originalFilename,
+    Value<String?>? routeId,
+    Value<String?>? localRecordingId,
+    Value<double?>? lon,
+    Value<double?>? lat,
+    Value<int>? tzOffsetMinutes,
+    Value<String?>? takenAt,
+    Value<String>? status,
+    Value<int>? attempts,
+    Value<DateTime?>? nextRetryAt,
+    Value<String?>? lastError,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return PendingPhotoUploadsCompanion(
+      id: id ?? this.id,
+      localFilePath: localFilePath ?? this.localFilePath,
+      originalFilename: originalFilename ?? this.originalFilename,
+      routeId: routeId ?? this.routeId,
+      localRecordingId: localRecordingId ?? this.localRecordingId,
+      lon: lon ?? this.lon,
+      lat: lat ?? this.lat,
+      tzOffsetMinutes: tzOffsetMinutes ?? this.tzOffsetMinutes,
+      takenAt: takenAt ?? this.takenAt,
+      status: status ?? this.status,
+      attempts: attempts ?? this.attempts,
+      nextRetryAt: nextRetryAt ?? this.nextRetryAt,
+      lastError: lastError ?? this.lastError,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (localFilePath.present) {
+      map['local_file_path'] = Variable<String>(localFilePath.value);
+    }
+    if (originalFilename.present) {
+      map['original_filename'] = Variable<String>(originalFilename.value);
+    }
+    if (routeId.present) {
+      map['route_id'] = Variable<String>(routeId.value);
+    }
+    if (localRecordingId.present) {
+      map['local_recording_id'] = Variable<String>(localRecordingId.value);
+    }
+    if (lon.present) {
+      map['lon'] = Variable<double>(lon.value);
+    }
+    if (lat.present) {
+      map['lat'] = Variable<double>(lat.value);
+    }
+    if (tzOffsetMinutes.present) {
+      map['tz_offset_minutes'] = Variable<int>(tzOffsetMinutes.value);
+    }
+    if (takenAt.present) {
+      map['taken_at'] = Variable<String>(takenAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (nextRetryAt.present) {
+      map['next_retry_at'] = Variable<DateTime>(nextRetryAt.value);
+    }
+    if (lastError.present) {
+      map['last_error'] = Variable<String>(lastError.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingPhotoUploadsCompanion(')
+          ..write('id: $id, ')
+          ..write('localFilePath: $localFilePath, ')
+          ..write('originalFilename: $originalFilename, ')
+          ..write('routeId: $routeId, ')
+          ..write('localRecordingId: $localRecordingId, ')
+          ..write('lon: $lon, ')
+          ..write('lat: $lat, ')
+          ..write('tzOffsetMinutes: $tzOffsetMinutes, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('status: $status, ')
+          ..write('attempts: $attempts, ')
+          ..write('nextRetryAt: $nextRetryAt, ')
+          ..write('lastError: $lastError, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedRoutePhotosTable extends CachedRoutePhotos
+    with TableInfo<$CachedRoutePhotosTable, CachedRoutePhoto> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedRoutePhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _routeIdMeta = const VerificationMeta(
+    'routeId',
+  );
+  @override
+  late final GeneratedColumn<String> routeId = GeneratedColumn<String>(
+    'route_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
+    'payloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+    'payload_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, routeId, payloadJson, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_route_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedRoutePhoto> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('route_id')) {
+      context.handle(
+        _routeIdMeta,
+        routeId.isAcceptableOrUnknown(data['route_id']!, _routeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_routeIdMeta);
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+        _payloadJsonMeta,
+        payloadJson.isAcceptableOrUnknown(
+          data['payload_json']!,
+          _payloadJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadJsonMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedRoutePhoto map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedRoutePhoto(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      routeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}route_id'],
+      )!,
+      payloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_json'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedRoutePhotosTable createAlias(String alias) {
+    return $CachedRoutePhotosTable(attachedDatabase, alias);
+  }
+}
+
+class CachedRoutePhoto extends DataClass
+    implements Insertable<CachedRoutePhoto> {
+  final String id;
+  final String routeId;
+  final String payloadJson;
+  final DateTime updatedAt;
+  const CachedRoutePhoto({
+    required this.id,
+    required this.routeId,
+    required this.payloadJson,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['route_id'] = Variable<String>(routeId);
+    map['payload_json'] = Variable<String>(payloadJson);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  CachedRoutePhotosCompanion toCompanion(bool nullToAbsent) {
+    return CachedRoutePhotosCompanion(
+      id: Value(id),
+      routeId: Value(routeId),
+      payloadJson: Value(payloadJson),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory CachedRoutePhoto.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedRoutePhoto(
+      id: serializer.fromJson<String>(json['id']),
+      routeId: serializer.fromJson<String>(json['routeId']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'routeId': serializer.toJson<String>(routeId),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  CachedRoutePhoto copyWith({
+    String? id,
+    String? routeId,
+    String? payloadJson,
+    DateTime? updatedAt,
+  }) => CachedRoutePhoto(
+    id: id ?? this.id,
+    routeId: routeId ?? this.routeId,
+    payloadJson: payloadJson ?? this.payloadJson,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  CachedRoutePhoto copyWithCompanion(CachedRoutePhotosCompanion data) {
+    return CachedRoutePhoto(
+      id: data.id.present ? data.id.value : this.id,
+      routeId: data.routeId.present ? data.routeId.value : this.routeId,
+      payloadJson: data.payloadJson.present
+          ? data.payloadJson.value
+          : this.payloadJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedRoutePhoto(')
+          ..write('id: $id, ')
+          ..write('routeId: $routeId, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, routeId, payloadJson, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedRoutePhoto &&
+          other.id == this.id &&
+          other.routeId == this.routeId &&
+          other.payloadJson == this.payloadJson &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CachedRoutePhotosCompanion extends UpdateCompanion<CachedRoutePhoto> {
+  final Value<String> id;
+  final Value<String> routeId;
+  final Value<String> payloadJson;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const CachedRoutePhotosCompanion({
+    this.id = const Value.absent(),
+    this.routeId = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedRoutePhotosCompanion.insert({
+    required String id,
+    required String routeId,
+    required String payloadJson,
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       routeId = Value(routeId),
+       payloadJson = Value(payloadJson);
+  static Insertable<CachedRoutePhoto> custom({
+    Expression<String>? id,
+    Expression<String>? routeId,
+    Expression<String>? payloadJson,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (routeId != null) 'route_id': routeId,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedRoutePhotosCompanion copyWith({
+    Value<String>? id,
+    Value<String>? routeId,
+    Value<String>? payloadJson,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return CachedRoutePhotosCompanion(
+      id: id ?? this.id,
+      routeId: routeId ?? this.routeId,
+      payloadJson: payloadJson ?? this.payloadJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (routeId.present) {
+      map['route_id'] = Variable<String>(routeId.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedRoutePhotosCompanion(')
+          ..write('id: $id, ')
+          ..write('routeId: $routeId, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedStatsSnapshotsTable extends CachedStatsSnapshots
+    with TableInfo<$CachedStatsSnapshotsTable, CachedStatsSnapshot> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedStatsSnapshotsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _cacheKeyMeta = const VerificationMeta(
+    'cacheKey',
+  );
+  @override
+  late final GeneratedColumn<String> cacheKey = GeneratedColumn<String>(
+    'cache_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  @override
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _yearMeta = const VerificationMeta('year');
+  @override
+  late final GeneratedColumn<int> year = GeneratedColumn<int>(
+    'year',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
+    'payloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+    'payload_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    cacheKey,
+    scope,
+    year,
+    payloadJson,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_stats_snapshots';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedStatsSnapshot> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('cache_key')) {
+      context.handle(
+        _cacheKeyMeta,
+        cacheKey.isAcceptableOrUnknown(data['cache_key']!, _cacheKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cacheKeyMeta);
+    }
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeMeta);
+    }
+    if (data.containsKey('year')) {
+      context.handle(
+        _yearMeta,
+        year.isAcceptableOrUnknown(data['year']!, _yearMeta),
+      );
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+        _payloadJsonMeta,
+        payloadJson.isAcceptableOrUnknown(
+          data['payload_json']!,
+          _payloadJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadJsonMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {cacheKey};
+  @override
+  CachedStatsSnapshot map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedStatsSnapshot(
+      cacheKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cache_key'],
+      )!,
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      )!,
+      year: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}year'],
+      ),
+      payloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_json'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedStatsSnapshotsTable createAlias(String alias) {
+    return $CachedStatsSnapshotsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedStatsSnapshot extends DataClass
+    implements Insertable<CachedStatsSnapshot> {
+  final String cacheKey;
+  final String scope;
+  final int? year;
+  final String payloadJson;
+  final DateTime updatedAt;
+  const CachedStatsSnapshot({
+    required this.cacheKey,
+    required this.scope,
+    this.year,
+    required this.payloadJson,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['cache_key'] = Variable<String>(cacheKey);
+    map['scope'] = Variable<String>(scope);
+    if (!nullToAbsent || year != null) {
+      map['year'] = Variable<int>(year);
+    }
+    map['payload_json'] = Variable<String>(payloadJson);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  CachedStatsSnapshotsCompanion toCompanion(bool nullToAbsent) {
+    return CachedStatsSnapshotsCompanion(
+      cacheKey: Value(cacheKey),
+      scope: Value(scope),
+      year: year == null && nullToAbsent ? const Value.absent() : Value(year),
+      payloadJson: Value(payloadJson),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory CachedStatsSnapshot.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedStatsSnapshot(
+      cacheKey: serializer.fromJson<String>(json['cacheKey']),
+      scope: serializer.fromJson<String>(json['scope']),
+      year: serializer.fromJson<int?>(json['year']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'cacheKey': serializer.toJson<String>(cacheKey),
+      'scope': serializer.toJson<String>(scope),
+      'year': serializer.toJson<int?>(year),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  CachedStatsSnapshot copyWith({
+    String? cacheKey,
+    String? scope,
+    Value<int?> year = const Value.absent(),
+    String? payloadJson,
+    DateTime? updatedAt,
+  }) => CachedStatsSnapshot(
+    cacheKey: cacheKey ?? this.cacheKey,
+    scope: scope ?? this.scope,
+    year: year.present ? year.value : this.year,
+    payloadJson: payloadJson ?? this.payloadJson,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  CachedStatsSnapshot copyWithCompanion(CachedStatsSnapshotsCompanion data) {
+    return CachedStatsSnapshot(
+      cacheKey: data.cacheKey.present ? data.cacheKey.value : this.cacheKey,
+      scope: data.scope.present ? data.scope.value : this.scope,
+      year: data.year.present ? data.year.value : this.year,
+      payloadJson: data.payloadJson.present
+          ? data.payloadJson.value
+          : this.payloadJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedStatsSnapshot(')
+          ..write('cacheKey: $cacheKey, ')
+          ..write('scope: $scope, ')
+          ..write('year: $year, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(cacheKey, scope, year, payloadJson, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedStatsSnapshot &&
+          other.cacheKey == this.cacheKey &&
+          other.scope == this.scope &&
+          other.year == this.year &&
+          other.payloadJson == this.payloadJson &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CachedStatsSnapshotsCompanion
+    extends UpdateCompanion<CachedStatsSnapshot> {
+  final Value<String> cacheKey;
+  final Value<String> scope;
+  final Value<int?> year;
+  final Value<String> payloadJson;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const CachedStatsSnapshotsCompanion({
+    this.cacheKey = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.year = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedStatsSnapshotsCompanion.insert({
+    required String cacheKey,
+    required String scope,
+    this.year = const Value.absent(),
+    required String payloadJson,
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : cacheKey = Value(cacheKey),
+       scope = Value(scope),
+       payloadJson = Value(payloadJson);
+  static Insertable<CachedStatsSnapshot> custom({
+    Expression<String>? cacheKey,
+    Expression<String>? scope,
+    Expression<int>? year,
+    Expression<String>? payloadJson,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (cacheKey != null) 'cache_key': cacheKey,
+      if (scope != null) 'scope': scope,
+      if (year != null) 'year': year,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedStatsSnapshotsCompanion copyWith({
+    Value<String>? cacheKey,
+    Value<String>? scope,
+    Value<int?>? year,
+    Value<String>? payloadJson,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return CachedStatsSnapshotsCompanion(
+      cacheKey: cacheKey ?? this.cacheKey,
+      scope: scope ?? this.scope,
+      year: year ?? this.year,
+      payloadJson: payloadJson ?? this.payloadJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (cacheKey.present) {
+      map['cache_key'] = Variable<String>(cacheKey.value);
+    }
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (year.present) {
+      map['year'] = Variable<int>(year.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedStatsSnapshotsCompanion(')
+          ..write('cacheKey: $cacheKey, ')
+          ..write('scope: $scope, ')
+          ..write('year: $year, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4452,6 +5951,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RecordedPointsTable recordedPoints = $RecordedPointsTable(this);
   late final $PendingRouteUploadsTable pendingRouteUploads =
       $PendingRouteUploadsTable(this);
+  late final $PendingPhotoUploadsTable pendingPhotoUploads =
+      $PendingPhotoUploadsTable(this);
+  late final $CachedRoutePhotosTable cachedRoutePhotos =
+      $CachedRoutePhotosTable(this);
+  late final $CachedStatsSnapshotsTable cachedStatsSnapshots =
+      $CachedStatsSnapshotsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4464,6 +5969,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     recordedSessions,
     recordedPoints,
     pendingRouteUploads,
+    pendingPhotoUploads,
+    cachedRoutePhotos,
+    cachedStatsSnapshots,
   ];
 }
 
@@ -6740,6 +8248,848 @@ typedef $$PendingRouteUploadsTableProcessedTableManager =
       PendingRouteUpload,
       PrefetchHooks Function()
     >;
+typedef $$PendingPhotoUploadsTableCreateCompanionBuilder =
+    PendingPhotoUploadsCompanion Function({
+      required String id,
+      required String localFilePath,
+      required String originalFilename,
+      Value<String?> routeId,
+      Value<String?> localRecordingId,
+      Value<double?> lon,
+      Value<double?> lat,
+      Value<int> tzOffsetMinutes,
+      Value<String?> takenAt,
+      Value<String> status,
+      Value<int> attempts,
+      Value<DateTime?> nextRetryAt,
+      Value<String?> lastError,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+typedef $$PendingPhotoUploadsTableUpdateCompanionBuilder =
+    PendingPhotoUploadsCompanion Function({
+      Value<String> id,
+      Value<String> localFilePath,
+      Value<String> originalFilename,
+      Value<String?> routeId,
+      Value<String?> localRecordingId,
+      Value<double?> lon,
+      Value<double?> lat,
+      Value<int> tzOffsetMinutes,
+      Value<String?> takenAt,
+      Value<String> status,
+      Value<int> attempts,
+      Value<DateTime?> nextRetryAt,
+      Value<String?> lastError,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$PendingPhotoUploadsTableFilterComposer
+    extends Composer<_$AppDatabase, $PendingPhotoUploadsTable> {
+  $$PendingPhotoUploadsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localFilePath => $composableBuilder(
+    column: $table.localFilePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get originalFilename => $composableBuilder(
+    column: $table.originalFilename,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get routeId => $composableBuilder(
+    column: $table.routeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localRecordingId => $composableBuilder(
+    column: $table.localRecordingId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lon => $composableBuilder(
+    column: $table.lon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get tzOffsetMinutes => $composableBuilder(
+    column: $table.tzOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get nextRetryAt => $composableBuilder(
+    column: $table.nextRetryAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PendingPhotoUploadsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PendingPhotoUploadsTable> {
+  $$PendingPhotoUploadsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localFilePath => $composableBuilder(
+    column: $table.localFilePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get originalFilename => $composableBuilder(
+    column: $table.originalFilename,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get routeId => $composableBuilder(
+    column: $table.routeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localRecordingId => $composableBuilder(
+    column: $table.localRecordingId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lon => $composableBuilder(
+    column: $table.lon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get tzOffsetMinutes => $composableBuilder(
+    column: $table.tzOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get nextRetryAt => $composableBuilder(
+    column: $table.nextRetryAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PendingPhotoUploadsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PendingPhotoUploadsTable> {
+  $$PendingPhotoUploadsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get localFilePath => $composableBuilder(
+    column: $table.localFilePath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get originalFilename => $composableBuilder(
+    column: $table.originalFilename,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get routeId =>
+      $composableBuilder(column: $table.routeId, builder: (column) => column);
+
+  GeneratedColumn<String> get localRecordingId => $composableBuilder(
+    column: $table.localRecordingId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get lon =>
+      $composableBuilder(column: $table.lon, builder: (column) => column);
+
+  GeneratedColumn<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => column);
+
+  GeneratedColumn<int> get tzOffsetMinutes => $composableBuilder(
+    column: $table.tzOffsetMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get takenAt =>
+      $composableBuilder(column: $table.takenAt, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get nextRetryAt => $composableBuilder(
+    column: $table.nextRetryAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$PendingPhotoUploadsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PendingPhotoUploadsTable,
+          PendingPhotoUpload,
+          $$PendingPhotoUploadsTableFilterComposer,
+          $$PendingPhotoUploadsTableOrderingComposer,
+          $$PendingPhotoUploadsTableAnnotationComposer,
+          $$PendingPhotoUploadsTableCreateCompanionBuilder,
+          $$PendingPhotoUploadsTableUpdateCompanionBuilder,
+          (
+            PendingPhotoUpload,
+            BaseReferences<
+              _$AppDatabase,
+              $PendingPhotoUploadsTable,
+              PendingPhotoUpload
+            >,
+          ),
+          PendingPhotoUpload,
+          PrefetchHooks Function()
+        > {
+  $$PendingPhotoUploadsTableTableManager(
+    _$AppDatabase db,
+    $PendingPhotoUploadsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PendingPhotoUploadsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PendingPhotoUploadsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PendingPhotoUploadsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> localFilePath = const Value.absent(),
+                Value<String> originalFilename = const Value.absent(),
+                Value<String?> routeId = const Value.absent(),
+                Value<String?> localRecordingId = const Value.absent(),
+                Value<double?> lon = const Value.absent(),
+                Value<double?> lat = const Value.absent(),
+                Value<int> tzOffsetMinutes = const Value.absent(),
+                Value<String?> takenAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<DateTime?> nextRetryAt = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingPhotoUploadsCompanion(
+                id: id,
+                localFilePath: localFilePath,
+                originalFilename: originalFilename,
+                routeId: routeId,
+                localRecordingId: localRecordingId,
+                lon: lon,
+                lat: lat,
+                tzOffsetMinutes: tzOffsetMinutes,
+                takenAt: takenAt,
+                status: status,
+                attempts: attempts,
+                nextRetryAt: nextRetryAt,
+                lastError: lastError,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String localFilePath,
+                required String originalFilename,
+                Value<String?> routeId = const Value.absent(),
+                Value<String?> localRecordingId = const Value.absent(),
+                Value<double?> lon = const Value.absent(),
+                Value<double?> lat = const Value.absent(),
+                Value<int> tzOffsetMinutes = const Value.absent(),
+                Value<String?> takenAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<DateTime?> nextRetryAt = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingPhotoUploadsCompanion.insert(
+                id: id,
+                localFilePath: localFilePath,
+                originalFilename: originalFilename,
+                routeId: routeId,
+                localRecordingId: localRecordingId,
+                lon: lon,
+                lat: lat,
+                tzOffsetMinutes: tzOffsetMinutes,
+                takenAt: takenAt,
+                status: status,
+                attempts: attempts,
+                nextRetryAt: nextRetryAt,
+                lastError: lastError,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PendingPhotoUploadsTable, PendingPhotoUpload>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PendingPhotoUploadsTable,
+                    PendingPhotoUpload
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PendingPhotoUploadsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PendingPhotoUploadsTable,
+      PendingPhotoUpload,
+      $$PendingPhotoUploadsTableFilterComposer,
+      $$PendingPhotoUploadsTableOrderingComposer,
+      $$PendingPhotoUploadsTableAnnotationComposer,
+      $$PendingPhotoUploadsTableCreateCompanionBuilder,
+      $$PendingPhotoUploadsTableUpdateCompanionBuilder,
+      (
+        PendingPhotoUpload,
+        BaseReferences<
+          _$AppDatabase,
+          $PendingPhotoUploadsTable,
+          PendingPhotoUpload
+        >,
+      ),
+      PendingPhotoUpload,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedRoutePhotosTableCreateCompanionBuilder =
+    CachedRoutePhotosCompanion Function({
+      required String id,
+      required String routeId,
+      required String payloadJson,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$CachedRoutePhotosTableUpdateCompanionBuilder =
+    CachedRoutePhotosCompanion Function({
+      Value<String> id,
+      Value<String> routeId,
+      Value<String> payloadJson,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$CachedRoutePhotosTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedRoutePhotosTable> {
+  $$CachedRoutePhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get routeId => $composableBuilder(
+    column: $table.routeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedRoutePhotosTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedRoutePhotosTable> {
+  $$CachedRoutePhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get routeId => $composableBuilder(
+    column: $table.routeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedRoutePhotosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedRoutePhotosTable> {
+  $$CachedRoutePhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get routeId =>
+      $composableBuilder(column: $table.routeId, builder: (column) => column);
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$CachedRoutePhotosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedRoutePhotosTable,
+          CachedRoutePhoto,
+          $$CachedRoutePhotosTableFilterComposer,
+          $$CachedRoutePhotosTableOrderingComposer,
+          $$CachedRoutePhotosTableAnnotationComposer,
+          $$CachedRoutePhotosTableCreateCompanionBuilder,
+          $$CachedRoutePhotosTableUpdateCompanionBuilder,
+          (
+            CachedRoutePhoto,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedRoutePhotosTable,
+              CachedRoutePhoto
+            >,
+          ),
+          CachedRoutePhoto,
+          PrefetchHooks Function()
+        > {
+  $$CachedRoutePhotosTableTableManager(
+    _$AppDatabase db,
+    $CachedRoutePhotosTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedRoutePhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedRoutePhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedRoutePhotosTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> routeId = const Value.absent(),
+                Value<String> payloadJson = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedRoutePhotosCompanion(
+                id: id,
+                routeId: routeId,
+                payloadJson: payloadJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String routeId,
+                required String payloadJson,
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedRoutePhotosCompanion.insert(
+                id: id,
+                routeId: routeId,
+                payloadJson: payloadJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CachedRoutePhotosTable, CachedRoutePhoto>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CachedRoutePhotosTable,
+                    CachedRoutePhoto
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedRoutePhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedRoutePhotosTable,
+      CachedRoutePhoto,
+      $$CachedRoutePhotosTableFilterComposer,
+      $$CachedRoutePhotosTableOrderingComposer,
+      $$CachedRoutePhotosTableAnnotationComposer,
+      $$CachedRoutePhotosTableCreateCompanionBuilder,
+      $$CachedRoutePhotosTableUpdateCompanionBuilder,
+      (
+        CachedRoutePhoto,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedRoutePhotosTable,
+          CachedRoutePhoto
+        >,
+      ),
+      CachedRoutePhoto,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedStatsSnapshotsTableCreateCompanionBuilder =
+    CachedStatsSnapshotsCompanion Function({
+      required String cacheKey,
+      required String scope,
+      Value<int?> year,
+      required String payloadJson,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$CachedStatsSnapshotsTableUpdateCompanionBuilder =
+    CachedStatsSnapshotsCompanion Function({
+      Value<String> cacheKey,
+      Value<String> scope,
+      Value<int?> year,
+      Value<String> payloadJson,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$CachedStatsSnapshotsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedStatsSnapshotsTable> {
+  $$CachedStatsSnapshotsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get cacheKey => $composableBuilder(
+    column: $table.cacheKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedStatsSnapshotsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedStatsSnapshotsTable> {
+  $$CachedStatsSnapshotsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get cacheKey => $composableBuilder(
+    column: $table.cacheKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedStatsSnapshotsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedStatsSnapshotsTable> {
+  $$CachedStatsSnapshotsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get cacheKey =>
+      $composableBuilder(column: $table.cacheKey, builder: (column) => column);
+
+  GeneratedColumn<String> get scope =>
+      $composableBuilder(column: $table.scope, builder: (column) => column);
+
+  GeneratedColumn<int> get year =>
+      $composableBuilder(column: $table.year, builder: (column) => column);
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$CachedStatsSnapshotsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedStatsSnapshotsTable,
+          CachedStatsSnapshot,
+          $$CachedStatsSnapshotsTableFilterComposer,
+          $$CachedStatsSnapshotsTableOrderingComposer,
+          $$CachedStatsSnapshotsTableAnnotationComposer,
+          $$CachedStatsSnapshotsTableCreateCompanionBuilder,
+          $$CachedStatsSnapshotsTableUpdateCompanionBuilder,
+          (
+            CachedStatsSnapshot,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedStatsSnapshotsTable,
+              CachedStatsSnapshot
+            >,
+          ),
+          CachedStatsSnapshot,
+          PrefetchHooks Function()
+        > {
+  $$CachedStatsSnapshotsTableTableManager(
+    _$AppDatabase db,
+    $CachedStatsSnapshotsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedStatsSnapshotsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedStatsSnapshotsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CachedStatsSnapshotsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> cacheKey = const Value.absent(),
+                Value<String> scope = const Value.absent(),
+                Value<int?> year = const Value.absent(),
+                Value<String> payloadJson = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedStatsSnapshotsCompanion(
+                cacheKey: cacheKey,
+                scope: scope,
+                year: year,
+                payloadJson: payloadJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String cacheKey,
+                required String scope,
+                Value<int?> year = const Value.absent(),
+                required String payloadJson,
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedStatsSnapshotsCompanion.insert(
+                cacheKey: cacheKey,
+                scope: scope,
+                year: year,
+                payloadJson: payloadJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CachedStatsSnapshotsTable, CachedStatsSnapshot>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CachedStatsSnapshotsTable,
+                    CachedStatsSnapshot
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedStatsSnapshotsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedStatsSnapshotsTable,
+      CachedStatsSnapshot,
+      $$CachedStatsSnapshotsTableFilterComposer,
+      $$CachedStatsSnapshotsTableOrderingComposer,
+      $$CachedStatsSnapshotsTableAnnotationComposer,
+      $$CachedStatsSnapshotsTableCreateCompanionBuilder,
+      $$CachedStatsSnapshotsTableUpdateCompanionBuilder,
+      (
+        CachedStatsSnapshot,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedStatsSnapshotsTable,
+          CachedStatsSnapshot
+        >,
+      ),
+      CachedStatsSnapshot,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6758,4 +9108,10 @@ class $AppDatabaseManager {
       $$RecordedPointsTableTableManager(_db, _db.recordedPoints);
   $$PendingRouteUploadsTableTableManager get pendingRouteUploads =>
       $$PendingRouteUploadsTableTableManager(_db, _db.pendingRouteUploads);
+  $$PendingPhotoUploadsTableTableManager get pendingPhotoUploads =>
+      $$PendingPhotoUploadsTableTableManager(_db, _db.pendingPhotoUploads);
+  $$CachedRoutePhotosTableTableManager get cachedRoutePhotos =>
+      $$CachedRoutePhotosTableTableManager(_db, _db.cachedRoutePhotos);
+  $$CachedStatsSnapshotsTableTableManager get cachedStatsSnapshots =>
+      $$CachedStatsSnapshotsTableTableManager(_db, _db.cachedStatsSnapshots);
 }

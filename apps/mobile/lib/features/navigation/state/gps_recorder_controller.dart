@@ -9,6 +9,7 @@ import '../../../shared/db/daos/recordings_dao.dart';
 import '../../../shared/platform/recorder_service.dart';
 import '../../auth/model/auth_models.dart';
 import '../../auth/state/auth_controller.dart';
+import '../../photos/state/photo_upload_queue.dart';
 import '../../routes/state/routes_list_controller.dart';
 import '../model/recording_models.dart';
 import 'recording_draft_actions.dart';
@@ -281,6 +282,7 @@ class GpsRecorderController extends Notifier<RecordingState> {
       ref
           .read(routesListControllerProvider.notifier)
           .upsertRouteInList(outcome.createdRoute!);
+      unawaited(ref.read(photoUploadQueueProvider.notifier).flushPending());
     }
     return outcome;
   }
@@ -303,6 +305,9 @@ class GpsRecorderController extends Notifier<RecordingState> {
         final routesNotifier = ref.read(routesListControllerProvider.notifier);
         for (final route in synced) {
           routesNotifier.upsertRouteInList(route);
+        }
+        if (synced.isNotEmpty) {
+          unawaited(ref.read(photoUploadQueueProvider.notifier).flushPending());
         }
       }
       return synced.length;

@@ -34,6 +34,8 @@ class MapTopOverlay extends StatelessWidget {
     required this.onRetryMapConfig,
     this.recoveredSession,
     this.onOpenRecoveredSession,
+    this.plannerError,
+    this.onDismissPlannerError,
   });
 
   final bool searchSheetOpen;
@@ -56,6 +58,8 @@ class MapTopOverlay extends StatelessWidget {
   final VoidCallback onRetryMapConfig;
   final RecoveredRecordingSession? recoveredSession;
   final VoidCallback? onOpenRecoveredSession;
+  final String? plannerError;
+  final VoidCallback? onDismissPlannerError;
 
   Widget _centered(Widget child) {
     return Align(
@@ -113,6 +117,17 @@ class MapTopOverlay extends StatelessWidget {
               ),
             ),
           ],
+        ],
+        if (plannerError != null) ...[
+          const SizedBox(height: 10),
+          _centered(
+            RidgeInlineBanner(
+              message: plannerError!,
+              tone: RidgeTone.warning,
+              actionLabel: onDismissPlannerError != null ? 'Zamknij' : null,
+              onAction: onDismissPlannerError,
+            ),
+          ),
         ],
         if (recoveredSession != null && onOpenRecoveredSession != null) ...[
           const SizedBox(height: 10),

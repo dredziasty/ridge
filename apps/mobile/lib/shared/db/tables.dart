@@ -125,3 +125,47 @@ class PendingRouteUploads extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// Persistent offline queue for field camera & gallery photos awaiting `POST /routes/{id}/photos`.
+class PendingPhotoUploads extends Table {
+  TextColumn get id => text()();
+  TextColumn get localFilePath => text()();
+  TextColumn get originalFilename => text()();
+  TextColumn get routeId => text().nullable()();
+  TextColumn get localRecordingId => text().nullable()();
+  RealColumn get lon => real().nullable()();
+  RealColumn get lat => real().nullable()();
+  IntColumn get tzOffsetMinutes => integer().withDefault(const Constant(0))();
+  TextColumn get takenAt => text().nullable()();
+  TextColumn get status => text().withDefault(const Constant('queued'))();
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+  DateTimeColumn get nextRetryAt => dateTime().nullable()();
+  TextColumn get lastError => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Offline-cached server photo metadata per route so galleries and map pins work offline.
+class CachedRoutePhotos extends Table {
+  TextColumn get id => text()();
+  TextColumn get routeId => text()();
+  TextColumn get payloadJson => text()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Offline-cached `GET /routes/stats` JSON snapshots keyed by `(scope, year)`.
+class CachedStatsSnapshots extends Table {
+  TextColumn get cacheKey => text()();
+  TextColumn get scope => text()();
+  IntColumn get year => integer().nullable()();
+  TextColumn get payloadJson => text()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {cacheKey};
+}

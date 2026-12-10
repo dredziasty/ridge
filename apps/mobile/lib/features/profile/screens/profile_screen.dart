@@ -8,8 +8,11 @@ import '../../../shared/ui/ui.dart';
 import '../../auth/model/auth_models.dart';
 import '../../auth/state/auth_controller.dart';
 import '../../map/state/offline_pack_manager.dart';
+import '../../photos/model/photo_models.dart';
 import '../../updates/state/update_controller.dart';
 import '../../updates/widgets/update_section_card.dart';
+import '../state/sync_queue_controller.dart';
+import '../widgets/profile_nav_entry_card.dart';
 import '../widgets/theme_selector_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -56,6 +59,7 @@ class ProfileScreen extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final themeMode = ref.watch(themeModeProvider);
     final offlineState = ref.watch(offlinePackManagerProvider);
+    final syncState = ref.watch(syncQueueControllerProvider);
     final installedInfo = ref.watch(
       updateControllerProvider.select((state) => state.installedInfo),
     );
@@ -194,10 +198,20 @@ class ProfileScreen extends ConsumerWidget {
                         ref.read(themeModeProvider.notifier).setThemeMode(mode),
                   ),
                   const SizedBox(height: RidgeTokens.spaceLg),
-                  _OfflineMapsEntryCard(
-                    packCount: offlineState.readyCount,
-                    formattedSize: offlineState.formattedTotalSize,
+                  ProfileNavEntryCard(
+                    title: 'Mapy offline',
+                    subtitle: offlineState.readyCount == 0
+                        ? 'Brak pobranych korytarzy tras'
+                        : '${offlineState.readyCount} ${offlineState.readyCount == 1 ? 'pakiet' : (offlineState.readyCount <= 4 ? 'pakiety' : 'pakietów')} · ${offlineState.formattedTotalSize}',
+                    monospaceSubtitle: offlineState.readyCount > 0,
                     onTap: () => context.push(AppRoutes.offlinePacks),
+                  ),
+                  const SizedBox(height: RidgeTokens.spaceLg),
+                  ProfileNavEntryCard(
+                    title: 'Kolejka synchronizacji',
+                    subtitle: _formatSyncSubtitle(syncState),
+                    monospaceSubtitle: !syncState.isEmpty,
+                    onTap: () => context.push(AppRoutes.syncQueue),
                   ),
                   const SizedBox(height: RidgeTokens.spaceLg),
                   const UpdateSectionCard(),
@@ -226,74 +240,22 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
   }
-}
 
-class _OfflineMapsEntryCard extends StatelessWidget {
-  const _OfflineMapsEntryCard({
-    required this.packCount,
-    required this.formattedSize,
-    required this.onTap,
-  });
-
-  final int packCount;
-  final String formattedSize;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.ridgeTokens;
-    final textTheme = Theme.of(context).textTheme;
-    final subtitle = packCount == 0
-        ? 'Brak pobranych korytarzy tras'
-        : '$packCount ${packCount == 1 ? 'pakiet' : (packCount <= 4 ? 'pakiety' : 'pakietów')} · $formattedSize';
-
-    return Material(
-      color: tokens.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(RidgeTokens.radiusLg),
-        side: BorderSide(color: tokens.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.all(RidgeTokens.spaceLg),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Mapy offline', style: textTheme.titleMedium),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: packCount > 0
-                            ? tokens.telemetryStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: tokens.inkSecondary,
-                              )
-                            : textTheme.bodySmall?.copyWith(
-                                color: tokens.inkMuted,
-                              ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: tokens.inkMuted,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+  static String _formatSyncSubtitle(SyncQueueState state) {
+    if (state.isEmpty) return 'Wszystko wysłane';
+    final parts = <String>[];
+    final routes = state.pendingRoutes.length;
+    if (routes > 0) {
+      parts.add(
+        routes == 1
+            ? '1 trasa'
+            : (routes <= 4 ? '$routes trasy' : '$routes tras'),
+      );
+    }
+    final photos = state.pendingPhotos.length;
+    if (photos > 0) {
+      parts.add(formatPhotoCountPolish(photos));
+    }
+    return parts.join(' · ');
   }
 }

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/auth/model/auth_models.dart';
 import '../features/auth/state/auth_controller.dart';
 import '../features/navigation/state/gps_recorder_controller.dart';
+import '../features/photos/state/photo_upload_queue.dart';
 import '../features/routes/state/gpx_import_controller.dart';
 import '../features/updates/state/update_controller.dart';
 import '../shared/api/api_client.dart';
@@ -67,6 +68,8 @@ class _RidgeAppState extends ConsumerState<RidgeApp>
                 .read(gpsRecorderControllerProvider.notifier)
                 .flushPendingUploads(),
           );
+          unawaited(ref.read(photoUploadQueueProvider.notifier).flushPending());
+          unawaited(ref.read(photoUploadQueueProvider.notifier).flushPending());
         }
       case AppLifecycleState.detached:
         realtime.stop();
