@@ -173,11 +173,61 @@ class LiveElevationPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
 
+    final maxLabelW = math.min(190.0, geometry.plotWidth * 0.48);
+    final labelOrder = List<PlottedPoi>.of(plottedPois)
+      ..sort((a, b) {
+        final aSnap = scrubPreview?.snappedPoi?.id == a.poi.id ? 0 : 1;
+        final bSnap = scrubPreview?.snappedPoi?.id == b.poi.id ? 0 : 1;
+        if (aSnap != bSnap) return aSnap.compareTo(bSnap);
+        return a.poi.priorityRank.compareTo(b.poi.priorityRank);
+      });
+    final placedSpans = <(double, double)>[];
+    final placedLabels = <String, ({TextPainter tp, double lx})>{};
+
+    for (final item in labelOrder) {
+      final isSnapped = scrubPreview?.snappedPoi?.id == item.poi.id;
+      final tp = _layoutPoiLabel(
+        name: item.poi.name,
+        elevationM: item.poi.elevationM,
+        maxWidth: maxLabelW,
+        textScaler: effectiveScaler,
+        style: TextStyle(
+          fontFamily: RidgeTokens.sansFamily,
+          fontSize: 11,
+          fontWeight: isSnapped ? FontWeight.w600 : FontWeight.w500,
+          color: isSnapped ? tokens.ink : tokens.inkSecondary,
+        ),
+      );
+      final lx = (item.x - tp.width / 2)
+          .clamp(padLeft, math.max(padLeft, plotRight - tp.width))
+          .toDouble();
+      final rx = lx + tp.width;
+      final collides = placedSpans.any((s) => lx < s.$2 + 8 && rx > s.$1 - 8);
+      if (!collides) {
+        placedSpans.add((lx, rx));
+        placedLabels[item.poi.id] = (tp: tp, lx: lx);
+      }
+    }
+
     for (final item in plottedPois) {
       final iy = mapY(item.y);
       final color = poiToneColor(item.poi.kind, tokens);
       final shape = poiShapeForKind(item.poi.kind);
       final isSnapped = scrubPreview?.snappedPoi?.id == item.poi.id;
+      final placed = placedLabels[item.poi.id];
+
+      if (placed != null && iy > padTop + 4) {
+        _drawDashed(
+          canvas,
+          Offset(item.x, padTop - 4),
+          Offset(item.x, iy - 6),
+          Paint()
+            ..color = color.withValues(alpha: isSnapped ? 0.9 : 0.45)
+            ..strokeWidth = 1.0,
+          dash: 2,
+          gap: 2,
+        );
+      }
 
       drawPoiMarker(
         canvas,
@@ -188,26 +238,8 @@ class LiveElevationPainter extends CustomPainter {
         strokePaint,
       );
 
-      if (item.showLabel) {
-        final labelTp = TextPainter(
-          text: TextSpan(
-            text: item.shortLabel,
-            style: TextStyle(
-              fontFamily: RidgeTokens.sansFamily,
-              fontSize: 11,
-              fontWeight: isSnapped ? FontWeight.w600 : FontWeight.w500,
-              color: isSnapped ? tokens.ink : tokens.inkSecondary,
-            ),
-          ),
-          textDirection: TextDirection.ltr,
-          textScaler: effectiveScaler,
-          maxLines: 1,
-        )..layout(maxWidth: 128);
-        final lx = (item.x - labelTp.width / 2).clamp(
-          padLeft,
-          plotRight - labelTp.width,
-        );
-        labelTp.paint(canvas, Offset(lx, 4));
+      if (placed != null) {
+        placed.tp.paint(canvas, Offset(placed.lx, 4));
       }
     }
 
@@ -286,4 +318,32 @@ void _drawDashed(
     canvas.drawLine(start + dir * dist, start + dir * segEnd, paint);
     dist += dash + gap;
   }
+}
+
+TextPainter _layoutPoiLabel({
+  required String name,
+  required int? elevationM,
+  required double maxWidth,
+  required TextScaler textScaler,
+  required TextStyle style,
+}) {
+  final suffix = elevationM != null ? ' ${elevationM}m' : '';
+  final candidates = <String>[
+    '$name$suffix',
+    if (name.length > 13) '${name.substring(0, 12)}…$suffix',
+    if (name.length > 9) '${name.substring(0, 8)}…$suffix',
+    if (name.length > 6) '${name.substring(0, 5)}…$suffix',
+  ];
+  TextPainter? last;
+  for (final text in candidates) {
+    final tp = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+      maxLines: 1,
+    )..layout();
+    last = tp;
+    if (tp.width <= maxWidth) return tp;
+  }
+  return last!..layout(maxWidth: maxWidth);
 }

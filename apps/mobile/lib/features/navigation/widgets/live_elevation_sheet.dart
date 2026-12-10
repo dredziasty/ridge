@@ -49,15 +49,14 @@ class LiveElevationSheet extends StatelessWidget {
         ),
         border: Border(top: BorderSide(color: tokens.line)),
       ),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(RidgeTokens.radiusLg),
-        ),
+      child: SafeArea(
+        top: false,
+        left: false,
+        right: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _ProgressHairline(fraction: progress.progressFraction),
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _hasProfile ? onToggleExpanded : null,
@@ -72,7 +71,7 @@ class LiveElevationSheet extends StatelessWidget {
                     }
                   : null,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 6, 6, 8),
+                padding: const EdgeInsets.fromLTRB(16, 8, 6, 8),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -80,12 +79,18 @@ class LiveElevationSheet extends StatelessWidget {
                       Container(
                         width: 32,
                         height: 3,
-                        margin: const EdgeInsets.only(bottom: 6),
+                        margin: const EdgeInsets.only(bottom: 8),
                         decoration: BoxDecoration(
                           color: tokens.lineStrong,
                           borderRadius: BorderRadius.circular(999),
                         ),
                       ),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 10, bottom: 8),
+                      child: _ProgressHairline(
+                        fraction: progress.progressFraction,
+                      ),
+                    ),
                     Row(
                       children: [
                         Expanded(
@@ -153,24 +158,27 @@ class _ProgressHairline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.ridgeTokens;
-    return SizedBox(
-      height: 3,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth * fraction.clamp(0.0, 1.0);
-          return Stack(
-            children: [
-              Positioned.fill(child: ColoredBox(color: tokens.lineSubtle)),
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                width: width,
-                child: ColoredBox(color: tokens.accent),
-              ),
-            ],
-          );
-        },
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(999),
+      child: SizedBox(
+        height: 3,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth * fraction.clamp(0.0, 1.0);
+            return Stack(
+              children: [
+                Positioned.fill(child: ColoredBox(color: tokens.lineSubtle)),
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: width,
+                  child: ColoredBox(color: tokens.accent),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

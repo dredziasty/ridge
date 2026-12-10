@@ -43,7 +43,7 @@ class LiveElevationHeader extends StatelessWidget {
         const SizedBox(height: 2),
         if (nextPoi != null)
           Wrap(
-            spacing: 8,
+            spacing: 6,
             runSpacing: 2,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
@@ -56,6 +56,7 @@ class LiveElevationHeader extends StatelessWidget {
                   color: tokens.inkSecondary,
                 ),
               ),
+              _MutedDot(color: tokens.inkMuted),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -74,6 +75,7 @@ class LiveElevationHeader extends StatelessWidget {
                   ),
                 ],
               ),
+              _MutedDot(color: tokens.inkMuted),
               Text(
                 formatDuration(nextPoi.estimatedMinutesAhead),
                 style: tokens.telemetryStyle(
@@ -115,7 +117,7 @@ class LiveElevationHeader extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Wrap(
-          spacing: 8,
+          spacing: 6,
           runSpacing: 2,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
@@ -124,6 +126,7 @@ class LiveElevationHeader extends StatelessWidget {
               style: tokens.telemetryStyle(fontSize: 12, color: tokens.ink),
             ),
             if (sp.isAhead) ...[
+              _MutedDot(color: tokens.inkMuted),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -142,6 +145,7 @@ class LiveElevationHeader extends StatelessWidget {
                   ),
                 ],
               ),
+              _MutedDot(color: tokens.inkMuted),
               Text(
                 '${formatDuration(sp.estimatedMinutes)} · ${formatClockHm(sp.eta)}',
                 style: tokens.telemetryStyle(
@@ -149,14 +153,29 @@ class LiveElevationHeader extends StatelessWidget {
                   color: tokens.inkMuted,
                 ),
               ),
-            ] else
+            ] else ...[
+              _MutedDot(color: tokens.inkMuted),
               Text(
                 'Przebyty odcinek',
                 style: textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
               ),
+            ],
           ],
         ),
       ],
+    );
+  }
+}
+
+class _MutedDot extends StatelessWidget {
+  const _MutedDot({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Text('·', style: TextStyle(fontSize: 12, color: color)),
     );
   }
 }

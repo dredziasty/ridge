@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../shared/ui/ui.dart';
+import '../../navigation/state/gps_recorder_controller.dart';
 import '../model/route_models.dart';
+import '../state/gpx_import_controller.dart';
 import '../state/routes_list_controller.dart';
 import '../widgets/route_card.dart';
 
@@ -37,10 +39,33 @@ class _RoutesListScreenState extends ConsumerState<RoutesListScreen> {
     context.push('${AppRoutes.routes}/${Uri.encodeComponent(route.id)}');
   }
 
+  Future<void> _importGpx() async {
+    final loaded = await ref
+        .read(gpxImportControllerProvider.notifier)
+        .pickAndPreviewGpx();
+    if (loaded && mounted) {
+      context.go(AppRoutes.map);
+    } else if (mounted) {
+      final err = ref.read(gpxImportControllerProvider).errorMessage;
+      if (err != null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(err)));
+        ref.read(gpxImportControllerProvider.notifier).clearError();
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(routesListControllerProvider);
     final notifier = ref.read(routesListControllerProvider.notifier);
+    final pendingUploads = ref.watch(
+      gpsRecorderControllerProvider.select((s) => s.pendingUploadCount),
+    );
+    final isSyncingUploads = ref.watch(
+      gpsRecorderControllerProvider.select((s) => s.isSyncingUploads),
+    );
     final tokens = context.ridgeTokens;
     final textTheme = Theme.of(context).textTheme;
     final visible = state.visibleRoutes;
@@ -60,6 +85,12 @@ class _RoutesListScreenState extends ConsumerState<RoutesListScreen> {
                 ),
               ),
             ),
+          IconButton(
+            onPressed: _importGpx,
+            tooltip: 'Importuj GPX',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            icon: Icon(Icons.file_open_outlined, color: tokens.inkSecondary),
+          ),
           IconButton(
             onPressed: state.isRefreshing ? null : () => notifier.refresh(),
             tooltip: 'Odśwież listę tras',
@@ -180,6 +211,20 @@ class _RoutesListScreenState extends ConsumerState<RoutesListScreen> {
               ),
             ),
             const SizedBox(height: 6),
+            if (pendingUploads > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: RidgeInlineBanner(
+                  message: 'Oczekuje na wysłanie: $pendingUploads',
+                  tone: RidgeTone.info,
+                  actionLabel: isSyncingUploads ? 'Wysyłanie…' : 'Wyślij',
+                  onAction: isSyncingUploads
+                      ? null
+                      : () => ref
+                            .read(gpsRecorderControllerProvider.notifier)
+                            .flushPendingUploads(),
+                ),
+              ),
             if (state.errorMessage != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),

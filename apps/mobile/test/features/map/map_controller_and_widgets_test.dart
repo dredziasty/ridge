@@ -462,7 +462,11 @@ void main() {
         addTearDown(location.dispose);
 
         final db = AppDatabase.forTesting(NativeDatabase.memory());
-        addTearDown(db.close);
+        addTearDown(() async {
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump(const Duration(milliseconds: 10));
+          await db.close();
+        });
 
         await tester.pumpWidget(
           ProviderScope(

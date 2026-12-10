@@ -10,6 +10,7 @@ import '../../map/model/map_style_builder.dart';
 import '../../map/state/map_controller.dart';
 import '../../navigation/state/active_nav_controller.dart';
 import '../model/route_detail_models.dart';
+import '../state/gpx_import_controller.dart';
 import '../state/route_detail_controller.dart';
 import '../widgets/route_actions_section.dart';
 import '../widgets/route_detail_dialogs.dart';
@@ -286,6 +287,23 @@ class RouteDetailScreen extends ConsumerWidget {
                         ),
                         onCopyRoute: () =>
                             copyRouteWithFeedback(context, notifier: notifier),
+                        onExportGpx: () async {
+                          try {
+                            await ref
+                                .read(gpxImportControllerProvider.notifier)
+                                .exportSavedRoute(route);
+                          } catch (_) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Nie udało się wyeksportować pliku GPX.',
+                                  ),
+                                ),
+                              );
+                            }
+                          }
+                        },
                         onDeleteRoute: () => confirmAndDeleteOrLeaveRoute(
                           context,
                           route: route,

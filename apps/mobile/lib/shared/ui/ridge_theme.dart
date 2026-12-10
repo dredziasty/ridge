@@ -224,6 +224,23 @@ abstract final class RidgeTheme {
           ),
         ),
       ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return tokens.onAccent;
+          return isDark ? tokens.inkSecondary : tokens.inkMuted;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return tokens.accent;
+          return tokens.surface;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return Colors.transparent;
+          return tokens.inkMuted;
+        }),
+        trackOutlineWidth: WidgetStateProperty.resolveWith((states) {
+          return states.contains(WidgetState.selected) ? 0.0 : 1.5;
+        }),
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: tokens.elevated,
         contentTextStyle: textTheme.bodyMedium?.copyWith(color: tokens.ink),

@@ -9,7 +9,11 @@ import '../../../shared/platform/location_adapter.dart';
 import '../../auth/model/auth_models.dart';
 import '../../auth/state/auth_controller.dart';
 import '../../navigation/state/active_nav_controller.dart';
+import '../../navigation/state/gps_recorder_controller.dart';
 import '../../navigation/widgets/live_elevation_sheet.dart';
+import '../../navigation/widgets/recording_cockpit.dart';
+import '../../navigation/widgets/recording_flow_helpers.dart';
+import '../../routes/state/gpx_import_controller.dart';
 import '../model/map_style_builder.dart';
 import '../state/map_controller.dart';
 import '../widgets/layer_selector_sheet.dart';
@@ -20,7 +24,7 @@ import '../widgets/map_top_overlay.dart';
 import '../widgets/place_search_sheet.dart';
 
 /// Full-bleed MapLibre Native map tab with basemaps, vector trails, GPS/compass,
-/// place search, and active follow-route mountain navigation.
+/// place search, active follow-route navigation, and background GPS recording.
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
 
@@ -31,6 +35,17 @@ class MapScreen extends ConsumerStatefulWidget {
 class _MapScreenState extends ConsumerState<MapScreen> {
   int _northResetSeq = 0;
   bool _searchSheetOpen = false;
+  bool _gpxSheetOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(gpxImportControllerProvider).hasPendingImport) {
+        unawaited(_presentPendingGpxImport());
+      }
+    });
+  }
 
   void _openLayersSheet() {
     final mapState = ref.read(mapControllerProvider);
@@ -57,12 +72,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             trailsAvailable: mapState.trailsAvailable,
             isLoading: mapState.isLoadingConfig,
             errorMessage: mapState.configError,
-            onSelectBasemap: (id) {
-              notifier.selectBasemap(id);
-            },
-            onToggleVectorTrails: (visible) {
-              notifier.setShowVectorTrails(visible);
-            },
+            onSelectBasemap: notifier.selectBasemap,
+            onToggleVectorTrails: notifier.setShowVectorTrails,
             onRetryLoad: notifier.loadMapConfig,
           );
         },
@@ -87,9 +98,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         ),
       );
     } finally {
-      if (mounted) {
-        setState(() => _searchSheetOpen = false);
-      }
+      if (mounted) setState(() => _searchSheetOpen = false);
+    }
+  }
+
+  Future<void> _presentPendingGpxImport() async {
+    final track = ref.read(gpxImportControllerProvider).pendingTrack;
+    if (track == null || _gpxSheetOpen || !mounted) return;
+    _gpxSheetOpen = true;
+    try {
+      await openGpxImportSheet(context, ref, track);
+    } finally {
+      _gpxSheetOpen = false;
     }
   }
 
@@ -109,11 +129,29 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<GpxImportState>(gpxImportControllerProvider, (prev, next) {
+      if (next.pendingTrack != null &&
+          prev?.pendingTrack != next.pendingTrack &&
+          !_gpxSheetOpen) {
+        unawaited(Future.microtask(_presentPendingGpxImport));
+      }
+      if (next.errorMessage != null &&
+          prev?.errorMessage != next.errorMessage &&
+          mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(next.errorMessage!)));
+        ref.read(gpxImportControllerProvider.notifier).clearError();
+      }
+    });
+
     final auth = ref.watch(authControllerProvider);
     final mapState = ref.watch(mapControllerProvider);
     final activeNav = ref.watch(activeNavControllerProvider);
+    final recState = ref.watch(gpsRecorderControllerProvider);
     final notifier = ref.read(mapControllerProvider.notifier);
     final navNotifier = ref.read(activeNavControllerProvider.notifier);
+    final recNotifier = ref.read(gpsRecorderControllerProvider.notifier);
     final canvasBuilder = ref.watch(mapCanvasBuilderProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -142,6 +180,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 latestFix: mapState.latestFix,
                 selectedPlace: mapState.selectedPlace,
                 activeRouteOverlay: mapState.activeRouteOverlay,
+                recordedTrackCoords: recState.trackCoords,
                 navScrubCoord: activeNav.scrubPreview?.targetCoord,
                 flyToRequest: mapState.flyToRequest,
                 fitBoundsRequest: mapState.fitBoundsRequest,
@@ -189,6 +228,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     activeNav: activeNav,
                     selectedPlace: mapState.selectedPlace,
                     activeRouteOverlay: mapState.activeRouteOverlay,
+                    recoveredSession: recState.recoveredSession,
+                    onOpenRecoveredSession: recState.recoveredSession != null
+                        ? () => handleRecoveredSessionDialog(
+                            context,
+                            ref,
+                            recState.recoveredSession!,
+                          )
+                        : null,
                     locationNotice: mapState.locationNotice,
                     needsSettingsAction: needsSettingsAction,
                     configError: mapState.configError,
@@ -197,7 +244,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     onClearPlace: notifier.clearSelectedPlace,
                     onOpenRouteDetail: () {
                       final overlay = mapState.activeRouteOverlay;
-                      if (overlay != null) {
+                      if (overlay != null &&
+                          overlay.routeId != '__gpx_preview__') {
                         context.push(AppRoutes.routeDetail(overlay.routeId));
                       }
                     },
@@ -224,15 +272,37 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Expanded(
-                        child: Align(
-                          alignment: Alignment.bottomLeft,
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 12),
-                            child: MapAttributionPill(
-                              attribution:
-                                  mapState.activeBasemap?.attribution ?? '',
-                              onTap: _openLayersSheet,
-                            ),
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (recState.isActive)
+                                RecordingCockpit(
+                                  state: recState,
+                                  onPause: recNotifier.pauseRecording,
+                                  onResume: recNotifier.resumeRecording,
+                                  onStop: () =>
+                                      handleStopRecordingFlow(context, ref),
+                                )
+                              else
+                                RecordingStartButton(
+                                  onPressed: () =>
+                                      handleStartRecordingFlow(context, ref),
+                                  onLongPress: () => handleStartRecordingFlow(
+                                    context,
+                                    ref,
+                                    forceShowSheet: true,
+                                  ),
+                                ),
+                              const SizedBox(height: 8),
+                              MapAttributionPill(
+                                attribution:
+                                    mapState.activeBasemap?.attribution ?? '',
+                                onTap: _openLayersSheet,
+                              ),
+                            ],
                           ),
                         ),
                       ),

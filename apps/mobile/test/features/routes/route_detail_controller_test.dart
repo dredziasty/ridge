@@ -70,6 +70,15 @@ class _FakeRoutesApi implements RoutesApi {
   }
 
   @override
+  Future<RouteSummary> createRoute(CreateRouteRequestDto request) async =>
+      detailResponse!.summary;
+
+  @override
+  Future<RouteSummary> createRouteFromRawPayload(
+    Map<String, dynamic> payload,
+  ) async => detailResponse!.summary;
+
+  @override
   Future<RouteSummary> updateRouteMeta(
     String routeId,
     UpdateRouteMetaPatch patch,

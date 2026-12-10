@@ -95,7 +95,7 @@ class OffRouteBanner extends StatelessWidget {
                             style: tokens.telemetryStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white.withValues(alpha: 0.92),
+                              color: Colors.white,
                             ),
                           ),
                         ],

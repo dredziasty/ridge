@@ -260,6 +260,7 @@ class RoutesDao {
       await _db.delete(_db.routePlaces).go();
       await _db.delete(_db.offlinePacks).go();
       await _db.delete(_db.cachedMapConfig).go();
+      await _db.delete(_db.pendingRouteUploads).go();
     });
   }
 }

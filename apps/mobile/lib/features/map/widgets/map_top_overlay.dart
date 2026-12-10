@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/ui/ui.dart';
 import '../../navigation/model/navigation_models.dart';
+import '../../navigation/model/recording_models.dart';
 import '../../navigation/widgets/nav_hud_bar.dart';
 import '../../navigation/widgets/off_route_banner.dart';
 import '../model/map_models.dart';
@@ -31,6 +32,8 @@ class MapTopOverlay extends StatelessWidget {
     required this.onFocusOffRouteReturn,
     required this.onLocationNoticeAction,
     required this.onRetryMapConfig,
+    this.recoveredSession,
+    this.onOpenRecoveredSession,
   });
 
   final bool searchSheetOpen;
@@ -51,6 +54,8 @@ class MapTopOverlay extends StatelessWidget {
   final VoidCallback onFocusOffRouteReturn;
   final VoidCallback onLocationNoticeAction;
   final VoidCallback onRetryMapConfig;
+  final RecoveredRecordingSession? recoveredSession;
+  final VoidCallback? onOpenRecoveredSession;
 
   Widget _centered(Widget child) {
     return Align(
@@ -108,6 +113,18 @@ class MapTopOverlay extends StatelessWidget {
               ),
             ),
           ],
+        ],
+        if (recoveredSession != null && onOpenRecoveredSession != null) ...[
+          const SizedBox(height: 10),
+          _centered(
+            RidgeInlineBanner(
+              message:
+                  'Przerwane nagrywanie (${(recoveredSession!.distanceM / 1000.0).toStringAsFixed(2)} km)',
+              tone: RidgeTone.warning,
+              actionLabel: 'Otwórz',
+              onAction: onOpenRecoveredSession,
+            ),
+          ),
         ],
         if (locationNotice != null) ...[
           const SizedBox(height: 10),

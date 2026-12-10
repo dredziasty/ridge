@@ -38,6 +38,18 @@ class RoutesApi {
     return SavedRouteDto.fromJson(json).toDomain();
   }
 
+  Future<RouteSummary> createRoute(CreateRouteRequestDto request) async {
+    final json = await _client.postJson('/routes', body: request.toJson());
+    return RouteSummaryDto.fromJson(json).toDomain();
+  }
+
+  Future<RouteSummary> createRouteFromRawPayload(
+    Map<String, dynamic> payload,
+  ) async {
+    final json = await _client.postJson('/routes', body: payload);
+    return RouteSummaryDto.fromJson(json).toDomain();
+  }
+
   Future<RouteSummary> updateRouteMeta(
     String routeId,
     UpdateRouteMetaPatch patch,

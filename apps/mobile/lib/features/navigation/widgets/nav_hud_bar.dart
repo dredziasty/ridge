@@ -49,7 +49,7 @@ class NavHudBar extends StatelessWidget {
         ),
         borderColor: tokens.line,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -58,29 +58,34 @@ class NavHudBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
-                    child: _NavMetricColumn(
-                      value: remainingValue,
-                      label: remainingLabel,
-                      emphasizeValue: true,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _NavMetricColumn(
+                            value: remainingValue,
+                            label: remainingLabel,
+                          ),
+                          const SizedBox(width: 14),
+                          _NavMetricColumn(
+                            value: ascentValue,
+                            label: 'Podejście',
+                            leadingIcon: Icons.north_east_rounded,
+                          ),
+                          const SizedBox(width: 14),
+                          _NavMetricColumn(
+                            value: timeValue,
+                            label: etaLabel,
+                            monospaceLabel: true,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Expanded(
-                    child: _NavMetricColumn(
-                      value: ascentValue,
-                      label: 'Podejście',
-                      leadingIcon: Icons.north_east_rounded,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _NavMetricColumn(
-                      value: timeValue,
-                      label: etaLabel,
-                      monospaceLabel: true,
-                    ),
-                  ),
-                  const SizedBox(width: 2),
                   IconButton(
                     onPressed: onToggleWakeLock,
                     tooltip: isWakeLockEnabled
@@ -90,16 +95,30 @@ class NavHudBar extends StatelessWidget {
                       minWidth: 48,
                       minHeight: 48,
                     ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: isWakeLockEnabled
+                          ? tokens.accentSoft
+                          : Colors.transparent,
+                      side: isWakeLockEnabled
+                          ? BorderSide(
+                              color: tokens.accent.withValues(alpha: 0.45),
+                            )
+                          : BorderSide.none,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          RidgeTokens.radiusSm,
+                        ),
+                      ),
+                    ),
                     icon: Icon(
-                      isWakeLockEnabled
-                          ? Icons.aod_rounded
-                          : Icons.aod_outlined,
+                      Icons.stay_current_portrait_rounded,
                       size: 21,
                       color: isWakeLockEnabled
                           ? tokens.accent
                           : tokens.inkSecondary,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   IconButton(
                     onPressed: onStopNavigation,
                     tooltip: 'Zakończ nawigację',
@@ -137,14 +156,12 @@ class _NavMetricColumn extends StatelessWidget {
     required this.value,
     required this.label,
     this.leadingIcon,
-    this.emphasizeValue = false,
     this.monospaceLabel = false,
   });
 
   final String value;
   final String label;
   final IconData? leadingIcon;
-  final bool emphasizeValue;
   final bool monospaceLabel;
 
   @override
@@ -156,41 +173,42 @@ class _NavMetricColumn extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (leadingIcon != null) ...[
-                Icon(leadingIcon, size: 13, color: tokens.inkSecondary),
-                const SizedBox(width: 2),
-              ],
-              Text(
-                value,
-                maxLines: 1,
-                style: tokens.telemetryStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: emphasizeValue ? tokens.ink : tokens.ink,
-                ),
-              ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            if (leadingIcon != null) ...[
+              Icon(leadingIcon, size: 14, color: tokens.inkSecondary),
+              const SizedBox(width: 2),
             ],
-          ),
+            Text(
+              value,
+              maxLines: 1,
+              style: tokens
+                  .telemetryStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: tokens.ink,
+                  )
+                  .copyWith(height: 1.25),
+            ),
+          ],
         ),
         const SizedBox(height: 2),
         Text(
           label,
           maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: monospaceLabel
-              ? tokens.telemetryStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  color: tokens.inkMuted,
-                )
+              ? tokens
+                    .telemetryStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: tokens.inkMuted,
+                    )
+                    .copyWith(height: 1.25)
               : textTheme.bodySmall?.copyWith(
                   fontSize: 11,
+                  height: 1.25,
                   color: tokens.inkMuted,
                 ),
         ),
