@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/app_routes.dart';
 import '../../../shared/platform/location_adapter.dart';
 import '../../../shared/ui/ui.dart';
 import '../../auth/state/auth_controller.dart';
@@ -10,6 +12,7 @@ import '../widgets/layer_selector_sheet.dart';
 import '../widgets/map_attribution_pill.dart';
 import '../widgets/map_hud_controls.dart';
 import '../widgets/map_libre_canvas.dart';
+import '../widgets/map_search_pill.dart';
 import '../widgets/place_search_sheet.dart';
 
 /// Full-bleed MapLibre Native map tab with basemaps, vector trails, GPS/compass, and place search.
@@ -114,7 +117,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 trackingMode: mapState.trackingMode,
                 latestFix: mapState.latestFix,
                 selectedPlace: mapState.selectedPlace,
+                activeRouteOverlay: mapState.activeRouteOverlay,
                 flyToRequest: mapState.flyToRequest,
+                fitBoundsRequest: mapState.fitBoundsRequest,
                 northResetSeq: _northResetSeq,
                 onUserStoppedTracking: notifier.onUserGestureStoppedTracking,
                 onCameraBearingChanged: notifier.onCameraBearingChanged,
@@ -168,6 +173,25 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         ),
                       ),
                     ),
+                  if (!_searchSheetOpen &&
+                      mapState.activeRouteOverlay != null) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 520),
+                        child: ActiveRouteOverlayPill(
+                          overlay: mapState.activeRouteOverlay!,
+                          onOpenDetail: () => context.push(
+                            AppRoutes.routeDetail(
+                              mapState.activeRouteOverlay!.routeId,
+                            ),
+                          ),
+                          onClear: notifier.clearRouteOverlay,
+                        ),
+                      ),
+                    ),
+                  ],
                   if (mapState.locationNotice != null) ...[
                     const SizedBox(height: 10),
                     Align(

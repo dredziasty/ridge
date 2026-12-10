@@ -7,19 +7,14 @@ import '../features/auth/screens/login_screen.dart';
 import '../features/auth/state/auth_controller.dart';
 import '../features/map/screens/map_screen.dart';
 import '../features/profile/screens/profile_screen.dart';
+import '../features/routes/screens/route_detail_screen.dart';
 import '../features/routes/screens/routes_list_screen.dart';
 import '../features/stats/screens/stats_screen.dart';
+import 'app_routes.dart';
 import 'app_shell.dart';
 import 'splash_screen.dart';
 
-abstract final class AppRoutes {
-  static const String splash = '/splash';
-  static const String login = '/login';
-  static const String map = '/map';
-  static const String routes = '/routes';
-  static const String stats = '/stats';
-  static const String profile = '/profile';
-}
+export 'app_routes.dart';
 
 /// Pure auth guard redirect logic (unit-tested independently of widget tree).
 String? resolveAuthRedirect({
@@ -87,6 +82,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.routes,
                 builder: (context, state) => const RoutesListScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) =>
+                        RouteDetailScreen(routeId: state.pathParameters['id']!),
+                  ),
+                ],
               ),
             ],
           ),

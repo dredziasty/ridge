@@ -175,3 +175,85 @@ class MapSearchPill extends StatelessWidget {
     );
   }
 }
+
+/// Floating frosted pill displaying the currently overlaid saved route on `MapScreen`.
+class ActiveRouteOverlayPill extends StatelessWidget {
+  const ActiveRouteOverlayPill({
+    super.key,
+    required this.overlay,
+    required this.onOpenDetail,
+    required this.onClear,
+  });
+
+  final MapRouteOverlay overlay;
+  final VoidCallback onOpenDetail;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.ridgeTokens;
+    final textTheme = Theme.of(context).textTheme;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    return FrostedHudFrame(
+      radius: RidgeTokens.radiusMd,
+      fillColor: tokens.surface.withValues(
+        alpha: disableAnimations ? 0.96 : 0.86,
+      ),
+      borderColor: tokens.accent.withValues(alpha: 0.45),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onOpenDetail,
+          borderRadius: BorderRadius.circular(RidgeTokens.radiusMd),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 14, right: 4),
+              child: Row(
+                children: [
+                  Icon(Icons.route_rounded, size: 18, color: tokens.accent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          overlay.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleSmall,
+                        ),
+                        Text(
+                          '${overlay.distanceKm.toStringAsFixed(2)} km',
+                          style: tokens.telemetryStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: tokens.inkMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Ukryj trasę z mapy',
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    onPressed: onClear,
+                    icon: Icon(
+                      Icons.close_rounded,
+                      size: 18,
+                      color: tokens.inkSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

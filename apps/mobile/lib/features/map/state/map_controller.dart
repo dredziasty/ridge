@@ -207,6 +207,23 @@ class MapViewController extends Notifier<MapViewState> {
     state = state.copyWith(selectedPlace: null);
   }
 
+  /// Displays a saved route polyline on the full-screen map and fits the camera to its bounds.
+  void showRouteOverlay(MapRouteOverlay overlay) {
+    _flySeq++;
+    state = state.copyWith(
+      activeRouteOverlay: overlay,
+      trackingMode: CameraTrackingMode.free,
+      fitBoundsRequest: overlay.bounds != null
+          ? MapFitBoundsRequest(seq: _flySeq, bounds: overlay.bounds!)
+          : state.fitBoundsRequest,
+    );
+  }
+
+  void clearRouteOverlay() {
+    if (state.activeRouteOverlay == null) return;
+    state = state.copyWith(activeRouteOverlay: null);
+  }
+
   void dismissLocationNotice() {
     if (state.locationNotice == null) return;
     state = state.copyWith(locationNotice: null);

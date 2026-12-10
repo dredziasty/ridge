@@ -1,18 +1,19 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/api/api_error.dart';
 import '../../../shared/api/realtime_client.dart';
-import '../../../shared/db/app_database.dart';
 import '../../../shared/db/daos/routes_dao.dart';
 import '../../auth/model/auth_models.dart';
 import '../../auth/state/auth_controller.dart';
 import '../api/routes_api.dart';
 import '../model/route_models.dart';
+import 'route_cache_mapper.dart';
+
+export 'route_cache_mapper.dart'
+    show routeSummaryFromRow, routeSummaryToCompanion;
 
 const Object _routesSentinel = Object();
 
@@ -176,6 +177,7 @@ class RoutesListController extends Notifier<RoutesListState> {
     final dao = ref.read(routesDaoProvider);
     try {
       final cachedRows = await dao.listRoutes();
+      if (!ref.mounted) return;
       final cached = cachedRows
           .map(routeSummaryFromRow)
           .toList(growable: false);
@@ -192,11 +194,12 @@ class RoutesListController extends Notifier<RoutesListState> {
       // Fall through to network refresh if SQLite read fails.
     }
 
+    if (!ref.mounted) return;
     await refresh(silent: state.routes.isNotEmpty);
   }
 
   Future<void> refresh({bool silent = false}) async {
-    if (state.isRefreshing) return;
+    if (!ref.mounted || state.isRefreshing) return;
     if (!silent) {
       state = state.copyWith(isRefreshing: true, errorMessage: null);
     } else {
@@ -213,13 +216,16 @@ class RoutesListController extends Notifier<RoutesListState> {
       );
       final fetchedRoutes = await routesFuture;
       final photoCounts = await countsFuture;
+      if (!ref.mounted) return;
 
       final companions = fetchedRoutes
           .map((r) => routeSummaryToCompanion(r, photoCounts[r.id] ?? 0))
           .toList(growable: false);
       await dao.syncRouteSummaries(companions, photoCounts: photoCounts);
+      if (!ref.mounted) return;
 
       final syncedRows = await dao.listRoutes();
+      if (!ref.mounted) return;
       final synced = syncedRows
           .map(routeSummaryFromRow)
           .toList(growable: false);
@@ -232,6 +238,7 @@ class RoutesListController extends Notifier<RoutesListState> {
         errorMessage: null,
       );
     } on ApiError catch (err) {
+      if (!ref.mounted) return;
       final hasCached = state.routes.isNotEmpty;
       state = state.copyWith(
         isInitialLoading: false,
@@ -240,6 +247,7 @@ class RoutesListController extends Notifier<RoutesListState> {
         errorMessage: hasCached ? null : err.userMessage,
       );
     } catch (_) {
+      if (!ref.mounted) return;
       final hasCached = state.routes.isNotEmpty;
       state = state.copyWith(
         isInitialLoading: false,
@@ -263,60 +271,31 @@ class RoutesListController extends Notifier<RoutesListState> {
   void resetFilters() {
     state = state.copyWith(filter: RouteFilterChip.all, searchQuery: '');
   }
-}
 
-/// Maps a Drift `CachedRoute` row into the pure immutable `RouteSummary` model.
-RouteSummary routeSummaryFromRow(CachedRoute row) {
-  List<String> tags = const <String>[];
-  try {
-    final decoded = jsonDecode(row.tagsJson);
-    if (decoded is List<dynamic>) {
-      tags = decoded.whereType<String>().toList(growable: false);
-    }
-  } catch (_) {}
+  /// Replaces or prepends a single route summary after a detail mutation (PATCH/PUT/copy).
+  void upsertRouteInList(RouteSummary updated) {
+    final exists = state.routes.any((r) => r.id == updated.id);
+    final next = exists
+        ? state.routes
+              .map(
+                (r) => r.id == updated.id
+                    ? updated.copyWith(
+                        photoCount: r.photoCount,
+                        isOfflineReady: r.isOfflineReady,
+                      )
+                    : r,
+              )
+              .toList(growable: false)
+        : <RouteSummary>[updated, ...state.routes];
+    state = state.copyWith(routes: next);
+  }
 
-  return RouteSummary(
-    id: row.id,
-    name: row.name,
-    distanceKm: row.distanceKm,
-    createdAt: row.createdAt,
-    ascentM: row.ascentM,
-    tags: tags,
-    plannedForPrint: row.plannedForPrint,
-    excludeFromStats: row.excludeFromStats,
-    printCount: row.printCount,
-    thumbnailPath: row.thumbnailPath,
-    tripDate: row.tripDate,
-    accessRole: parseRouteAccessRole(row.accessRole),
-    ownerUsername: row.ownerUsername,
-    ownerDisplayName: row.ownerDisplayName,
-    sharedWithCount: row.sharedWithCount,
-    photoCount: row.photoCount,
-    isOfflineReady: row.isOfflineReady,
-  );
-}
-
-/// Maps a `RouteSummary` domain model into a Drift upsert companion.
-CachedRoutesCompanion routeSummaryToCompanion(
-  RouteSummary route,
-  int photoCount,
-) {
-  return CachedRoutesCompanion.insert(
-    id: route.id,
-    name: route.name,
-    distanceKm: route.distanceKm,
-    ascentM: Value(route.ascentM),
-    createdAt: route.createdAt,
-    tripDate: Value(route.tripDate),
-    tagsJson: Value(jsonEncode(route.tags)),
-    plannedForPrint: Value(route.plannedForPrint),
-    excludeFromStats: Value(route.excludeFromStats),
-    printCount: Value(route.printCount),
-    thumbnailPath: Value(route.thumbnailPath),
-    accessRole: Value(serializeRouteAccessRole(route.accessRole)),
-    ownerUsername: Value(route.ownerUsername),
-    ownerDisplayName: Value(route.ownerDisplayName),
-    sharedWithCount: Value(route.sharedWithCount),
-    photoCount: Value(photoCount),
-  );
+  /// Removes a route immediately after delete or leave-shared-route.
+  void removeRouteFromList(String routeId) {
+    state = state.copyWith(
+      routes: state.routes
+          .where((r) => r.id != routeId)
+          .toList(growable: false),
+    );
+  }
 }

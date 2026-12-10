@@ -151,6 +151,74 @@ class RoutesDao {
         .write(CachedRoutesCompanion(photoCount: Value(nextCount)));
   }
 
+  Future<CachedRoute?> getRouteById(String routeId) {
+    return (_db.select(
+      _db.cachedRoutes,
+    )..where((t) => t.id.equals(routeId))).getSingleOrNull();
+  }
+
+  /// Upserts a single route summary while preserving local offline state and geometry.
+  Future<void> upsertRouteSummary(CachedRoutesCompanion entry) async {
+    final id = entry.id.value;
+    final prev = await getRouteById(id);
+    final merged = entry.copyWith(
+      photoCount: Value(
+        prev?.photoCount ??
+            (entry.photoCount.present ? entry.photoCount.value : 0),
+      ),
+      isOfflineReady: Value(prev?.isOfflineReady ?? false),
+      geometryJson: Value(prev?.geometryJson),
+      elevationProfileJson: Value(prev?.elevationProfileJson),
+      syncedAt: Value(DateTime.now().toUtc()),
+    );
+    await _db
+        .into(_db.cachedRoutes)
+        .insert(merged, mode: InsertMode.insertOrReplace);
+  }
+
+  /// Upserts a full route detail including geometry and elevation profile while preserving local photoCount/offline state.
+  Future<void> upsertRouteDetail(CachedRoutesCompanion entry) async {
+    final id = entry.id.value;
+    final prev = await getRouteById(id);
+    final merged = entry.copyWith(
+      photoCount: Value(
+        prev?.photoCount ??
+            (entry.photoCount.present ? entry.photoCount.value : 0),
+      ),
+      isOfflineReady: Value(prev?.isOfflineReady ?? false),
+      syncedAt: Value(DateTime.now().toUtc()),
+    );
+    await _db
+        .into(_db.cachedRoutes)
+        .insert(merged, mode: InsertMode.insertOrReplace);
+  }
+
+  Future<void> replaceRoutePlaces(
+    String routeId,
+    List<RoutePlacesCompanion> places,
+  ) async {
+    await _db.transaction(() async {
+      await (_db.delete(
+        _db.routePlaces,
+      )..where((t) => t.routeId.equals(routeId))).go();
+      if (places.isEmpty) return;
+      await _db.batch((batch) {
+        batch.insertAll(
+          _db.routePlaces,
+          places,
+          mode: InsertMode.insertOrReplace,
+        );
+      });
+    });
+  }
+
+  Future<List<RoutePlace>> listRoutePlaces(String routeId) {
+    final query = _db.select(_db.routePlaces)
+      ..where((t) => t.routeId.equals(routeId))
+      ..orderBy([(t) => OrderingTerm.asc(t.routeDistanceM)]);
+    return query.get();
+  }
+
   Future<void> setOfflineReady(String routeId, {required bool ready}) async {
     await (_db.update(_db.cachedRoutes)..where((t) => t.id.equals(routeId)))
         .write(CachedRoutesCompanion(isOfflineReady: Value(ready)));

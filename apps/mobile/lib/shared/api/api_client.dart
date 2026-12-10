@@ -167,12 +167,59 @@ class RidgeApiClient {
     String? baseUrlOverride,
     bool skipAuth = false,
     bool notifyUnauthorized = true,
+  }) => _sendJson(
+    'POST',
+    path,
+    body: body,
+    baseUrlOverride: baseUrlOverride,
+    skipAuth: skipAuth,
+    notifyUnauthorized: notifyUnauthorized,
+  );
+
+  Future<Map<String, dynamic>> patchJson(
+    String path, {
+    Map<String, Object?>? body,
+    String? baseUrlOverride,
+    bool skipAuth = false,
+    bool notifyUnauthorized = true,
+  }) => _sendJson(
+    'PATCH',
+    path,
+    body: body,
+    baseUrlOverride: baseUrlOverride,
+    skipAuth: skipAuth,
+    notifyUnauthorized: notifyUnauthorized,
+  );
+
+  Future<Map<String, dynamic>> putJson(
+    String path, {
+    Map<String, Object?>? body,
+    String? baseUrlOverride,
+    bool skipAuth = false,
+    bool notifyUnauthorized = true,
+  }) => _sendJson(
+    'PUT',
+    path,
+    body: body,
+    baseUrlOverride: baseUrlOverride,
+    skipAuth: skipAuth,
+    notifyUnauthorized: notifyUnauthorized,
+  );
+
+  Future<Map<String, dynamic>> _sendJson(
+    String method,
+    String path, {
+    Map<String, Object?>? body,
+    String? baseUrlOverride,
+    bool skipAuth = false,
+    bool notifyUnauthorized = true,
   }) async {
     try {
-      final resp = await _dio.post<Object?>(
+      final resp = await _dio.request<Object?>(
         _resolveUrl(path, baseUrlOverride: baseUrlOverride),
         data: body,
         options: Options(
+          method: method,
           contentType: Headers.jsonContentType,
           extra: {
             'skipAuth': skipAuth,
