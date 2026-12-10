@@ -26,31 +26,15 @@ class UpdateSectionCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Aktualizacja aplikacji',
-                      style: textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Zainstalowano v${installed.displayVersion}',
-                      style: tokens.telemetryStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: tokens.inkMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              _statusPill(update),
-            ],
+          Text('Aktualizacja aplikacji', style: textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            'Zainstalowano v${installed.displayVersion}',
+            style: tokens.telemetryStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: tokens.inkMuted,
+            ),
           ),
           if (hasUpdate && artifact != null) ...[
             const SizedBox(height: RidgeTokens.spaceMd),
@@ -121,26 +105,6 @@ class UpdateSectionCard extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  Widget _statusPill(UpdateState update) {
-    if (update.status == UpdateStatus.upToDate) {
-      return const RidgeStatusPill(label: 'Aktualna', tone: RidgeTone.success);
-    }
-    if (update.status == UpdateStatus.permissionRequired) {
-      return const RidgeStatusPill(
-        label: 'Wymagana zgoda',
-        tone: RidgeTone.warning,
-      );
-    }
-    if (update.hasAvailableUpdate && update.latestRelease != null) {
-      return RidgeStatusPill(
-        label: 'v${update.latestRelease!.versionName}',
-        tone: RidgeTone.accent,
-        icon: Icons.system_update_rounded,
-      );
-    }
-    return const RidgeStatusPill(label: 'Android APK', tone: RidgeTone.neutral);
   }
 
   RidgeTone _bannerTone(UpdateStatus status) {

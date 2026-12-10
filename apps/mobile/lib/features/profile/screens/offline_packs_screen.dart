@@ -42,16 +42,6 @@ class OfflinePacksScreen extends ConsumerWidget {
     }
   }
 
-  String _readyCountLabel(int count) {
-    if (count == 1) return '1 gotowy';
-    final mod10 = count % 10;
-    final mod100 = count % 100;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
-      return '$count gotowe';
-    }
-    return '$count gotowych';
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(offlinePackManagerProvider);
@@ -75,38 +65,20 @@ class OfflinePacksScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Zajęte miejsce',
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: tokens.inkMuted,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    state.formattedTotalSize,
-                                    style: tokens.telemetryStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w600,
-                                      color: tokens.ink,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            RidgeStatusPill(
-                              label: _readyCountLabel(state.readyCount),
-                              icon: Icons.offline_pin_outlined,
-                              tone: state.readyCount > 0
-                                  ? RidgeTone.success
-                                  : RidgeTone.neutral,
-                            ),
-                          ],
+                        Text(
+                          'Zajęte miejsce',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: tokens.inkMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          state.formattedTotalSize,
+                          style: tokens.telemetryStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: tokens.ink,
+                          ),
                         ),
                         const SizedBox(height: 14),
                         RidgeSecondaryButton(
@@ -141,7 +113,7 @@ class OfflinePacksScreen extends ConsumerWidget {
                     ),
                   ] else if (state.packs.isEmpty)
                     const RidgeEmptyState(
-                      icon: Icons.offline_pin_outlined,
+                      icon: Icons.map_outlined,
                       title: 'Brak pobranych pakietów',
                       description:
                           'Otwórz trasę w zakładce Trasy i wybierz „Pobierz mapę offline”, aby zapisać ją na urządzeniu.',
@@ -209,12 +181,19 @@ class _OfflinePackCard extends StatelessWidget {
       fontWeight: FontWeight.w500,
       color: tokens.inkSecondary,
     );
-    final tone = switch (pack.status) {
-      OfflinePackStatus.ready => RidgeTone.success,
-      OfflinePackStatus.downloading => RidgeTone.accent,
-      OfflinePackStatus.partial => RidgeTone.warning,
-      OfflinePackStatus.failed => RidgeTone.danger,
-    };
+    final statusPill = liveDownload != null
+        ? RidgeStatusPill(
+            label: '${liveDownload!.percent}%',
+            tone: RidgeTone.accent,
+          )
+        : pack.canRetry
+        ? RidgeStatusPill(
+            label: pack.status.polishLabel,
+            tone: pack.status == OfflinePackStatus.partial
+                ? RidgeTone.warning
+                : RidgeTone.danger,
+          )
+        : null;
 
     return Material(
       color: tokens.surface,
@@ -240,13 +219,10 @@ class _OfflinePackCard extends StatelessWidget {
                       style: textTheme.titleMedium,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  RidgeStatusPill(
-                    label: liveDownload != null
-                        ? '${liveDownload!.percent}%'
-                        : pack.status.polishLabel,
-                    tone: tone,
-                  ),
+                  if (statusPill != null) ...[
+                    const SizedBox(width: 8),
+                    statusPill,
+                  ],
                   if (onOpenRoute != null) ...[
                     const SizedBox(width: 4),
                     Icon(

@@ -1,5 +1,6 @@
 # Multi-stage production build for Ridge API server (+ sqlx CLI for migrations).
 # Compatible with both classic `docker build` and BuildKit.
+# Requires `data/trails.pmtiles` in the repository root.
 ARG RUST_IMAGE=rust:1-bookworm
 ARG RUNTIME_IMAGE=debian:bookworm-slim
 ARG SQLX_CLI_VERSION=0.9.1
@@ -65,7 +66,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 1000 ridge \
     && useradd --uid 1000 --gid 1000 --home-dir /app --shell /usr/sbin/nologin ridge \
-    && mkdir -p /app/data/photos /app/data/releases /app/migrations \
+    && mkdir -p /app/assets /app/data/photos /app/data/releases /app/migrations \
     && chown -R ridge:ridge /app
 
 WORKDIR /app
@@ -73,6 +74,7 @@ WORKDIR /app
 COPY --from=builder /repo/target/release/ridge-server /usr/local/bin/ridge-server
 COPY --from=sqlx-builder /usr/local/cargo/bin/sqlx /usr/local/bin/sqlx
 COPY apps/server/migrations /app/migrations
+COPY --chown=ridge:ridge data/trails.pmtiles /app/assets/trails.pmtiles
 
 ENV RIDGE_BIND_ADDR=0.0.0.0:3001 \
     RIDGE_GRAPH_PATH=/app/data/poland-trails.bin \

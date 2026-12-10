@@ -11,6 +11,7 @@ import 'package:ridge_mobile/features/routes/model/route_models.dart';
 import 'package:ridge_mobile/features/routes/screens/route_detail_screen.dart';
 import 'package:ridge_mobile/features/routes/state/route_detail_controller.dart';
 import 'package:ridge_mobile/features/routes/widgets/offline_pack_download_sheet.dart';
+import 'package:ridge_mobile/features/routes/widgets/route_actions_section.dart';
 import 'package:ridge_mobile/features/routes/widgets/route_elevation_chart.dart';
 import 'package:ridge_mobile/features/routes/widgets/route_map_preview.dart';
 import 'package:ridge_mobile/features/routes/widgets/route_meta_sheet.dart';
@@ -198,6 +199,13 @@ void main() {
         expect(find.text('Kopiuj trasę'), findsOneWidget);
         expect(find.text('Usuń trasę'), findsOneWidget);
         expect(find.text('Opuść trasę'), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byType(RouteActionsSection),
+            matching: find.byType(Divider),
+          ),
+          findsNothing,
+        );
         expect(tester.takeException(), isNull);
       }
     },
@@ -377,7 +385,7 @@ void main() {
       expect(find.text('35%'), findsOneWidget);
       expect(find.text('Anuluj'), findsOneWidget);
 
-      // 3. Ready -> shows Gotowa, size, Odśwież, and Usuń
+      // 3. Ready -> omits redundant Gotowa pill, shows size, Odśwież, and Usuń
       await tester.pumpWidget(
         _wrapScreen(
           scopeKey: const ValueKey('offline-ready'),
@@ -414,7 +422,9 @@ void main() {
         const Offset(0, -600),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Gotowa'), findsOneWidget);
+      expect(find.text('Mapa offline'), findsOneWidget);
+      expect(find.text('Gotowa'), findsNothing);
+      expect(find.byIcon(Icons.offline_pin_outlined), findsNothing);
       expect(
         find.textContaining('6.3\u00A0MB', findRichText: true),
         findsOneWidget,

@@ -6,6 +6,7 @@ use std::path::Path;
 use tracing::{info, warn};
 
 pub const DEFAULT_TRAILS_PMTILES_PATH: &str = "data/trails.pmtiles";
+pub const BUNDLED_TRAILS_PMTILES_PATH: &str = "/app/assets/trails.pmtiles";
 pub const TRAILS_PMTILES_ENV: &str = "RIDGE_TRAILS_PMTILES_PATH";
 pub const TRAILS_TILES_URL_TEMPLATE: &str = "/tiles/trails/{z}/{x}/{y}.pbf";
 pub const MAX_TRAILS_ZOOM: u8 = 14;
@@ -38,9 +39,64 @@ impl TrailTilesService {
     }
 
     pub async fn open_from_env() -> Self {
-        let path = std::env::var(TRAILS_PMTILES_ENV)
-            .unwrap_or_else(|_| DEFAULT_TRAILS_PMTILES_PATH.to_string());
-        Self::open_optional(&path).await
+        if let Ok(raw) = std::env::var(TRAILS_PMTILES_ENV) {
+            let trimmed = raw.trim();
+            if !trimmed.is_empty() {
+                return Self::open_optional(trimmed).await;
+            }
+        }
+        Self::open_first_available(&[
+            Path::new(DEFAULT_TRAILS_PMTILES_PATH),
+            Path::new(BUNDLED_TRAILS_PMTILES_PATH),
+        ])
+        .await
+    }
+
+    pub async fn open_first_available(candidates: &[&Path]) -> Self {
+        let mut last_error: Option<String> = None;
+        for path in candidates {
+            match tokio::fs::try_exists(path).await {
+                Ok(true) => match Self::open(path).await {
+                    Ok(service) => {
+                        if let Some(archive) = &service.archive {
+                            info!(
+                                path = %path.display(),
+                                min_zoom = archive.min_zoom,
+                                max_zoom = archive.max_zoom,
+                                compression = ?archive.tile_compression,
+                                fingerprint = %archive.fingerprint,
+                                "Vector hiking trails PMTiles archive loaded"
+                            );
+                        }
+                        return service;
+                    }
+                    Err(err) => {
+                        warn!(
+                            path = %path.display(),
+                            error = %err,
+                            "Failed to open vector hiking trails PMTiles archive; trying fallback if available"
+                        );
+                        last_error = Some(err.to_string());
+                    }
+                },
+                Ok(false) => {}
+                Err(err) => {
+                    last_error = Some(format!("Failed to check {}: {err}", path.display()));
+                }
+            }
+        }
+
+        let checked = candidates
+            .iter()
+            .map(|p| p.display().to_string())
+            .collect::<Vec<_>>()
+            .join(", ");
+        warn!(
+            paths = %checked,
+            error = last_error.as_deref().unwrap_or("archive file not found"),
+            "Vector hiking trails PMTiles archive unavailable; /tiles/trails will return 404"
+        );
+        Self::empty()
     }
 
     pub async fn open_optional(path: impl AsRef<Path>) -> Self {

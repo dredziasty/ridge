@@ -62,6 +62,49 @@ async fn missing_pmtiles_degrades_gracefully_and_returns_404() {
 }
 
 #[tokio::test]
+async fn open_first_available_falls_back_when_primary_is_missing_or_invalid() {
+    let real_path = repo_trails_pmtiles_path();
+    let missing_a = PathBuf::from("nonexistent-dir/primary-trails.pmtiles");
+    let missing_b = PathBuf::from("nonexistent-dir/bundled-trails.pmtiles");
+
+    // 1. All candidates missing -> degrades cleanly to empty
+    let none_service =
+        TrailTilesService::open_first_available(&[missing_a.as_path(), missing_b.as_path()]).await;
+    assert!(!none_service.is_available());
+    assert_eq!(none_service.tiles_url(), None);
+
+    if !real_path.exists() {
+        return;
+    }
+
+    // 2. Missing primary falls back to valid bundled path
+    let fallback_service =
+        TrailTilesService::open_first_available(&[missing_a.as_path(), real_path.as_path()]).await;
+    assert!(fallback_service.is_available());
+    assert_eq!(
+        fallback_service.tiles_url().as_deref(),
+        Some(TRAILS_TILES_URL_TEMPLATE)
+    );
+
+    // 3. Invalid primary file falls back to valid bundled path
+    let bad_path = std::env::temp_dir().join(format!(
+        "ridge-invalid-trails-{}.pmtiles",
+        std::process::id()
+    ));
+    tokio::fs::write(&bad_path, b"not-a-valid-pmtiles-archive")
+        .await
+        .expect("write temp corrupt archive");
+    let recovered_service =
+        TrailTilesService::open_first_available(&[bad_path.as_path(), real_path.as_path()]).await;
+    let _ = tokio::fs::remove_file(&bad_path).await;
+    assert!(recovered_service.is_available());
+    assert_eq!(
+        recovered_service.tiles_url().as_deref(),
+        Some(TRAILS_TILES_URL_TEMPLATE)
+    );
+}
+
+#[tokio::test]
 async fn rejects_zoom_and_coordinate_out_of_range() {
     let service = Arc::new(TrailTilesService::empty());
 

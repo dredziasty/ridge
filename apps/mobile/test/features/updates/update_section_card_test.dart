@@ -85,6 +85,7 @@ void main() {
         expect(find.text('Aktualizacja aplikacji'), findsOneWidget);
         expect(find.text('Nowa wersja v1.2.0'), findsOneWidget);
         expect(find.text('Pobierz i zainstaluj'), findsOneWidget);
+        expect(find.byType(RidgeStatusPill), findsNothing);
         expect(tester.takeException(), isNull);
       }
     },
@@ -104,6 +105,33 @@ void main() {
 
     expect(find.text('Otwórz ustawienia Androida'), findsOneWidget);
     expect(find.text('Zainstaluj pobrany plik'), findsOneWidget);
+    expect(find.byType(RidgeStatusPill), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows up-to-date alert banner without any status pill badge', (
+    tester,
+  ) async {
+    const upToDate = UpdateState(
+      installedInfo: InstalledAppInfo(
+        versionName: '1.2.1',
+        versionCode: 4,
+        supportedAbis: ['arm64-v8a'],
+      ),
+      status: UpdateStatus.upToDate,
+      message: 'Masz najnowszą wersję aplikacji.',
+    );
+
+    await tester.pumpWidget(
+      _wrap(state: upToDate, theme: RidgeTheme.dark(), textScale: 1.3),
+    );
+    await tester.pump();
+
+    expect(find.text('Masz najnowszą wersję aplikacji.'), findsOneWidget);
+    expect(find.byType(RidgeInlineBanner), findsOneWidget);
+    expect(find.byType(RidgeStatusPill), findsNothing);
+    expect(find.text('Aktualna'), findsNothing);
+    expect(find.text('Android APK'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

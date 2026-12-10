@@ -163,12 +163,6 @@ class RouteOfflineSection extends ConsumerWidget {
                     icon: Icons.downloading_rounded,
                     tone: RidgeTone.accent,
                   )
-                else if (pack != null && pack.isReady)
-                  const RidgeStatusPill(
-                    label: 'Gotowa',
-                    icon: Icons.offline_pin_outlined,
-                    tone: RidgeTone.success,
-                  )
                 else if (pack != null && pack.canRetry)
                   RidgeStatusPill(
                     label: pack.status.polishLabel,

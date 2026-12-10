@@ -40,8 +40,14 @@ class MapViewController extends Notifier<MapViewState> {
     });
 
     ref.listen<AuthState>(authControllerProvider, (prev, next) {
-      if (prev?.status != AuthStatus.authenticated &&
-          next.status == AuthStatus.authenticated) {
+      final becameAuthenticated =
+          prev?.status != AuthStatus.authenticated &&
+          next.status == AuthStatus.authenticated;
+      final reconnectedOnline =
+          next.status == AuthStatus.authenticated &&
+          prev?.connectionMode != ConnectionMode.online &&
+          next.connectionMode == ConnectionMode.online;
+      if (becameAuthenticated || reconnectedOnline) {
         unawaited(loadMapConfig());
       } else if (next.status == AuthStatus.unauthenticated) {
         unawaited(_fixSub?.cancel());
@@ -80,7 +86,7 @@ class MapViewController extends Notifier<MapViewState> {
     try {
       final cachedJson = await ref.read(routesDaoProvider).loadMapConfigJson();
       final cachedConfig = tryDecodeMapConfigCache(cachedJson);
-      if (cachedConfig != null) {
+      if (cachedConfig != null && ref.mounted && state.mapConfig == null) {
         final resolved = cachedConfig.resolveBasemap(state.selectedBasemapId);
         state = state.copyWith(
           mapConfig: cachedConfig,
@@ -89,6 +95,7 @@ class MapViewController extends Notifier<MapViewState> {
       }
     } catch (_) {}
 
+    if (!ref.mounted) return;
     if (ref.read(authControllerProvider).status == AuthStatus.authenticated) {
       await loadMapConfig();
     }

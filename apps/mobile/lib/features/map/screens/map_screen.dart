@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/app_routes.dart';
 import '../../../shared/platform/location_adapter.dart';
 import '../../../shared/ui/ui.dart';
+import '../../auth/model/auth_models.dart';
 import '../../auth/state/auth_controller.dart';
 import '../model/map_style_builder.dart';
 import '../state/map_controller.dart';
@@ -28,6 +31,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   bool _searchSheetOpen = false;
 
   void _openLayersSheet() {
+    final mapState = ref.read(mapControllerProvider);
+    final auth = ref.read(authControllerProvider);
+    if (auth.status == AuthStatus.authenticated &&
+        !mapState.trailsAvailable &&
+        !mapState.isLoadingConfig) {
+      unawaited(ref.read(mapControllerProvider.notifier).loadMapConfig());
+    }
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,

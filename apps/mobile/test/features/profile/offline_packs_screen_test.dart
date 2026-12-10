@@ -166,9 +166,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('1 gotowy'), findsOneWidget);
+        expect(find.text('1 gotowy'), findsNothing);
         expect(find.text('Orla Perć z Zawratu'), findsOneWidget);
-        expect(find.text('Gotowy'), findsOneWidget);
+        expect(find.text('Gotowy'), findsNothing);
+        expect(find.byIcon(Icons.offline_pin_outlined), findsNothing);
         expect(find.text('45%'), findsOneWidget);
         expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
