@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/ui/ui.dart';
 import '../model/photo_models.dart';
+import 'photo_filmstrip.dart';
 import 'route_photo_actions.dart';
-import 'route_photo_tiles.dart';
 
 /// Compact single-row horizontal photo filmstrip for `RouteDetailScreen`.
 /// Strictly height-bounded regardless of photo count so offline map download
@@ -163,8 +163,18 @@ class RoutePhotoStrip extends StatelessWidget {
             )
           else
             Padding(
-              padding: const EdgeInsets.only(top: 6, bottom: 16),
-              child: _buildFilmstrip(totalCount),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+              child: PhotoFilmstrip(
+                photos: photos,
+                pendingUploads: pendingUploads,
+                imageHeaders: imageHeaders,
+                totalCount: totalCount,
+                tileSize: _tileSize,
+                maxPreviewItems: maxPreviewItems,
+                onTapPhoto: onTapPhoto,
+                onTapPending: onTapPending,
+                onOpenAll: onOpenAll,
+              ),
             ),
           if (hasUnlocatedTimestamped)
             Padding(
@@ -180,113 +190,6 @@ class RoutePhotoStrip extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildFilmstrip(int totalCount) {
-    final hasOverflowTile = onOpenAll != null && totalCount > maxPreviewItems;
-    final visiblePhotoTiles = hasOverflowTile ? maxPreviewItems : totalCount;
-    final itemCount = visiblePhotoTiles + (hasOverflowTile ? 1 : 0);
-    final hiddenCount = totalCount - visiblePhotoTiles;
-
-    return SizedBox(
-      height: _tileSize,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: itemCount,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          if (hasOverflowTile && index == visiblePhotoTiles) {
-            return _OverflowGalleryTile(
-              remainingCount: hiddenCount,
-              size: _tileSize,
-              onTap: onOpenAll!,
-            );
-          }
-          if (index < photos.length) {
-            return SizedBox.square(
-              dimension: _tileSize,
-              child: ServerPhotoTile(
-                photo: photos[index],
-                imageHeaders: imageHeaders,
-                onTap: () => onTapPhoto(index),
-              ),
-            );
-          }
-          final pending = pendingUploads[index - photos.length];
-          return SizedBox.square(
-            dimension: _tileSize,
-            child: PendingPhotoTile(
-              item: pending,
-              onTap: () => onTapPending(pending),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _OverflowGalleryTile extends StatelessWidget {
-  const _OverflowGalleryTile({
-    required this.remainingCount,
-    required this.size,
-    required this.onTap,
-  });
-
-  final int remainingCount;
-  final double size;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.ridgeTokens;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Semantics(
-      button: true,
-      label: 'Zobacz wszystkie zdjęcia, jeszcze $remainingCount',
-      child: SizedBox.square(
-        dimension: size,
-        child: Material(
-          color: tokens.elevated,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(RidgeTokens.radiusSm),
-            side: BorderSide(color: tokens.line),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '+$remainingCount',
-                    maxLines: 1,
-                    style: tokens.telemetryStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.accent,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Wszystkie',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: tokens.inkSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
