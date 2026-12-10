@@ -176,7 +176,7 @@ class _EdgeFade extends StatelessWidget {
       right: alignLeft ? null : 0,
       top: 0,
       bottom: 0,
-      width: 28,
+      width: 20,
       child: IgnorePointer(
         child: AnimatedOpacity(
           opacity: visible ? 1.0 : 0.0,
@@ -186,7 +186,10 @@ class _EdgeFade extends StatelessWidget {
               gradient: LinearGradient(
                 begin: alignLeft ? Alignment.centerLeft : Alignment.centerRight,
                 end: alignLeft ? Alignment.centerRight : Alignment.centerLeft,
-                colors: [surface, surface.withValues(alpha: 0.0)],
+                colors: [
+                  surface.withValues(alpha: 0.68),
+                  surface.withValues(alpha: 0.0),
+                ],
               ),
             ),
           ),
