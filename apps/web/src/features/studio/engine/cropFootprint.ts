@@ -1,4 +1,4 @@
-import type { BaseShape, DemCropQuery } from "../model/studioTypes";
+import type { BaseShape, DemCropQuery, InlayOptions } from "../model/studioTypes";
 
 const METERS_PER_DEG_LAT = 111_319.490_793_273_58;
 const MIN_SPAN_M = 200.0;
@@ -22,6 +22,47 @@ export interface CropFootprintGeometry {
   shapeRing: [number, number][];
   frontEdge: [[number, number], [number, number]];
   bounds: [[number, number], [number, number]];
+}
+
+export function projectGeoPoint(
+  proj: LocalCropProjection,
+  lon: number,
+  lat: number,
+): [number, number] {
+  const gx = (lon - proj.centerLon) * proj.metersPerDegLon;
+  const gy = (lat - proj.centerLat) * METERS_PER_DEG_LAT;
+  const rx = gx * proj.cosRot + gy * proj.sinRot;
+  const ry = -gx * proj.sinRot + gy * proj.cosRot;
+  return [rx - proj.originX, ry - proj.originY];
+}
+
+/**
+ * Projects `peak_markers.points_geo` into `points_local_m` using the exact same
+ * crop projection as server-side exports (`project_peak_markers`).
+ */
+export function attachProjectedPeakMarkers(
+  options: InlayOptions,
+  routeCoords: [number, number][],
+  crop: DemCropQuery,
+): InlayOptions {
+  if (
+    !options.peak_markers.enabled ||
+    options.peak_markers.points_geo.length === 0 ||
+    routeCoords.length < 2
+  ) {
+    return options;
+  }
+  const proj = computeCropProjection(routeCoords, crop);
+  if (!proj) return options;
+  return {
+    ...options,
+    peak_markers: {
+      ...options.peak_markers,
+      points_local_m: options.peak_markers.points_geo.map((geo) =>
+        projectGeoPoint(proj, geo.lon, geo.lat),
+      ),
+    },
+  };
 }
 
 export function unprojectLocalPoint(

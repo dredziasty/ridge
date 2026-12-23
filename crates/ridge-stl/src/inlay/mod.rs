@@ -138,6 +138,52 @@ pub fn build_multicolor_inlay_model(
     })
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InlayPart {
+    Base,
+    Insert,
+}
+
+#[derive(Debug, Clone)]
+pub struct ExportedStlPart {
+    pub bytes: Vec<u8>,
+    pub triangle_count: u32,
+}
+
+/// Builds an inlay model and serializes the selected part (`Base` or `Insert`) to binary STL,
+/// releasing unused buffers promptly to keep peak memory bounded on `wasm32`.
+pub fn export_inlay_part_stl(
+    grid: &HeightGrid,
+    route_local_m: &[[f64; 2]],
+    part: InlayPart,
+    options: &InlayOptions,
+) -> Result<ExportedStlPart, StlError> {
+    let InlayModel { base, insert, .. } = build_inlay_model(grid, route_local_m, options)?;
+    let (mut mesh, label) = match part {
+        InlayPart::Base => {
+            drop(insert);
+            (base, crate::INLAY_BASE_STL_HEADER)
+        }
+        InlayPart::Insert => {
+            drop(base);
+            (insert, crate::INLAY_INSERT_STL_HEADER)
+        }
+    };
+    mesh.release_normals();
+    if mesh.triangle_count == 0 {
+        return Err(StlError::InvalidInput(
+            "Selected part has no geometry (increase insert width or check route)".into(),
+        ));
+    }
+    let triangle_count = mesh.triangle_count;
+    let bytes = crate::mesh_to_binary_stl(&mesh, label)?;
+    drop(mesh);
+    Ok(ExportedStlPart {
+        bytes,
+        triangle_count,
+    })
+}
+
 #[cfg(feature = "threemf")]
 pub fn export_inlay_base_3mf(
     model: &MultiColorInlayModel,

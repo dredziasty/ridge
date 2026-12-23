@@ -1,8 +1,9 @@
 use crate::{
-    BaseShape, ColorOptions, HeightGrid, InlayOptions, LabelOptions, LabelPlacement, MaterialMesh,
-    MountType, PeakMarkerStyle, PeakMarkersOptions, build_inlay_model,
-    build_multicolor_inlay_model, build_tolerance_test_mesh, generate_tolerance_test_stl,
-    mesh_to_binary_stl,
+    BaseShape, ColorOptions, HeightGrid, INLAY_BASE_STL_HEADER, INLAY_INSERT_STL_HEADER,
+    InlayOptions, InlayPart, LabelOptions, LabelPlacement, MaterialMesh, MountType,
+    PeakMarkerStyle, PeakMarkersOptions, build_bundle_readme, build_inlay_model,
+    build_multicolor_inlay_model, build_tolerance_test_mesh, export_inlay_part_stl,
+    generate_tolerance_test_stl, mesh_to_binary_stl, sanitize_filename,
 };
 use std::collections::HashMap;
 
@@ -500,4 +501,299 @@ fn peak_markers_on_route_and_off_route_are_watertight() {
         }
         assert_watertight_mesh(&mc.insert, &format!("mc_markers_insert_{style:?}"));
     }
+}
+
+#[test]
+fn sanitize_filename_transliterates_polish_and_handles_edge_cases() {
+    assert_eq!(
+        sanitize_filename("Śnieżka — Źródlana Łąka (1603m)!"),
+        "sniezka-zrodlana-laka-1603m"
+    );
+    assert_eq!(sanitize_filename("ĄĆĘŁŃÓŚŹŻ"), "acelnoszz");
+    assert_eq!(sanitize_filename(""), "ridge-route");
+    assert_eq!(sanitize_filename("   ---   "), "ridge-route");
+    assert_eq!(sanitize_filename("🏔️✨"), "ridge-route");
+
+    let long_name = "a".repeat(90);
+    assert_eq!(sanitize_filename(&long_name).len(), 64);
+}
+
+#[test]
+fn build_bundle_readme_matches_expected_format_for_mounts_and_modes() {
+    let cases = [
+        (MountType::None, false, "brak (płaski spód)", "nie"),
+        (
+            MountType::MagnetCenter,
+            false,
+            "1× magnes centralny (Ø10.0 mm × 2.2 mm)",
+            "nie",
+        ),
+        (
+            MountType::MagnetDual,
+            true,
+            "2× magnesy symetrycznie (Ø10.0 mm × 2.2 mm)",
+            "tak (Ø4.5 mm)",
+        ),
+        (
+            MountType::MagnetQuad,
+            false,
+            "4× magnesy w narożnikach (Ø10.0 mm × 2.2 mm)",
+            "nie",
+        ),
+        (
+            MountType::Keyhole,
+            true,
+            "wieszak ścienny (keyhole slot pod wkręt/gwóźdź, bez podpór)",
+            "tak (Ø4.5 mm)",
+        ),
+    ];
+
+    for (mount_type, keychain, expected_mount, expected_keychain) in cases {
+        let opts = InlayOptions {
+            mount_type: Some(mount_type),
+            magnet_enabled: mount_type.is_magnet(),
+            keychain_hole_enabled: keychain,
+            keychain_hole_diameter_mm: 4.5,
+            ..InlayOptions::default()
+        };
+        let readme = build_bundle_readme(
+            "Rysy 2499m",
+            "rysy-2499m",
+            "rysy-2499m-mapa.3mf",
+            true,
+            [110.0, 82.5, 14.3],
+            50_000.0,
+            2_000.0,
+            &opts,
+        );
+        assert!(readme.contains("Ridge — Paczka do druku 3D\n"));
+        assert!(readme.contains("Trasa: Rysy 2499m\n"));
+        assert!(readme.contains("Tryb: Wielokolorowy (3MF / AMS)\n"));
+        assert!(readme.contains("Wymiary: 110.0 x 82.5 x 14.3 mm\n"));
+        assert!(readme.contains("- rysy-2499m-mapa.3mf (baza terenu z rowkiem)\n"));
+        assert!(readme.contains("- rysy-2499m-trasa.stl (wyjmowana wkładka trasy)\n"));
+        assert!(readme.contains(&format!("- Magnes od spodu: {expected_mount}\n")));
+        assert!(readme.contains(&format!("- Oczko na brelok: {expected_keychain}\n")));
+    }
+
+    let single_readme = build_bundle_readme(
+        "Babia Góra",
+        "babia-gora",
+        "babia-gora-mapa.stl",
+        false,
+        [100.0, 100.0, 12.0],
+        40_000.0,
+        1_500.0,
+        &InlayOptions::default(),
+    );
+    assert!(single_readme.contains("Tryb: Jednokolorowy (STL)\n"));
+    assert!(single_readme.contains("- babia-gora-mapa.stl (baza terenu z rowkiem)\n"));
+}
+
+#[test]
+fn export_inlay_part_stl_matches_direct_model_serialization() {
+    let grid = sample_hill_grid();
+    let route = vec![[800.0, 700.0], [2_000.0, 1_500.0], [3_100.0, 2_200.0]];
+    let opts = InlayOptions::default();
+
+    let model = build_inlay_model(&grid, &route, &opts).unwrap();
+    let expected_base = mesh_to_binary_stl(&model.base, INLAY_BASE_STL_HEADER).unwrap();
+    let expected_insert = mesh_to_binary_stl(&model.insert, INLAY_INSERT_STL_HEADER).unwrap();
+
+    let base = export_inlay_part_stl(&grid, &route, InlayPart::Base, &opts).unwrap();
+    let insert = export_inlay_part_stl(&grid, &route, InlayPart::Insert, &opts).unwrap();
+
+    assert_eq!(base.triangle_count, model.base.triangle_count);
+    assert_eq!(base.bytes, expected_base);
+    assert_eq!(insert.triangle_count, model.insert.triangle_count);
+    assert_eq!(insert.bytes, expected_insert);
+}
+
+#[cfg(feature = "threemf")]
+#[test]
+fn pack_bundle_zip_writes_deflated_entries_verbatim() {
+    use crate::pack_bundle_zip;
+    use std::io::{Cursor, Read as _};
+
+    let base_bytes = b"mock-base-payload-0123456789";
+    let insert_bytes = b"mock-insert-payload-abcdefgh";
+    let readme = "Ridge — Paczka do druku 3D\nTest\n";
+
+    let archive_bytes =
+        pack_bundle_zip("sniezka-mapa.3mf", base_bytes, "sniezka", insert_bytes, readme).unwrap();
+    let mut archive = zip::ZipArchive::new(Cursor::new(archive_bytes)).unwrap();
+    assert_eq!(archive.len(), 3);
+
+    let mut got_base = Vec::new();
+    archive
+        .by_name("sniezka-mapa.3mf")
+        .unwrap()
+        .read_to_end(&mut got_base)
+        .unwrap();
+    assert_eq!(got_base, base_bytes);
+
+    let mut got_insert = Vec::new();
+    archive
+        .by_name("sniezka-trasa.stl")
+        .unwrap()
+        .read_to_end(&mut got_insert)
+        .unwrap();
+    assert_eq!(got_insert, insert_bytes);
+
+    let mut got_readme = String::new();
+    archive
+        .by_name("druk-info.txt")
+        .unwrap()
+        .read_to_string(&mut got_readme)
+        .unwrap();
+    assert_eq!(got_readme, readme);
+}
+
+#[cfg(feature = "threemf")]
+#[test]
+fn export_inlay_bundle_zip_matches_3mf_stl_and_readme_parity() {
+    use crate::{MaterialPalette, export_inlay_base_3mf, export_inlay_bundle_zip};
+    use std::io::{Cursor, Read as _};
+
+    let grid = sample_hill_grid();
+    let route = vec![[800.0, 700.0], [2_000.0, 1_500.0], [3_100.0, 2_200.0]];
+    let opts = InlayOptions {
+        label: LabelOptions {
+            enabled: true,
+            title: "Śnieżka".into(),
+            subtitle: "14 km".into(),
+            placement: LabelPlacement::FrontPlaque,
+            font_size_mm: 5.5,
+            depth_mm: 0.7,
+        },
+        ..InlayOptions::default()
+    };
+    let colors = ColorOptions {
+        rock_min_elevation_m: 840.0,
+        water_level_pct: 12.0,
+        ..ColorOptions::default()
+    };
+    let palette = MaterialPalette {
+        terrain: "#1a2b3c".into(),
+        rock: "#445566aa".into(),
+        water: "not-a-color".into(),
+        label: "#ffffff".into(),
+    };
+    let route_name = "Śnieżka & \"Karkonosze\" <1603m>";
+    let slug = sanitize_filename(route_name);
+
+    // Multicolor bundle parity
+    let expected_mc = build_multicolor_inlay_model(&grid, &route, &opts, &colors, None).unwrap();
+    let expected_3mf = export_inlay_base_3mf(&expected_mc, &palette, route_name).unwrap();
+    let expected_mc_insert =
+        mesh_to_binary_stl(&expected_mc.insert, INLAY_INSERT_STL_HEADER).unwrap();
+    let expected_mc_readme = build_bundle_readme(
+        route_name,
+        &slug,
+        &format!("{slug}-mapa.3mf"),
+        true,
+        expected_mc.dimensions_mm,
+        expected_mc.base_volume_mm3,
+        expected_mc.insert_volume_mm3,
+        &opts,
+    );
+
+    let mc_zip_bytes = export_inlay_bundle_zip(
+        &grid, &route, route_name, true, &opts, &colors, &palette, None,
+    )
+    .unwrap();
+    let mut mc_zip = zip::ZipArchive::new(Cursor::new(mc_zip_bytes)).unwrap();
+    assert_eq!(mc_zip.len(), 3);
+
+    let mut bundled_3mf = Vec::new();
+    mc_zip
+        .by_name(&format!("{slug}-mapa.3mf"))
+        .unwrap()
+        .read_to_end(&mut bundled_3mf)
+        .unwrap();
+    assert_eq!(bundled_3mf, expected_3mf);
+
+    let mut bundled_insert = Vec::new();
+    mc_zip
+        .by_name(&format!("{slug}-trasa.stl"))
+        .unwrap()
+        .read_to_end(&mut bundled_insert)
+        .unwrap();
+    assert_eq!(bundled_insert, expected_mc_insert);
+
+    let mut bundled_readme = String::new();
+    mc_zip
+        .by_name("druk-info.txt")
+        .unwrap()
+        .read_to_string(&mut bundled_readme)
+        .unwrap();
+    assert_eq!(bundled_readme, expected_mc_readme);
+
+    // Inspect 3MF XML material colors, XML escaping, and all 4 material objects
+    let mut mf_archive = zip::ZipArchive::new(Cursor::new(bundled_3mf)).unwrap();
+    let mut model_xml = String::new();
+    mf_archive
+        .by_name("3D/3dmodel.model")
+        .unwrap()
+        .read_to_string(&mut model_xml)
+        .unwrap();
+    assert!(model_xml.contains("<base name=\"Ziemia\" displaycolor=\"#1A2B3CFF\"/>"));
+    assert!(model_xml.contains("<base name=\"Skaly\" displaycolor=\"#445566AA\"/>"));
+    assert!(model_xml.contains("<base name=\"Woda\" displaycolor=\"#CCCCCCFF\"/>"));
+    assert!(model_xml.contains("<base name=\"Napis\" displaycolor=\"#FFFFFFFF\"/>"));
+    assert!(model_xml.contains("name=\"Śnieżka &amp; &quot;Karkonosze&quot; &lt;1603m&gt;\""));
+    for cid in [2, 3, 4, 5] {
+        assert!(
+            model_xml.contains(&format!("<component objectid=\"{cid}\"/>")),
+            "Missing component objectid {cid} in 3MF XML"
+        );
+    }
+
+    // Single-color bundle parity
+    let expected_single = build_inlay_model(&grid, &route, &opts).unwrap();
+    let expected_single_base =
+        mesh_to_binary_stl(&expected_single.base, INLAY_BASE_STL_HEADER).unwrap();
+    let expected_single_insert =
+        mesh_to_binary_stl(&expected_single.insert, INLAY_INSERT_STL_HEADER).unwrap();
+    let expected_single_readme = build_bundle_readme(
+        route_name,
+        &slug,
+        &format!("{slug}-mapa.stl"),
+        false,
+        expected_single.dimensions_mm,
+        expected_single.base_volume_mm3,
+        expected_single.insert_volume_mm3,
+        &opts,
+    );
+
+    let single_zip_bytes = export_inlay_bundle_zip(
+        &grid, &route, route_name, false, &opts, &colors, &palette, None,
+    )
+    .unwrap();
+    let mut single_zip = zip::ZipArchive::new(Cursor::new(single_zip_bytes)).unwrap();
+    assert_eq!(single_zip.len(), 3);
+
+    let mut got_single_base = Vec::new();
+    single_zip
+        .by_name(&format!("{slug}-mapa.stl"))
+        .unwrap()
+        .read_to_end(&mut got_single_base)
+        .unwrap();
+    assert_eq!(got_single_base, expected_single_base);
+
+    let mut got_single_insert = Vec::new();
+    single_zip
+        .by_name(&format!("{slug}-trasa.stl"))
+        .unwrap()
+        .read_to_end(&mut got_single_insert)
+        .unwrap();
+    assert_eq!(got_single_insert, expected_single_insert);
+
+    let mut got_single_readme = String::new();
+    single_zip
+        .by_name("druk-info.txt")
+        .unwrap()
+        .read_to_string(&mut got_single_readme)
+        .unwrap();
+    assert_eq!(got_single_readme, expected_single_readme);
 }

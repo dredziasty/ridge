@@ -1,6 +1,20 @@
 import { recordClientError, withSpan } from "@/shared/telemetry/hooks";
-import type { ColorOptions, InlayOptions, RouteDemData } from "../model/studioTypes";
 import type {
+  ColorOptions,
+  InlayOptions,
+  MaterialPalette,
+  RouteDemData,
+} from "../model/studioTypes";
+import {
+  createExport3mfRequest,
+  createExportBundleRequest,
+  createExportStlPartRequest,
+  createToleranceTestRequest,
+  extractExportResponseBytes,
+} from "./workerFraming";
+import type {
+  ExportWorkerResponseType,
+  InlayExportPart,
   InlayPreviewData,
   MaterialPartBuffers,
   MultiColorInlayPreviewData,
@@ -10,6 +24,7 @@ import type {
 } from "./workerTypes";
 
 export type {
+  InlayExportPart,
   InlayPreviewData,
   MaterialPartBuffers,
   MultiColorInlayPreviewData,
@@ -24,8 +39,9 @@ interface PendingJob {
   reject: (err: Error) => void;
 }
 
-interface PendingToleranceTest {
-  resolve: (bytes: Uint8Array) => void;
+interface PendingBinaryExport {
+  expectedType: ExportWorkerResponseType;
+  resolve: (bytes: Uint8Array<ArrayBuffer>) => void;
   reject: (err: Error) => void;
 }
 
@@ -33,22 +49,33 @@ let worker: Worker | null = null;
 let nextRequestId = 1;
 let activeJob: PendingJob | null = null;
 let queuedJob: PendingJob | null = null;
-const pendingToleranceTests = new Map<number, PendingToleranceTest>();
+let lastWorkerDem: RouteDemData | null = null;
+const pendingExports = new Map<number, PendingBinaryExport>();
 
 function getWorker(): Worker {
   if (!worker) {
     worker = new Worker(new URL("./worker.ts", import.meta.url), {
       type: "module",
     });
+    if (lastWorkerDem) {
+      worker.postMessage({
+        type: "set-dem",
+        dem: lastWorkerDem,
+      } satisfies WorkerRequest);
+    }
     worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
       const msg = event.data;
-      const testJob = pendingToleranceTests.get(msg.requestId);
-      if (testJob) {
-        pendingToleranceTests.delete(msg.requestId);
-        if (msg.type === "tolerance-test-result") {
-          testJob.resolve(msg.stlBytes);
-        } else if (msg.type === "error") {
-          testJob.reject(new Error(msg.message));
+      const exportJob = pendingExports.get(msg.requestId);
+      if (exportJob) {
+        pendingExports.delete(msg.requestId);
+        const extracted = extractExportResponseBytes(
+          msg,
+          exportJob.expectedType,
+        );
+        if (extracted.ok) {
+          exportJob.resolve(extracted.bytes);
+        } else {
+          exportJob.reject(new Error(extracted.error));
         }
         return;
       }
@@ -59,7 +86,10 @@ function getWorker(): Worker {
       if (finished && finished.request.requestId === msg.requestId) {
         if (msg.type === "error") {
           finished.reject(new Error(msg.message));
-        } else if (msg.type === "inlay-result" || msg.type === "multicolor-result") {
+        } else if (
+          msg.type === "inlay-result" ||
+          msg.type === "multicolor-result"
+        ) {
           finished.resolve(msg.data);
         }
       }
@@ -73,13 +103,26 @@ function getWorker(): Worker {
       activeJob = null;
       queuedJob?.reject(err);
       queuedJob = null;
-      for (const job of pendingToleranceTests.values()) {
+      for (const job of pendingExports.values()) {
         job.reject(err);
       }
-      pendingToleranceTests.clear();
+      pendingExports.clear();
+      worker?.terminate();
+      worker = null;
     };
   }
   return worker;
+}
+
+function runBinaryExport(
+  expectedType: ExportWorkerResponseType,
+  buildRequest: (requestId: number) => WorkerRequest,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const requestId = nextRequestId++;
+  return new Promise<Uint8Array<ArrayBuffer>>((resolve, reject) => {
+    pendingExports.set(requestId, { expectedType, resolve, reject });
+    getWorker().postMessage(buildRequest(requestId));
+  });
 }
 
 function flushQueue() {
@@ -107,6 +150,7 @@ function enqueueLatest<T extends InlayPreviewData | MultiColorInlayPreviewData>(
 }
 
 export function setWorkerDem(dem: RouteDemData | null) {
+  lastWorkerDem = dem;
   getWorker().postMessage({ type: "set-dem", dem } satisfies WorkerRequest);
 }
 
@@ -148,16 +192,72 @@ export function generateMultiColorInlayPreview(
 
 export function generateToleranceTestStlWasm(
   options: InlayOptions,
-): Promise<Uint8Array> {
-  return withSpan("studio.wasm_tolerance_test", {}, () => {
-    const requestId = nextRequestId++;
-    return new Promise<Uint8Array>((resolve, reject) => {
-      pendingToleranceTests.set(requestId, { resolve, reject });
-      getWorker().postMessage({
-        type: "build-tolerance-test",
+): Promise<Uint8Array<ArrayBuffer>> {
+  return withSpan("studio.wasm_tolerance_test", {}, () =>
+    runBinaryExport("tolerance-test-result", (requestId) =>
+      createToleranceTestRequest(requestId, options),
+    ),
+  );
+}
+
+export function exportInlayPartStlWasm(
+  part: InlayExportPart,
+  options: InlayOptions,
+  dem?: RouteDemData,
+): Promise<Uint8Array<ArrayBuffer>> {
+  return withSpan(
+    "studio.wasm_export_stl",
+    { "ridge.export.part": part },
+    () =>
+      runBinaryExport("export-stl-part-result", (requestId) =>
+        createExportStlPartRequest(requestId, part, options, dem),
+      ),
+  );
+}
+
+export function exportInlay3mfWasm(
+  routeName: string,
+  options: InlayOptions,
+  colors: ColorOptions,
+  palette: MaterialPalette,
+  dem?: RouteDemData,
+): Promise<Uint8Array<ArrayBuffer>> {
+  return withSpan("studio.wasm_export_3mf", {}, () =>
+    runBinaryExport("export-3mf-result", (requestId) =>
+      createExport3mfRequest(
         requestId,
+        routeName,
         options,
-      } satisfies WorkerRequest);
-    });
-  });
+        colors,
+        palette,
+        dem,
+      ),
+    ),
+  );
+}
+
+export function exportInlayBundleZipWasm(
+  routeName: string,
+  multicolor: boolean,
+  options: InlayOptions,
+  colors: ColorOptions,
+  palette: MaterialPalette,
+  dem?: RouteDemData,
+): Promise<Uint8Array<ArrayBuffer>> {
+  return withSpan(
+    "studio.wasm_export_bundle",
+    { "ridge.export.multicolor": multicolor },
+    () =>
+      runBinaryExport("export-bundle-result", (requestId) =>
+        createExportBundleRequest(
+          requestId,
+          routeName,
+          multicolor,
+          options,
+          colors,
+          palette,
+          dem,
+        ),
+      ),
+  );
 }

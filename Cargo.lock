@@ -2631,6 +2631,7 @@ dependencies = [
  "ridge-stl",
  "serde_json",
  "wasm-bindgen",
+ "zip",
 ]
 
 [[package]]

@@ -7,9 +7,12 @@ edition.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-ridge-stl.workspace = true
+ridge-stl = { workspace = true, features = ["threemf"] }
 serde_json.workspace = true
 wasm-bindgen.workspace = true
+
+[dev-dependencies]
+zip.workspace = true
 
 [package.metadata.wasm-pack.profile.release]
 wasm-opt = false

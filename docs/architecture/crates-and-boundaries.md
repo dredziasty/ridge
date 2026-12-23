@@ -11,7 +11,7 @@ apps/server ──┬──► ridge-core (pure domain models, trail graph + A*,
               ├──► ridge-cache (two-tier RAM + redb tile cache)
               └──► ridge-stl (3D watertight geometry engine, feature = "threemf")
 
-ridge-stl-wasm──► ridge-stl (without "threemf")
+ridge-stl-wasm──► ridge-stl (feature = "threemf")
 ridge-tools   ──► ridge-core (graph & map math only)
 ```
 

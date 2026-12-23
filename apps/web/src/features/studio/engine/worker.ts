@@ -2,9 +2,14 @@ import init, {
   build_inlay_preview,
   build_multicolor_inlay_preview,
   build_tolerance_test_stl,
+  export_inlay_3mf,
+  export_inlay_bundle_zip,
+  export_inlay_part_stl,
 } from "../../../lib/wasm/ridge-stl/ridge_stl_wasm.js";
 import type { RouteDemData } from "../model/studioTypes";
 import type { DfmMetrics } from "./dfm";
+import { downsampleDem } from "./demDownsample";
+import { buildExportSuccessFrame } from "./workerFraming";
 import type {
   InlayPreviewData,
   MaterialPartBuffers,
@@ -22,62 +27,6 @@ const EMPTY_WATER_MASK = new Uint8Array(0);
 let wasmInitPromise: Promise<unknown> | null = null;
 let fullDem: RouteDemData | null = null;
 let draftDem: RouteDemData | null = null;
-
-function downsampleDem(src: RouteDemData): RouteDemData {
-  if (Math.max(src.cols, src.rows) <= 115) return src;
-
-  const cols = Math.max(48, Math.round(src.cols * 0.5));
-  const rows = Math.max(48, Math.round(src.rows * 0.5));
-  const elevationsM = new Float32Array(cols * rows);
-
-  for (let r = 0; r < rows; r++) {
-    const sy = (r / (rows - 1)) * (src.rows - 1);
-    const y0 = Math.floor(sy);
-    const y1 = Math.min(y0 + 1, src.rows - 1);
-    const fy = sy - y0;
-    for (let c = 0; c < cols; c++) {
-      const sx = (c / (cols - 1)) * (src.cols - 1);
-      const x0 = Math.floor(sx);
-      const x1 = Math.min(x0 + 1, src.cols - 1);
-      const fx = sx - x0;
-
-      const h00 = src.elevationsM[y0 * src.cols + x0];
-      const h10 = src.elevationsM[y0 * src.cols + x1];
-      const h01 = src.elevationsM[y1 * src.cols + x0];
-      const h11 = src.elevationsM[y1 * src.cols + x1];
-      const top = h00 + (h10 - h00) * fx;
-      const bot = h01 + (h11 - h01) * fx;
-      elevationsM[r * cols + c] = top + (bot - top) * fy;
-    }
-  }
-
-  let waterMask: Uint8Array | null = null;
-  if (src.waterMask) {
-    const sc = src.cols - 1;
-    const sr = src.rows - 1;
-    const dc = cols - 1;
-    const dr = rows - 1;
-    waterMask = new Uint8Array(dc * dr);
-    for (let r = 0; r < dr; r++) {
-      const sy = Math.min(sr - 1, Math.round(((r + 0.5) / dr) * sr - 0.5));
-      for (let c = 0; c < dc; c++) {
-        const sx = Math.min(sc - 1, Math.round(((c + 0.5) / dc) * sc - 0.5));
-        waterMask[r * dc + c] = src.waterMask[sy * sc + sx];
-      }
-    }
-  }
-
-  return {
-    cols,
-    rows,
-    widthM: src.widthM,
-    depthM: src.depthM,
-    elevationsM,
-    routeXyM: src.routeXyM,
-    waterMask,
-    demSourceUsed: src.demSourceUsed,
-  };
-}
 
 function ensureWasmReady(): Promise<unknown> {
   if (!wasmInitPromise) {
@@ -112,6 +61,96 @@ function collectTransfers(parts: MaterialPartBuffers[]): Transferable[] {
   return transfers;
 }
 
+function postError(requestId: number, err: unknown) {
+  workerScope.postMessage({
+    type: "error",
+    requestId,
+    message: err instanceof Error ? err.message : String(err),
+  });
+}
+
+async function handleExportCommand(
+  msg: Extract<
+    WorkerRequest,
+    { type: "export-stl-part" | "export-3mf" | "export-bundle" }
+  >,
+) {
+  const dem = msg.dem ?? fullDem;
+  if (!dem) {
+    postError(msg.requestId, "Brak danych DEM w workerze");
+    return;
+  }
+
+  try {
+    await ensureWasmReady();
+    if (msg.type === "export-stl-part") {
+      const raw = export_inlay_part_stl(
+        dem.cols,
+        dem.rows,
+        dem.widthM,
+        dem.depthM,
+        dem.elevationsM,
+        dem.routeXyM,
+        msg.part,
+        JSON.stringify(msg.options),
+      );
+      const frame = buildExportSuccessFrame(
+        "export-stl-part-result",
+        msg.requestId,
+        raw,
+      );
+      workerScope.postMessage(frame.message, frame.transfer);
+      return;
+    }
+
+    if (msg.type === "export-3mf") {
+      const raw = export_inlay_3mf(
+        dem.cols,
+        dem.rows,
+        dem.widthM,
+        dem.depthM,
+        dem.elevationsM,
+        dem.routeXyM,
+        dem.waterMask ?? EMPTY_WATER_MASK,
+        msg.routeName,
+        JSON.stringify(msg.options),
+        JSON.stringify(msg.colors),
+        JSON.stringify(msg.palette),
+      );
+      const frame = buildExportSuccessFrame(
+        "export-3mf-result",
+        msg.requestId,
+        raw,
+      );
+      workerScope.postMessage(frame.message, frame.transfer);
+      return;
+    }
+
+    const raw = export_inlay_bundle_zip(
+      dem.cols,
+      dem.rows,
+      dem.widthM,
+      dem.depthM,
+      dem.elevationsM,
+      dem.routeXyM,
+      dem.waterMask ?? EMPTY_WATER_MASK,
+      msg.routeName,
+      msg.multicolor,
+      JSON.stringify(msg.options),
+      JSON.stringify(msg.colors),
+      JSON.stringify(msg.palette),
+    );
+    const frame = buildExportSuccessFrame(
+      "export-bundle-result",
+      msg.requestId,
+      raw,
+    );
+    workerScope.postMessage(frame.message, frame.transfer);
+  } catch (err) {
+    postError(msg.requestId, err);
+  }
+}
+
 workerScope.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const msg = event.data;
 
@@ -125,23 +164,24 @@ workerScope.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     try {
       await ensureWasmReady();
       const raw = build_tolerance_test_stl(JSON.stringify(msg.options));
-      const copy = new Uint8Array(new ArrayBuffer(raw.byteLength));
-      copy.set(raw);
-      workerScope.postMessage(
-        {
-          type: "tolerance-test-result",
-          requestId: msg.requestId,
-          stlBytes: copy,
-        },
-        [copy.buffer],
+      const frame = buildExportSuccessFrame(
+        "tolerance-test-result",
+        msg.requestId,
+        raw,
       );
+      workerScope.postMessage(frame.message, frame.transfer);
     } catch (err) {
-      workerScope.postMessage({
-        type: "error",
-        requestId: msg.requestId,
-        message: err instanceof Error ? err.message : String(err),
-      });
+      postError(msg.requestId, err);
     }
+    return;
+  }
+
+  if (
+    msg.type === "export-stl-part" ||
+    msg.type === "export-3mf" ||
+    msg.type === "export-bundle"
+  ) {
+    await handleExportCommand(msg);
     return;
   }
 

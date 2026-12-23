@@ -147,7 +147,14 @@ impl MaterialMesh {
         }
         (sum / 6.0).abs()
     }
+    /// Drops per-vertex normals (not used by STL/3MF encoders) to reduce peak export memory.
+    pub fn release_normals(&mut self) {
+        self.normals = Vec::new();
+    }
 }
+
+pub const INLAY_BASE_STL_HEADER: &str = "Ridge inlay map base (units: mm)";
+pub const INLAY_INSERT_STL_HEADER: &str = "Ridge inlay route insert (units: mm)";
 
 /// Serializes any `MaterialMesh` to a standard binary STL buffer.
 pub fn mesh_to_binary_stl(mesh: &MaterialMesh, header_label: &str) -> Result<Vec<u8>, StlError> {
