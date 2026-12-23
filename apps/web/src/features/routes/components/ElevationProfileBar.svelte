@@ -19,6 +19,7 @@
     formatDuration,
   } from "@/shared/geo/elevation";
   import { Button } from "@/shared/ui";
+  import { demoStore } from "@/features/demo/state/demoStore.svelte";
   import { mapState } from "@/features/map/state/map.svelte";
   import { routeState } from "../state/routes.svelte";
   import ElevationChartSvg from "./elevation/ElevationChartSvg.svelte";
@@ -68,6 +69,7 @@
       }
       return;
     }
+    if (demoStore.isDemoActive) return;
 
     const controller = new AbortController();
     const timer = setTimeout(() => {
@@ -260,7 +262,7 @@
                   <span>Etapy ({routeLegs.length - 1})</span>
                 </Button>
               {/if}
-              {#if routeState.activeRouteId && routeState.canEditActiveRoute && !routeState.isEditingSaved}
+              {#if !demoStore.isDemoActive && routeState.activeRouteId && routeState.canEditActiveRoute && !routeState.isEditingSaved}
                 <Button
                   size="xs"
                   variant="secondary"

@@ -2,6 +2,8 @@ import {
   subscribeRealtime,
   type RealtimeFrame,
 } from "@/shared/api/realtimeClient";
+import { DEMO_SYSTEM_PRESETS } from "@/features/demo/model/demoPresets";
+import { demoStore } from "@/features/demo/state/demoStore.svelte";
 import {
   createStudioPreset,
   deleteStudioPreset,
@@ -82,6 +84,13 @@ class PresetState {
   }
 
   async loadPresets(force = false, silent = false): Promise<void> {
+    if (demoStore.isDemoActive) {
+      this.presets = [...DEMO_SYSTEM_PRESETS];
+      this.loaded = true;
+      this.isLoading = false;
+      this.error = null;
+      return;
+    }
     if (this.loaded && !force) return;
     if (this.inflightLoad && !force) return this.inflightLoad;
 

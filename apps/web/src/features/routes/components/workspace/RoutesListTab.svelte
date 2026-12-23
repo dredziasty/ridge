@@ -9,6 +9,7 @@
     Upload,
   } from "@lucide/svelte";
   import { Button, Chip, InputField, SegmentedControl } from "@/shared/ui";
+  import { demoStore } from "@/features/demo/state/demoStore.svelte";
   import type { RouteSummary } from "../../api/routesApi";
   import {
     routeState,
@@ -118,17 +119,19 @@
 </div>
 
 {#if routeState.savedRoutes.length > 0}
-  <div class="flex flex-wrap gap-1">
-    {#each statusFilterOptions as opt (opt.value)}
-      <Chip
-        size="sm"
-        active={routeState.printStatusFilter === opt.value}
-        onclick={() => (routeState.printStatusFilter = opt.value)}
-      >
-        {opt.label}
-      </Chip>
-    {/each}
-  </div>
+  {#if !demoStore.isDemoActive}
+    <div class="flex flex-wrap gap-1">
+      {#each statusFilterOptions as opt (opt.value)}
+        <Chip
+          size="sm"
+          active={routeState.printStatusFilter === opt.value}
+          onclick={() => (routeState.printStatusFilter = opt.value)}
+        >
+          {opt.label}
+        </Chip>
+      {/each}
+    </div>
+  {/if}
 
   {#if routeState.availableTags.length > 0}
     <div class="flex flex-wrap items-center gap-1">
@@ -162,7 +165,7 @@
   </InputField>
 {/if}
 
-{#if routeState.savedRoutes.length > 1 || routeState.hasSharedRoutes}
+{#if !demoStore.isDemoActive && (routeState.savedRoutes.length > 1 || routeState.hasSharedRoutes)}
   <div class="flex items-center justify-between gap-2 pt-0.5">
     <div class="flex min-w-0 items-center gap-1.5">
       <span class="font-mono text-[10px] text-ink-muted tabular-nums">

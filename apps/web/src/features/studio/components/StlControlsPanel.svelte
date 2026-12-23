@@ -29,6 +29,7 @@
     showInsert = $bindable(true),
     demSource = $bindable<DemSourceMode>("auto"),
     demSourceUsed = null,
+    demoMode = false,
     hasOsmWater,
     routeCoords = [],
     routePlaces = [],
@@ -59,6 +60,7 @@
     showInsert: boolean;
     demSource?: DemSourceMode;
     demSourceUsed?: DemSourceUsed | null;
+    demoMode?: boolean;
     hasOsmWater: boolean;
     routeCoords?: [number, number][];
     routePlaces?: RoutePlace[];
@@ -113,6 +115,7 @@
         bind:inlayOptions
         bind:demSource
         {demSourceUsed}
+        {demoMode}
         {routeCoords}
         {routePlaces}
         {selectedPeakIds}

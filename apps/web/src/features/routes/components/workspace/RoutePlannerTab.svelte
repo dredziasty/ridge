@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     ArrowLeftRight,
+    Box,
     Check,
     Copy,
     Download,
@@ -13,7 +14,9 @@
     X,
   } from "@lucide/svelte";
   import { formatDuration } from "@/shared/geo/elevation";
+  import { preloadRoute } from "@/shared/navigation";
   import { Button, ColorSwatches, InputField, StatTile } from "@/shared/ui";
+  import { demoStore } from "@/features/demo/state/demoStore.svelte";
   import { mapState } from "@/features/map/state/map.svelte";
   import { ROUTE_COLORS, routeState } from "../../state/routes.svelte";
 
@@ -22,11 +25,13 @@
     onStartNewRoute,
     onEditActive,
     onSavedEdited,
+    onOpenStudio,
   }: {
     routeName: string;
     onStartNewRoute: () => void;
     onEditActive: () => void;
     onSavedEdited: () => void;
+    onOpenStudio?: () => void;
   } = $props();
 
   let hasUnsavedRoute = $derived(
@@ -207,6 +212,19 @@
   </div>
 
   {#if hasUnsavedRoute}
+    {#if demoStore.isDemoActive && onOpenStudio}
+      <Button
+        size="sm"
+        variant="primary"
+        fullWidth
+        onclick={onOpenStudio}
+        onpointerenter={() => void preloadRoute("/studio/:id")}
+        disabled={routeState.isRouting || routeState.isSaving}
+      >
+        <Box size={14} />
+        <span>Otwórz w Studio 3D</span>
+      </Button>
+    {/if}
     <Button
       size="sm"
       variant="ghost"

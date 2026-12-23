@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { getRouteParam, navigateTo } from "@/shared/navigation";
+  import { demoStore } from "@/features/demo/state/demoStore.svelte";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import type { ModelBoundsMm } from "../engine/scene";
   import { pickDefaultPeakMarker } from "../model/labelsAndMarkers";
@@ -17,9 +18,17 @@
   import StudioTopBar from "./StudioTopBar.svelte";
   import StudioViewport from "./StudioViewport.svelte";
 
-  const routeId = $derived.by(() => {
+  const rawRouteParam = $derived.by(() => {
     const id = getRouteParam("id");
     return typeof id === "string" ? id : null;
+  });
+
+  const routeId = $derived.by(() => {
+    if (!demoStore.isDemoActive) return rawRouteParam;
+    return demoStore.resolveStudioRouteId(
+      rawRouteParam,
+      routeState.activeRouteId,
+    );
   });
 
   const cfg = new StudioConfigState();
@@ -41,7 +50,9 @@
   let isDraggingSlider = $state(false);
   let isExportingToleranceTest = $state(false);
   let isCopyingRoute = $state(false);
-  let isReadOnlyRoute = $derived(routeState.activeRouteAccessRole === "viewer");
+  let isReadOnlyRoute = $derived(
+    !demoStore.isDemoActive && routeState.activeRouteAccessRole === "viewer",
+  );
 
   const routeInfo = () => ({
     name: routeState.activeRouteName,
@@ -69,7 +80,7 @@
   });
 
   function showExportPrompt(exportMode: PrintMode) {
-    if (isReadOnlyRoute) return;
+    if (isReadOnlyRoute || demoStore.isDemoActive) return;
     printPrompt.show({
       exportMode,
       modelBounds,
@@ -166,6 +177,12 @@
   let requestedRouteId: string | null = null;
 
   $effect(() => {
+    if (demoStore.isDemoActive && !demoStore.manifest) {
+      void demoStore.loadShowcaseManifest();
+    }
+  });
+
+  $effect(() => {
     const id = routeId;
     if (!id || studioSync.isExiting) return;
     if (requestedRouteId === id) return;
@@ -209,12 +226,17 @@
   $effect(() => studioSync.scheduleAutosave(routeId));
 
   $effect(() => {
+    const id = routeId;
+    const activeId = routeState.activeRouteId;
+    if (!id || (demoStore.isDemoActive && activeId !== id)) {
+      return () => {};
+    }
     const effectiveSquare =
       cfg.inlayOptions.square_crop ||
       cfg.inlayOptions.shape === "circle" ||
       cfg.inlayOptions.shape === "hexagon";
     return terrain.scheduleFetch(
-      routeId,
+      id,
       {
         marginPct: cfg.inlayOptions.margin_pct,
         rotationDeg: cfg.inlayOptions.rotation_deg,
@@ -236,6 +258,7 @@
     routeName={routeState.activeRouteName}
     distanceKm={routeState.distanceKm}
     ascentM={routeState.ascentM}
+    demoMode={demoStore.isDemoActive}
     {isReadOnlyRoute}
     {isCopyingRoute}
     isExporting={studioExportState.isExporting}
@@ -276,6 +299,7 @@
       bind:showInsert={cfg.showInsert}
       bind:demSource={cfg.demSource}
       demSourceUsed={terrain.demData?.demSourceUsed ?? null}
+      demoMode={demoStore.isDemoActive}
       hasOsmWater={Boolean(terrain.demData?.waterMask)}
       routeCoords={routeState.routeCoords}
       routePlaces={terrain.routePlaces}
@@ -303,6 +327,7 @@
           isDirty={cfg.isPresetDirty}
           isLoading={presetState.isLoading}
           isSaving={presetState.isSaving}
+          readOnly={demoStore.isDemoActive}
           error={presetState.error}
           onApplyPreset={(preset) =>
             cfg.applyPreset(preset, terrain.routePlaces, routeInfo())}

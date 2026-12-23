@@ -21,7 +21,12 @@ export const TRAIL_COLOR_MATCH_EXPRESSION = [
   "#ff7b00",
 ] as const;
 
-export function createTileTransformRequest(): RequestTransformFunction {
+export function createTileTransformRequest(
+  useServerProxy = true,
+): RequestTransformFunction {
+  if (!useServerProxy) {
+    return () => undefined;
+  }
   return (url) => {
     if (url.startsWith("https://")) {
       return {

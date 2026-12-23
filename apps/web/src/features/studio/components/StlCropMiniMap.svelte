@@ -10,6 +10,7 @@
   } from "@/shared/geo/mapStyles";
   import { createTileTransformRequest } from "@/shared/geo/trailsAsset";
   import { Button } from "@/shared/ui";
+  import { demoStore } from "@/features/demo/state/demoStore.svelte";
   import { mapState } from "@/features/map/state/map.svelte";
   import { buildCropFootprint } from "../engine/cropFootprint";
   import {
@@ -95,7 +96,7 @@
       dragRotate: false,
       pitchWithRotate: false,
       attributionControl: false,
-      transformRequest: createTileTransformRequest(),
+      transformRequest: createTileTransformRequest(!demoStore.isDemoActive),
     });
 
     map = m;
