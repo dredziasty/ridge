@@ -4,7 +4,10 @@ import {
   registerNavigation,
   type AppRoutePath,
 } from "@/shared/navigation";
+import { demoStore } from "@/features/demo/state/demoStore.svelte";
 import MapPage from "@/features/map/components/MapPage.svelte";
+
+const AUTH_ONLY_PATHS = new Set(["/dashboard", "/admin", "/app"]);
 
 const { navigate, route, preload } = createRouter({
   "/": MapPage,
@@ -18,7 +21,14 @@ const { navigate, route, preload } = createRouter({
   "*": MapPage,
   hooks: {
     beforeLoad({ pathname }) {
+      const normalized =
+        pathname.length > 1 && pathname.endsWith("/")
+          ? pathname.slice(0, -1).toLowerCase()
+          : pathname.toLowerCase();
       if (!isKnownAppRoute(pathname)) {
+        throw navigate("/", { replace: true });
+      }
+      if (demoStore.isDemoActive && AUTH_ONLY_PATHS.has(normalized)) {
         throw navigate("/", { replace: true });
       }
     },

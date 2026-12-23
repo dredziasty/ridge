@@ -124,24 +124,24 @@ class MapState {
     this.cameraActions = actions;
   }
 
-  zoomIn() {
-    this.cameraActions?.zoomIn();
-  }
+  zoomIn() { this.cameraActions?.zoomIn(); }
+  zoomOut() { this.cameraActions?.zoomOut(); }
+  resetNorth() { this.cameraActions?.resetNorth(); }
+  flyTo(lon: number, lat: number, zoom = 13) { this.cameraActions?.flyTo(lon, lat, zoom); }
+  triggerFitRoute() { this.fitRouteTrigger++; }
 
-  zoomOut() {
-    this.cameraActions?.zoomOut();
-  }
-
-  resetNorth() {
-    this.cameraActions?.resetNorth();
-  }
-
-  flyTo(lon: number, lat: number, zoom = 13) {
-    this.cameraActions?.flyTo(lon, lat, zoom);
-  }
-
-  triggerFitRoute() {
-    this.fitRouteTrigger++;
+  hydrateForDemo(config: MapConfig) {
+    this.hydratedForUserId = null;
+    this.recentLoadedForUserId = null;
+    this.recentSearches = [];
+    this.mapConfig = config;
+    const currentValid = config.basemaps.some(
+      (b) => b.id === this.basemap && b.enabled,
+    );
+    if (!currentValid) {
+      const firstEnabled = config.basemaps.find((b) => b.enabled);
+      if (firstEnabled) this.basemap = firstEnabled.id;
+    }
   }
 
   hydrateFromUserSettings(userId: string, settings?: UserMapSettings | null) {

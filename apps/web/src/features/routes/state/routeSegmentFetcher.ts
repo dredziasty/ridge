@@ -1,4 +1,5 @@
 import type { ElevationSample } from "@/shared/geo/elevation";
+import { demoStore } from "@/features/demo/state/demoStore.svelte";
 import { fetchRouteSegment, type RouteSegment } from "../api/routingApi";
 
 export interface CombinedRouteResult {
@@ -23,7 +24,9 @@ export class RouteSegmentCache {
     const cached = this.cache.get(k);
     if (cached) return cached;
 
-    const segment = await fetchRouteSegment(a, b, signal);
+    const segment = demoStore.isDemoActive
+      ? await demoStore.fetchDemoSegment(a, b, signal)
+      : await fetchRouteSegment(a, b, signal);
     if (this.cache.size >= 128) {
       const oldest = this.cache.keys().next().value;
       if (oldest !== undefined) this.cache.delete(oldest);

@@ -9,6 +9,7 @@ import {
   fetchPlacesAlongRoute,
   type RouteProfilePlace,
 } from "@/features/map/api/placesApi";
+import { demoStore } from "@/features/demo/state/demoStore.svelte";
 
 export class RouteProfileState {
   elevationProfile = $state<ElevationSample[] | null>(null);
@@ -107,6 +108,7 @@ export class RouteProfileState {
     coords: [number, number][],
     signal?: AbortSignal,
   ): Promise<void> {
+    if (demoStore.isDemoActive) return;
     try {
       const resp = await fetchPlacesAlongRoute(
         coords,

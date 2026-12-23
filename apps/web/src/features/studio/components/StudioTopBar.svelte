@@ -13,6 +13,7 @@
   import { navigateTo } from "@/shared/navigation";
   import { Button, SegmentedControl } from "@/shared/ui";
   import UserMenu from "@/features/auth/components/UserMenu.svelte";
+  import DemoBanner from "@/features/demo/components/DemoBanner.svelte";
   import type { PrintMode } from "../model/studioTypes";
 
   let {
@@ -20,6 +21,7 @@
     routeName,
     distanceKm,
     ascentM,
+    demoMode = false,
     isReadOnlyRoute,
     isCopyingRoute,
     isExporting,
@@ -35,6 +37,7 @@
     routeName: string | null;
     distanceKm: number;
     ascentM: number | null;
+    demoMode?: boolean;
     isReadOnlyRoute: boolean;
     isCopyingRoute: boolean;
     isExporting: boolean;
@@ -169,7 +172,11 @@
       <span class="hidden sm:inline">Resetuj</span>
     </Button>
 
-    <UserMenu />
+    {#if demoMode}
+      <DemoBanner compact class="hidden sm:inline-flex" />
+    {:else}
+      <UserMenu />
+    {/if}
   </div>
 </header>
 

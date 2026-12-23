@@ -74,7 +74,11 @@ export async function apiFetch(
       credentials: "include",
     });
 
-    if (res.status === 401 && !path.startsWith("/auth/")) {
+    if (
+      res.status === 401 &&
+      !path.startsWith("/auth/") &&
+      !path.startsWith("/demo/")
+    ) {
       unauthorizedHandler?.();
     }
 

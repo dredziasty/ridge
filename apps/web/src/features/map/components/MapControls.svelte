@@ -11,6 +11,7 @@
     SliderField,
     Switch,
   } from "@/shared/ui";
+  import { demoStore } from "@/features/demo/state/demoStore.svelte";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import { mapState } from "../state/map.svelte";
 
@@ -134,11 +135,13 @@
               checked={mapState.layers.route}
               onchange={(next) => mapState.setLayer("route", next)}
             />
-            <Switch
-              label="Zdjęcia na trasie"
-              checked={mapState.layers.photos}
-              onchange={(next) => mapState.setLayer("photos", next)}
-            />
+            {#if !demoStore.isDemoActive}
+              <Switch
+                label="Zdjęcia na trasie"
+                checked={mapState.layers.photos}
+                onchange={(next) => mapState.setLayer("photos", next)}
+              />
+            {/if}
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <Switch

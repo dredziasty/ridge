@@ -10,6 +10,7 @@
     MAX_ZOOM_LIMIT,
   } from "@/shared/geo/mapStyles";
   import { createTileTransformRequest } from "@/shared/geo/trailsAsset";
+  import { demoStore } from "@/features/demo/state/demoStore.svelte";
   import { photoState } from "@/features/photos/state/photos.svelte";
   import { routeState } from "@/features/routes/state/routes.svelte";
   import { attachMapInteractions } from "../lib/interactions";
@@ -73,7 +74,7 @@
       maxTileCacheZoomLevels: 8,
       fadeDuration: 150,
       cancelPendingTileRequestsWhileZooming: true,
-      transformRequest: createTileTransformRequest(),
+      transformRequest: createTileTransformRequest(!demoStore.isDemoActive),
     });
     map = m;
 

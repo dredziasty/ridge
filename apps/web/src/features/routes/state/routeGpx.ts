@@ -6,11 +6,14 @@ import {
   serializeGpx,
   type ParsedGpx,
 } from "@/shared/geo/gpx";
+import { demoStore } from "@/features/demo/state/demoStore.svelte";
 import { getSavedRoute } from "../api/routesApi";
 
 export async function exportSavedRouteAsGpx(id: string): Promise<void> {
-  const detail = await getSavedRoute(id);
-  if (detail.route_coords.length < 2) return;
+  const detail = demoStore.isDemoActive
+    ? (await demoStore.loadRouteById(id))?.route
+    : await getSavedRoute(id);
+  if (!detail || detail.route_coords.length < 2) return;
   downloadRouteAsGpx(
     detail.name,
     detail.route_coords,

@@ -3,6 +3,7 @@
   import { formatDuration } from "@/shared/geo/elevation";
   import { preloadRoute } from "@/shared/navigation";
   import { ActionMenu, Button } from "@/shared/ui";
+  import { demoStore } from "@/features/demo/state/demoStore.svelte";
   import { formatTripDate } from "@/features/photos/model/photoTypes";
   import type { RouteSummary } from "../../api/routesApi";
   import { buildRouteMenuItems } from "../../lib/routeMenuItems";
@@ -35,6 +36,7 @@
   let menuItems = $derived.by(() => {
     if (!item) return [];
     return buildRouteMenuItems(item, {
+      demoMode: demoStore.isDemoActive,
       isEditingActive: routeState.isEditingSaved,
       copying,
       onEdit: onEditActive,
