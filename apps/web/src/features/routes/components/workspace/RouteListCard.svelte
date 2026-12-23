@@ -1,7 +1,9 @@
 <script lang="ts">
   import { Box, Calendar, Camera, EyeOff, Printer, Users } from "@lucide/svelte";
   import { preloadRoute } from "@/shared/navigation";
-  import { ActionMenu, Button, Chip, Pressable } from "@/shared/ui";
+  import { ActionMenu, Badge, Button, Chip, Pressable } from "@/shared/ui";
+  import { isShowcaseRouteId } from "@/features/demo/model/demoTypes";
+  import { demoStore } from "@/features/demo/state/demoStore.svelte";
   import { mapState } from "@/features/map/state/map.svelte";
   import { formatTripDate } from "@/features/photos/model/photoTypes";
   import { photoState } from "@/features/photos/state/photos.svelte";
@@ -36,10 +38,14 @@
     onCopyRoute: () => void;
   } = $props();
 
-  let photoCount = $derived(photoState.countsByRouteId[item.id] ?? 0);
+  let photoCount = $derived(
+    demoStore.isDemoActive ? 0 : (photoState.countsByRouteId[item.id] ?? 0),
+  );
+  let isShowcase = $derived(isShowcaseRouteId(item.id));
 
   let menuItems = $derived(
     buildRouteMenuItems(item, {
+      demoMode: demoStore.isDemoActive,
       copying,
       onEdit,
       onOpenDetails,
@@ -117,7 +123,26 @@
     </div>
   </div>
 
-  {#if item.access_role !== "owner" || item.shared_with_count > 0 || (item.tags?.length ?? 0) > 0 || item.planned_for_print || item.exclude_from_stats || (item.print_count ?? 0) > 0 || photoCount > 0 || item.trip_date}
+  {#if demoStore.isDemoActive}
+    <div class="flex flex-wrap items-center gap-1">
+      {#if isShowcase}
+        <Badge tone="accent">Przykładowa</Badge>
+      {:else}
+        <Badge tone="neutral">Lokalna</Badge>
+      {/if}
+      {#each (item.tags ?? []).slice(0, 3) as tag (tag)}
+        <Chip
+          size="xs"
+          active={routeState.selectedTagFilter === tag}
+          onclick={() =>
+            (routeState.selectedTagFilter =
+              routeState.selectedTagFilter === tag ? null : tag)}
+        >
+          {tag}
+        </Chip>
+      {/each}
+    </div>
+  {:else if item.access_role !== "owner" || item.shared_with_count > 0 || (item.tags?.length ?? 0) > 0 || item.planned_for_print || item.exclude_from_stats || (item.print_count ?? 0) > 0 || photoCount > 0 || item.trip_date}
     <div class="flex flex-wrap items-center gap-1">
       {#if item.trip_date}
         <span

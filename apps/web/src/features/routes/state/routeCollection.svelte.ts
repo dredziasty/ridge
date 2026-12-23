@@ -1,4 +1,5 @@
 import { listPeerUsers, type PeerUser } from "@/features/auth/api/authApi";
+import { demoStore } from "@/features/demo/state/demoStore.svelte";
 import { mapState } from "@/features/map/state/map.svelte";
 import {
   copySavedRoute,
@@ -123,6 +124,12 @@ export class RouteCollectionState {
   }
 
   async refreshSavedRoutes(onError: (msg: string) => void) {
+    if (demoStore.isDemoActive) {
+      await demoStore.loadShowcaseManifest();
+      this.savedRoutes = demoStore.allRouteSummaries;
+      if (this.showAllRoutesOnMap) void this.refreshAllRouteGeometries();
+      return;
+    }
     try {
       this.savedRoutes = await listSavedRoutes();
       if (this.showAllRoutesOnMap) {
@@ -142,7 +149,9 @@ export class RouteCollectionState {
     if (this.isLoadingGeometries) return;
     this.isLoadingGeometries = true;
     try {
-      this.allRouteGeometries = await listRouteGeometries();
+      this.allRouteGeometries = demoStore.isDemoActive
+        ? await demoStore.listAllGeometries()
+        : await listRouteGeometries();
     } catch (err) {
       console.error("Błąd pobierania geometrii tras:", err);
     } finally {
@@ -299,6 +308,12 @@ export class RouteCollectionState {
     onClearedIfActive: () => void,
     onError: (msg: string) => void,
   ) {
+    if (demoStore.isDemoActive) {
+      demoStore.deleteGuestRoute(id);
+      onClearedIfActive();
+      await this.refreshSavedRoutes(onError);
+      return;
+    }
     try {
       await deleteSavedRoute(id);
       onClearedIfActive();

@@ -15,6 +15,7 @@
     isDirty,
     isLoading = false,
     isSaving = false,
+    readOnly = false,
     error = null,
     onApplyPreset,
     onCreatePreset,
@@ -28,6 +29,7 @@
     isDirty: boolean;
     isLoading?: boolean;
     isSaving?: boolean;
+    readOnly?: boolean;
     error?: string | null;
     onApplyPreset: (preset: StudioPreset) => void;
     onCreatePreset: (payload: {
@@ -150,35 +152,37 @@
       onOpenDeleteConfirm={openDeleteConfirm}
     />
 
-    {#if activePreset && activePreset.can_edit && isDirty}
+    {#if !readOnly}
+      {#if activePreset && activePreset.can_edit && isDirty}
+        <Button
+          size="sm"
+          variant="primary"
+          onclick={handleQuickOverwrite}
+          disabled={isSaving}
+          title={`Zaktualizuj preset „${activePreset.name}”`}
+          class="h-8 shrink-0 px-2.5 text-xs"
+        >
+          <Save size={13} />
+          <span>Aktualizuj</span>
+        </Button>
+      {/if}
+
       <Button
         size="sm"
-        variant="primary"
-        onclick={handleQuickOverwrite}
+        variant={activePreset && !activePreset.can_edit && isDirty
+          ? "primary"
+          : "secondary"}
+        onclick={openSaveModal}
         disabled={isSaving}
-        title={`Zaktualizuj preset „${activePreset.name}”`}
-        class="h-8 shrink-0 px-2.5 text-xs"
+        title="Zapisz jako nowy preset"
+        class="h-8 shrink-0 px-2 text-xs"
       >
-        <Save size={13} />
-        <span>Aktualizuj</span>
+        <Plus size={13} />
+        {#if !(activePreset && activePreset.can_edit && isDirty)}
+          <span>Zapisz</span>
+        {/if}
       </Button>
     {/if}
-
-    <Button
-      size="sm"
-      variant={activePreset && !activePreset.can_edit && isDirty
-        ? "primary"
-        : "secondary"}
-      onclick={openSaveModal}
-      disabled={isSaving}
-      title="Zapisz jako nowy preset"
-      class="h-8 shrink-0 px-2 text-xs"
-    >
-      <Plus size={13} />
-      {#if !(activePreset && activePreset.can_edit && isDirty)}
-        <span>Zapisz</span>
-      {/if}
-    </Button>
   </div>
 
   {#if error}

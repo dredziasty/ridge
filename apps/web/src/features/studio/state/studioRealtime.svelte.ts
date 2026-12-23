@@ -3,6 +3,7 @@ import {
   type RealtimeFrame,
 } from "@/shared/api/realtimeClient";
 import { navigateTo } from "@/shared/navigation";
+import { demoStore } from "@/features/demo/state/demoStore.svelte";
 import type { StudioConfigState } from "./studioConfig.svelte";
 import { studioExportState } from "./studioExport.svelte";
 import type { StudioTerrainState } from "./studioTerrain.svelte";
@@ -34,6 +35,15 @@ export class StudioRealtimeState {
     const snap = cfg.snapshotStudioConfig();
     const serialized = JSON.stringify(snap);
     if (serialized === cfg.lastSavedJson) return () => {};
+
+    if (demoStore.isDemoActive) {
+      const timer = setTimeout(() => {
+        demoStore.saveLocalStudioConfig(routeId, snap);
+        cfg.lastSavedJson = serialized;
+        cfg.saveStatus = "idle";
+      }, 400);
+      return () => clearTimeout(timer);
+    }
 
     const controller = new AbortController();
     cfg.saveStatus = "saving";

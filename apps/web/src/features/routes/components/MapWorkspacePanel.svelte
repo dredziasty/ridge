@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { Button, Modal } from "@/shared/ui";
+  import { demoStore } from "@/features/demo/state/demoStore.svelte";
   import { photoState } from "@/features/photos/state/photos.svelte";
   import type { StudioConfig } from "@/features/studio/model/studioTypes";
   import type { RouteSummary } from "../api/routesApi";
@@ -53,7 +54,9 @@
 
   onMount(() => {
     void routeState.refreshSavedRoutes();
-    void photoState.refreshCounts();
+    if (!demoStore.isDemoActive) {
+      void photoState.refreshCounts();
+    }
   });
 
   function startNewRoute() {
@@ -186,6 +189,7 @@
           onStartNewRoute={startNewRoute}
           onEditActive={startEditingActiveRoute}
           onSavedEdited={() => (activeTab = "routes")}
+          {onOpenStudio}
         />
       {/if}
     </div>

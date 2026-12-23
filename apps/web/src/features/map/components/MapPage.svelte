@@ -3,6 +3,8 @@
   import { MapPin, PanelLeftOpen, Upload, X } from "@lucide/svelte";
   import { navigateTo } from "@/shared/navigation";
   import { Button, RidgeLogo } from "@/shared/ui";
+  import DemoBanner from "@/features/demo/components/DemoBanner.svelte";
+  import { demoStore } from "@/features/demo/state/demoStore.svelte";
   import PhotoActivityTray from "@/features/photos/components/PhotoActivityTray.svelte";
   import PhotoLightboxModal from "@/features/photos/components/PhotoLightboxModal.svelte";
   import { photoState } from "@/features/photos/state/photos.svelte";
@@ -23,6 +25,7 @@
 
   $effect(() => {
     const id = routeState.activeRouteId;
+    if (demoStore.isDemoActive) return;
     untrack(() => {
       void photoState.loadForRoute(id);
     });
@@ -41,8 +44,13 @@
     mapState.isDrawing = shouldDraw;
   });
 
-  function openStudio() {
-    const id = routeState.activeRouteId;
+  async function openStudio() {
+    let id = routeState.activeRouteId;
+    if (!id && demoStore.isDemoActive && routeState.routeCoords.length >= 2) {
+      await routeState.saveCurrentRoute(routeName || "Własna trasa");
+      routeName = "";
+      id = routeState.activeRouteId;
+    }
     if (!id) return;
     mapState.isDrawing = false;
     void navigateTo("/studio/:id", { params: { id } });
@@ -133,6 +141,7 @@
       f.type === "image/webp",
     );
     if (
+      !demoStore.isDemoActive &&
       imageFiles.length > 0 &&
       routeState.activeRouteId &&
       routeState.canEditActiveRoute
@@ -181,11 +190,17 @@
       {:else}
         <div class="hidden w-[336px] shrink-0 md:block" aria-hidden="true"></div>
       {/if}
-      <PlaceSearchBar class={panelCollapsed ? "" : "hidden md:block"} />
+      {#if demoStore.isDemoActive}
+        <DemoBanner class={panelCollapsed ? "" : "hidden md:inline-flex"} />
+      {:else}
+        <PlaceSearchBar class={panelCollapsed ? "" : "hidden md:block"} />
+      {/if}
     </div>
     <MapControls>
       {#snippet toolbarExtra()}
-        <PhotoActivityTray />
+        {#if !demoStore.isDemoActive}
+          <PhotoActivityTray />
+        {/if}
       {/snippet}
     </MapControls>
     <ElevationProfileBar {panelCollapsed} />
@@ -193,7 +208,9 @@
       visible={panelCollapsed}
       onDone={() => (panelCollapsed = false)}
     />
-    <PhotoLightboxModal />
+    {#if !demoStore.isDemoActive}
+      <PhotoLightboxModal />
+    {/if}
 
     {#if photoState.pinningPhoto}
       <div
@@ -302,7 +319,9 @@
       <div class="flex flex-col items-center gap-2 text-ink">
         <Upload size={28} class="text-accent" />
         <span class="text-sm font-semibold">
-          {routeState.activeRouteId && routeState.canEditActiveRoute
+          {!demoStore.isDemoActive &&
+          routeState.activeRouteId &&
+          routeState.canEditActiveRoute
             ? "Upuść plik GPX lub zdjęcia z wycieczki"
             : "Upuść plik GPX, aby zaimportować trasę"}
         </span>
