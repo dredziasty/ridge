@@ -17,6 +17,7 @@ This file defines non-negotiable architectural, documentation, and workflow rule
 11. **English-only documentation:** Keep all engineering and agent documentation (`AGENTS.md`, `README.md`, `docs/**`, code comments, docstrings, Issues, PR descriptions, and commit messages) strictly in **English**. User-facing UI copy may use the product's UI language, but technical documentation must always be in English.
 12. **Issue-driven implementation & self-documenting work:** Every concrete implementation must be tracked by an Issue (and every PR must link to its Issue) so the project and its decisions document themselves. Exploratory, read-only activities do not create Issues unless explicitly requested. See the **Issue & PR Workflow** section below.
 13. **Mobile version bump on `apps/mobile` changes:** Every PR that modifies production code, assets, dependencies, or native Android/iOS build configuration under `apps/mobile/` **MUST** bump `version` (`versionName+versionCode`) in `apps/mobile/pubspec.yaml` using `just bump-mobile <patch|minor|major|build>` (`versionCode` always increments by `+1`; use `minor` for `feat`, `patch` for `fix`/`refactor`/`perf`/`chore`, `major` for breaking changes, `build` for packaging-only rebuilds). Documentation-only or test-only changes in `apps/mobile/` do not require a version bump.
+14. **Safe shell escaping & UTF-8 bodies for GitHub CLI (`gh`) and git:** Never pass Markdown bodies containing backticks (`` ` ``), `$`, quotes, or non-ASCII characters inside double-quoted PowerShell strings (`"..."`) or expandable here-strings (`@" ... "@`) — PowerShell interprets backtick sequences (e.g., `` `a `` → BEL `\x07`, `` `n ``, `` `t ``, `` `r ``, `` `0 ``) and mangles inline code such as `` `api/...` ``. Always write Issue, PR, and review comment bodies to a UTF-8 file and pass `--body-file <path>` (or use a single-quoted literal here-string `@' ... '@` only when strictly ASCII/UTF-8 safe), and pass multi-line commit messages via `git commit -F <path>`.
 
 ## Issue & PR Workflow
 
@@ -34,6 +35,8 @@ All implementation work in Ridge must be self-documenting through Issues and Pul
   - **Prefer extending the existing Issue** over creating numerous fragmented or unnecessary extra Issues.
 - **PR linkage:**
   - Every Pull Request **MUST** reference its corresponding Issue (e.g., `Closes #<id>` or `Refs #<id>`).
+- **Formatting & escaping hygiene:**
+  - Always pass `gh issue create/edit` and `gh pr create/edit/comment` bodies via `--body-file <utf8-file>` rather than inline PowerShell double-quoted strings (`"..."` / `@"..."@`) so backticks, `$`, and UTF-8 characters are preserved verbatim without control-character corruption.
 
 ## When to Read Which Guide
 
