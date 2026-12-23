@@ -1,5 +1,5 @@
 use super::graph_index::{ReverseOverrides, SpatialIndex};
-use super::search::bidirectional_astar;
+use super::search::{bidirectional_astar, bidirectional_astar_with_budget};
 use std::time::Instant;
 use tracing::info;
 
@@ -68,6 +68,26 @@ impl RoutingEngine {
         }
 
         bidirectional_astar(&self.graph, &self.reverse, start, goal)
+    }
+
+    pub fn find_route_with_budget(
+        &self,
+        lon1: f32,
+        lat1: f32,
+        lon2: f32,
+        lat2: f32,
+        max_expanded_nodes: usize,
+    ) -> Result<RouteOutput, RoutingError> {
+        let (start, goal) = self.index.snap_pair(&self.graph.coords, lon1, lat1, lon2, lat2)?;
+
+        if start == goal {
+            return Ok(RouteOutput {
+                coordinates: vec![self.graph.coords[start as usize]],
+                distance_km: 0.0,
+            });
+        }
+
+        bidirectional_astar_with_budget(&self.graph, &self.reverse, start, goal, max_expanded_nodes)
     }
 }
 

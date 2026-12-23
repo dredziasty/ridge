@@ -25,7 +25,7 @@ impl From<ElevationSample> for ElevationSampleDto {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum DemSourceDto {
     Gugik,

@@ -17,7 +17,7 @@ pub use crud::{
 };
 pub use export::{
     export_route_3mf, export_route_bundle, export_route_dem, export_route_inlay_part,
-    find_route_places,
+    find_route_places, sample_ephemeral_terrain,
 };
 pub use mutations::{
     claim_orphan_routes, delete_route, refresh_route_elevation, update_route_geometry,

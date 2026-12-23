@@ -4,6 +4,7 @@ mod search;
 mod types;
 
 pub use engine::RoutingEngine;
+pub use search::DEFAULT_MAX_EXPANDED_NODES;
 pub use types::{RouteOutput, RoutingError, TrailGraph, haversine_m};
 
 use std::sync::{Arc, OnceLock};
@@ -35,6 +36,14 @@ impl RoutingService {
         }
 
         Self { engine }
+    }
+
+    pub fn from_engine(engine: RoutingEngine) -> Self {
+        let cell = OnceLock::new();
+        let _ = cell.set(Arc::new(engine));
+        Self {
+            engine: Arc::new(cell),
+        }
     }
 
     pub fn is_ready(&self) -> bool {

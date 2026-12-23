@@ -14,8 +14,9 @@ mod stl;
 pub use export_limit::ExportConcurrencyLimiter;
 pub use service::{
     check_access, claim_orphan_routes, get_track_for_matching, list_accessible_route_ids,
-    list_route_member_ids,
+    list_route_member_ids, sample_ephemeral_terrain,
 };
+pub use stl::{EphemeralTerrain, EphemeralTerrainParams};
 
 use crate::state::AppState;
 use axum::{

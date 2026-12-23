@@ -162,3 +162,7 @@ pub(super) async fn sample_route_dem(
         dem_source,
     })
 }
+
+#[cfg(test)]
+#[path = "dem_tests.rs"]
+mod tests;
