@@ -6,16 +6,12 @@ use crate::{
     dem::{DemService, DemSourceMode},
     routes::error::RouteError,
 };
-use ridge_stl::{InlayOptions, build_inlay_model, mesh_to_binary_stl};
+use ridge_stl::{InlayOptions, export_inlay_part_stl};
 use sqlx::PgPool;
 use std::time::Instant;
 use uuid::Uuid;
 
-#[derive(Debug, Clone, Copy)]
-pub enum InlayPart {
-    Base,
-    Insert,
-}
+pub use ridge_stl::InlayPart;
 
 pub struct ExportedInlayPart {
     pub filename: String,
@@ -66,18 +62,8 @@ pub async fn export_route_inlay_part(
     let rows = grid.rows;
 
     let (bytes, triangles) = tokio::task::spawn_blocking(move || {
-        let model = build_inlay_model(&grid, &route_local_m, &options).map_err(stl_err)?;
-        let (mesh, label) = match part {
-            InlayPart::Base => (&model.base, "Ridge inlay map base (units: mm)"),
-            InlayPart::Insert => (&model.insert, "Ridge inlay route insert (units: mm)"),
-        };
-        if mesh.triangle_count == 0 {
-            return Err(RouteError::InvalidInput(
-                "Selected part has no geometry (increase insert width or check route)".into(),
-            ));
-        }
-        let bytes = mesh_to_binary_stl(mesh, label).map_err(stl_err)?;
-        Ok::<_, RouteError>((bytes, mesh.triangle_count))
+        let exported = export_inlay_part_stl(&grid, &route_local_m, part, &options).map_err(stl_err)?;
+        Ok::<_, RouteError>((exported.bytes, exported.triangle_count))
     })
     .await
     .map_err(|error| RouteError::Internal(format!("Inlay STL build task failed: {error}")))??;

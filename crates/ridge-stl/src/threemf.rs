@@ -1,7 +1,6 @@
 use crate::{MaterialId, MaterialMesh, MaterialPalette, StlError};
 use std::collections::HashMap;
-use std::fmt::Write as _;
-use std::io::{Cursor, Write as _};
+use std::io::{BufWriter, Cursor, Write as _};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 
@@ -21,28 +20,64 @@ pub(crate) fn export_parts_3mf(
   <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>
 </Relationships>"#;
 
-    let total_tris: usize = parts.iter().map(|(m, _)| m.triangle_count as usize).sum();
-    let mut xml = String::with_capacity(total_tris * 48 + 4096);
-    xml.push_str(
-        r#"<?xml version="1.0" encoding="UTF-8"?>
+    let mut cursor = Cursor::new(Vec::new());
+    {
+        let mut zip = ZipWriter::new(&mut cursor);
+        let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+
+        for (name, content) in [
+            ("[Content_Types].xml", content_types.as_bytes()),
+            ("_rels/.rels", rels.as_bytes()),
+        ] {
+            zip.start_file(name, opts)
+                .map_err(|e| StlError::Export(format!("3MF zip error: {e}")))?;
+            zip.write_all(content)
+                .map_err(|e| StlError::Export(format!("3MF write error: {e}")))?;
+        }
+
+        zip.start_file("3D/3dmodel.model", opts)
+            .map_err(|e| StlError::Export(format!("3MF zip error: {e}")))?;
+        {
+            let mut w = BufWriter::with_capacity(64 * 1024, &mut zip);
+            write_model_xml(&mut w, parts, palette, model_name)
+                .map_err(|e| StlError::Export(format!("3MF write error: {e}")))?;
+            w.flush()
+                .map_err(|e| StlError::Export(format!("3MF flush error: {e}")))?;
+        }
+
+        zip.finish()
+            .map_err(|e| StlError::Export(format!("3MF finish error: {e}")))?;
+    }
+
+    Ok(cursor.into_inner())
+}
+
+fn write_model_xml<W: std::io::Write>(
+    w: &mut W,
+    parts: &[(&MaterialMesh, MaterialId)],
+    palette: &MaterialPalette,
+    model_name: &str,
+) -> std::io::Result<()> {
+    w.write_all(
+        br#"<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
   <resources>
     <basematerials id="1">
 "#,
-    );
+    )?;
 
     for mat in MaterialId::ALL {
         let color = normalize_hex_color(palette.color_for(mat), "#CCCCCCFF");
-        let _ = writeln!(
-            xml,
+        writeln!(
+            w,
             "      <base name=\"{}\" displaycolor=\"{}\"/>",
             mat.name(),
             color
-        );
+        )?;
     }
-    xml.push_str("    </basematerials>\n");
+    w.write_all(b"    </basematerials>\n")?;
 
-    let mut component_ids = Vec::new();
+    let mut component_ids = Vec::with_capacity(parts.len());
     for &(mesh, mat) in parts {
         if mesh.triangle_count == 0 {
             continue;
@@ -55,7 +90,7 @@ pub(crate) fn export_parts_3mf(
         let mut vertices: Vec<[f32; 3]> = Vec::new();
         let mut triangles: Vec<[u32; 3]> = Vec::with_capacity(mesh.triangle_count as usize);
 
-        for tri in mesh.positions.chunks_exact(9) {
+        for tri in mesh.positions.as_chunks::<9>().0 {
             let mut indices = [0_u32; 3];
             for k in 0..3 {
                 let v = [tri[k * 3], tri[k * 3 + 1], tri[k * 3 + 2]];
@@ -69,40 +104,38 @@ pub(crate) fn export_parts_3mf(
             }
             triangles.push(indices);
         }
+        drop(vertex_map);
 
-        let _ = writeln!(
-            xml,
+        writeln!(
+            w,
             "    <object id=\"{object_id}\" name=\"{}\" type=\"model\" pid=\"1\" pindex=\"{}\">",
             mat.name(),
             mat.index()
-        );
-        xml.push_str("      <mesh>\n        <vertices>\n");
+        )?;
+        w.write_all(b"      <mesh>\n        <vertices>\n")?;
         for [x, y, z] in &vertices {
-            let _ = writeln!(
-                xml,
-                "          <vertex x=\"{x:.4}\" y=\"{y:.4}\" z=\"{z:.4}\"/>"
-            );
+            writeln!(w, "          <vertex x=\"{x:.4}\" y=\"{y:.4}\" z=\"{z:.4}\"/>")?;
         }
-        xml.push_str("        </vertices>\n        <triangles>\n");
+        drop(vertices);
+
+        w.write_all(b"        </vertices>\n        <triangles>\n")?;
         for [v1, v2, v3] in &triangles {
-            let _ = writeln!(
-                xml,
-                "          <triangle v1=\"{v1}\" v2=\"{v2}\" v3=\"{v3}\"/>"
-            );
+            writeln!(w, "          <triangle v1=\"{v1}\" v2=\"{v2}\" v3=\"{v3}\"/>")?;
         }
-        xml.push_str("        </triangles>\n      </mesh>\n    </object>\n");
+        drop(triangles);
+        w.write_all(b"        </triangles>\n      </mesh>\n    </object>\n")?;
     }
 
     let safe_name = xml_escape(model_name);
-    let _ = writeln!(
-        xml,
+    writeln!(
+        w,
         "    <object id=\"10\" name=\"{safe_name}\" type=\"model\">\n      <components>"
-    );
+    )?;
     for cid in component_ids {
-        let _ = writeln!(xml, "        <component objectid=\"{cid}\"/>");
+        writeln!(w, "        <component objectid=\"{cid}\"/>")?;
     }
-    xml.push_str(
-        r#"      </components>
+    w.write_all(
+        br#"      </components>
     </object>
   </resources>
   <build>
@@ -110,29 +143,8 @@ pub(crate) fn export_parts_3mf(
   </build>
 </model>
 "#,
-    );
-
-    let mut cursor = Cursor::new(Vec::new());
-    {
-        let mut zip = ZipWriter::new(&mut cursor);
-        let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
-
-        for (name, content) in [
-            ("[Content_Types].xml", content_types.as_bytes()),
-            ("_rels/.rels", rels.as_bytes()),
-            ("3D/3dmodel.model", xml.as_bytes()),
-        ] {
-            zip.start_file(name, opts)
-                .map_err(|e| StlError::Export(format!("3MF zip error: {e}")))?;
-            zip.write_all(content)
-                .map_err(|e| StlError::Export(format!("3MF write error: {e}")))?;
-        }
-
-        zip.finish()
-            .map_err(|e| StlError::Export(format!("3MF finish error: {e}")))?;
-    }
-
-    Ok(cursor.into_inner())
+    )?;
+    Ok(())
 }
 
 fn normalize_hex_color(raw: &str, fallback: &str) -> String {

@@ -1,6 +1,14 @@
+mod export;
+#[cfg(test)]
+mod tests;
+
+use export::{
+    decode_inputs, decode_water_mask, export_3mf_bytes, export_bundle_zip_bytes,
+    export_part_stl_bytes, parse_color_options, parse_inlay_options,
+};
 use ridge_stl::{
-    ColorOptions, HeightGrid, InlayModel, InlayOptions, MultiColorInlayModel, build_inlay_model,
-    build_multicolor_inlay_model, generate_tolerance_test_stl,
+    InlayModel, MultiColorInlayModel, build_inlay_model, build_multicolor_inlay_model,
+    generate_tolerance_test_stl,
 };
 use wasm_bindgen::prelude::*;
 
@@ -141,9 +149,9 @@ pub fn build_inlay_preview(
     options_json: &str,
 ) -> Result<InlayPreviewResult, JsValue> {
     let (grid, route_local_m) =
-        decode_inputs(cols, rows, width_m, depth_m, elevations_m, route_xy_m)?;
-    let options: InlayOptions = serde_json::from_str(options_json)
-        .map_err(|err| JsValue::from_str(&format!("Invalid inlay options: {err}")))?;
+        decode_inputs(cols, rows, width_m, depth_m, elevations_m, route_xy_m)
+            .map_err(|err| JsValue::from_str(&err))?;
+    let options = parse_inlay_options(options_json).map_err(|err| JsValue::from_str(&err))?;
 
     let model = build_inlay_model(&grid, &route_local_m, &options)
         .map_err(|err| JsValue::from_str(&err.to_string()))?;
@@ -165,16 +173,12 @@ pub fn build_multicolor_inlay_preview(
     colors_json: &str,
 ) -> Result<MultiColorInlayPreviewResult, JsValue> {
     let (grid, route_local_m) =
-        decode_inputs(cols, rows, width_m, depth_m, elevations_m, route_xy_m)?;
-    let inlay_options: InlayOptions = serde_json::from_str(options_json)
-        .map_err(|err| JsValue::from_str(&format!("Invalid inlay options: {err}")))?;
-    let color_options: ColorOptions = serde_json::from_str(colors_json)
-        .map_err(|err| JsValue::from_str(&format!("Invalid color options: {err}")))?;
-    let mask_opt = if water_mask.is_empty() {
-        None
-    } else {
-        Some(water_mask)
-    };
+        decode_inputs(cols, rows, width_m, depth_m, elevations_m, route_xy_m)
+            .map_err(|err| JsValue::from_str(&err))?;
+    let inlay_options = parse_inlay_options(options_json).map_err(|err| JsValue::from_str(&err))?;
+    let color_options = parse_color_options(colors_json).map_err(|err| JsValue::from_str(&err))?;
+    let mask_opt = decode_water_mask(grid.cols, grid.rows, water_mask)
+        .map_err(|err| JsValue::from_str(&err))?;
 
     let model = build_multicolor_inlay_model(
         &grid,
@@ -190,34 +194,95 @@ pub fn build_multicolor_inlay_preview(
 
 #[wasm_bindgen]
 pub fn build_tolerance_test_stl(options_json: &str) -> Result<Vec<u8>, JsValue> {
-    let options: InlayOptions = serde_json::from_str(options_json)
-        .map_err(|err| JsValue::from_str(&format!("Invalid inlay options: {err}")))?;
+    let options = parse_inlay_options(options_json).map_err(|err| JsValue::from_str(&err))?;
     generate_tolerance_test_stl(&options).map_err(|err| JsValue::from_str(&err.to_string()))
 }
 
-fn decode_inputs(
+#[wasm_bindgen]
+#[allow(clippy::too_many_arguments)]
+pub fn export_inlay_part_stl(
     cols: u32,
     rows: u32,
     width_m: f64,
     depth_m: f64,
     elevations_m: &[f32],
     route_xy_m: &[f32],
-) -> Result<(HeightGrid, Vec<[f64; 2]>), JsValue> {
-    if route_xy_m.len() % 2 != 0 {
-        return Err(JsValue::from_str("route_xy_m length must be even"));
-    }
-
-    let grid = HeightGrid {
-        cols: cols as usize,
-        rows: rows as usize,
+    part: &str,
+    options_json: &str,
+) -> Result<Vec<u8>, JsValue> {
+    export_part_stl_bytes(
+        cols,
+        rows,
         width_m,
         depth_m,
-        elevations_m: elevations_m.iter().map(|&v| f64::from(v)).collect(),
-    };
-    let route_local_m = route_xy_m
-        .chunks_exact(2)
-        .map(|pair| [f64::from(pair[0]), f64::from(pair[1])])
-        .collect();
+        elevations_m,
+        route_xy_m,
+        part,
+        options_json,
+    )
+    .map_err(|err| JsValue::from_str(&err))
+}
 
-    Ok((grid, route_local_m))
+#[wasm_bindgen]
+#[allow(clippy::too_many_arguments)]
+pub fn export_inlay_3mf(
+    cols: u32,
+    rows: u32,
+    width_m: f64,
+    depth_m: f64,
+    elevations_m: &[f32],
+    route_xy_m: &[f32],
+    water_mask: &[u8],
+    route_name: &str,
+    options_json: &str,
+    colors_json: &str,
+    palette_json: &str,
+) -> Result<Vec<u8>, JsValue> {
+    export_3mf_bytes(
+        cols,
+        rows,
+        width_m,
+        depth_m,
+        elevations_m,
+        route_xy_m,
+        water_mask,
+        route_name,
+        options_json,
+        colors_json,
+        palette_json,
+    )
+    .map_err(|err| JsValue::from_str(&err))
+}
+
+#[wasm_bindgen]
+#[allow(clippy::too_many_arguments)]
+pub fn export_inlay_bundle_zip(
+    cols: u32,
+    rows: u32,
+    width_m: f64,
+    depth_m: f64,
+    elevations_m: &[f32],
+    route_xy_m: &[f32],
+    water_mask: &[u8],
+    route_name: &str,
+    multicolor: bool,
+    options_json: &str,
+    colors_json: &str,
+    palette_json: &str,
+) -> Result<Vec<u8>, JsValue> {
+    export_bundle_zip_bytes(
+        cols,
+        rows,
+        width_m,
+        depth_m,
+        elevations_m,
+        route_xy_m,
+        water_mask,
+        route_name,
+        multicolor,
+        options_json,
+        colors_json,
+        palette_json,
+    )
+    .map_err(|err| JsValue::from_str(&err))
 }

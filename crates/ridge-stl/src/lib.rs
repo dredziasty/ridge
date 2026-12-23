@@ -1,3 +1,4 @@
+mod bundle;
 pub mod inlay;
 mod marching_squares;
 mod mesh;
@@ -7,14 +8,21 @@ pub mod text;
 #[cfg(feature = "threemf")]
 mod threemf;
 
+pub use bundle::{build_bundle_readme, sanitize_filename};
+#[cfg(feature = "threemf")]
+pub use bundle::{export_inlay_bundle_zip, pack_bundle_zip};
 #[cfg(feature = "threemf")]
 pub use inlay::export_inlay_base_3mf;
 pub use inlay::{
-    BaseShape, DfmMetrics, InlayModel, InlayOptions, MountType, MultiColorInlayModel,
-    PeakMarkerGeo, PeakMarkerStyle, PeakMarkersOptions, build_inlay_model,
-    build_multicolor_inlay_model, build_tolerance_test_mesh, generate_tolerance_test_stl,
+    BaseShape, DfmMetrics, ExportedStlPart, InlayModel, InlayOptions, InlayPart, MountType,
+    MultiColorInlayModel, PeakMarkerGeo, PeakMarkerStyle, PeakMarkersOptions, build_inlay_model,
+    build_multicolor_inlay_model, build_tolerance_test_mesh, export_inlay_part_stl,
+    generate_tolerance_test_stl,
 };
-pub use mesh::{ColorOptions, MaterialId, MaterialMesh, MaterialPalette, mesh_to_binary_stl};
+pub use mesh::{
+    ColorOptions, INLAY_BASE_STL_HEADER, INLAY_INSERT_STL_HEADER, MaterialId, MaterialMesh,
+    MaterialPalette, mesh_to_binary_stl,
+};
 pub use text::{LabelOptions, LabelPlacement};
 
 use std::fmt;

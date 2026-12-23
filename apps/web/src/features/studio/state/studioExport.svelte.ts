@@ -1,4 +1,5 @@
 import { triggerDownload } from "@/shared/api/download";
+import { authState } from "@/features/auth/state/auth.svelte";
 import { saveRouteStudioConfig } from "@/features/routes/api/routesApi";
 import { routeState } from "@/features/routes/state/routes.svelte";
 import {
@@ -9,7 +10,23 @@ import {
   fetchRouteDem,
   fetchRoutePlaces,
 } from "../api/studioApi";
-import { generateToleranceTestStlWasm, setWorkerDem } from "../engine/wasm";
+import { attachProjectedPeakMarkers } from "../engine/cropFootprint";
+import {
+  exportInlay3mfWasm,
+  exportInlayBundleZipWasm,
+  exportInlayPartStlWasm,
+  generateToleranceTestStlWasm,
+  setWorkerDem,
+} from "../engine/wasm";
+import {
+  buildCropFromInlayOptions,
+  buildDemCacheKey,
+  buildExportFilename,
+  computeExportMaxGrid,
+  exportMimeType,
+  isDemSufficientForExport,
+  type StudioExportKind,
+} from "../model/exportMeta";
 import type {
   ColorOptions,
   DemCropQuery,
@@ -21,22 +38,79 @@ import type {
   StudioConfig,
 } from "../model/studioTypes";
 
+const PREVIEW_DEM_MAX_GRID = 220;
+
 export interface StudioTerrainLoadResult {
   dem: RouteDemData;
   places: RoutePlacesResponse | null;
+}
+
+interface CachedDemEntry {
+  key: string;
+  maxGrid: number;
+  dem: RouteDemData;
+}
+
+function bytesToBlob(bytes: Uint8Array, mimeType: string): Blob {
+  if (bytes.buffer instanceof ArrayBuffer) {
+    return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: mimeType });
+  }
+  const copy = new Uint8Array(new ArrayBuffer(bytes.byteLength));
+  copy.set(bytes);
+  return new Blob([copy], { type: mimeType });
 }
 
 class StudioExportState {
   isExporting = $state(false);
   error = $state<string | null>(null);
 
+  private cachedDem: CachedDemEntry | null = null;
+
   reset() {
     this.isExporting = false;
     this.error = null;
+    this.cachedDem = null;
   }
 
-  private async runExport(
-    task: () => Promise<{ blob: Blob; filename: string }>,
+  private getActiveRouteName(): string {
+    return routeState.activeRouteName?.trim() || "Trasa Ridge";
+  }
+
+  private async resolveExportDem(
+    routeId: string,
+    crop: DemCropQuery,
+    sizeMm: number,
+    demSource?: DemSourceMode,
+  ): Promise<RouteDemData> {
+    const effectiveSource: DemSourceMode = demSource ?? "auto";
+    const key = buildDemCacheKey(routeId, crop, effectiveSource);
+    const requiredMaxGrid = computeExportMaxGrid(sizeMm);
+
+    if (
+      this.cachedDem &&
+      this.cachedDem.key === key &&
+      this.cachedDem.maxGrid >= requiredMaxGrid &&
+      isDemSufficientForExport(this.cachedDem.dem, requiredMaxGrid)
+    ) {
+      return this.cachedDem.dem;
+    }
+
+    const dem = await fetchRouteDem(
+      routeId,
+      crop,
+      requiredMaxGrid,
+      undefined,
+      demSource,
+    );
+    this.cachedDem = { key, maxGrid: requiredMaxGrid, dem };
+    return dem;
+  }
+
+  private async runExportWithFallback(
+    kind: StudioExportKind,
+    routeName: string,
+    clientTask: () => Promise<Uint8Array<ArrayBuffer>>,
+    serverFallback: () => Promise<{ blob: Blob; filename: string }>,
     fallbackError: string,
   ): Promise<boolean> {
     if (!routeState.activeRouteId || this.isExporting) return false;
@@ -44,8 +118,24 @@ class StudioExportState {
     this.isExporting = true;
     this.error = null;
     try {
-      const { blob, filename } = await task();
-      triggerDownload(blob, filename);
+      let result: { blob: Blob; filename: string };
+      try {
+        const bytes = await clientTask();
+        result = {
+          blob: bytesToBlob(bytes, exportMimeType(kind)),
+          filename: buildExportFilename(kind, routeName),
+        };
+      } catch (clientErr) {
+        if (authState.status !== "authenticated") {
+          throw clientErr;
+        }
+        console.warn(
+          `Client WASM export (${kind}) failed; falling back to server:`,
+          clientErr,
+        );
+        result = await serverFallback();
+      }
+      triggerDownload(result.blob, result.filename);
       return true;
     } catch (err) {
       console.error(fallbackError, err);
@@ -64,7 +154,26 @@ class StudioExportState {
   ): Promise<boolean> {
     const id = routeState.activeRouteId;
     if (!id) return false;
-    return this.runExport(
+    const crop = buildCropFromInlayOptions(options);
+    const localOptions = attachProjectedPeakMarkers(
+      options,
+      routeState.routeCoords,
+      crop,
+    );
+    const routeName = this.getActiveRouteName();
+
+    return this.runExportWithFallback(
+      "base-3mf",
+      routeName,
+      async () => {
+        const dem = await this.resolveExportDem(
+          id,
+          crop,
+          options.size_mm,
+          demSource,
+        );
+        return exportInlay3mfWasm(routeName, localOptions, colors, palette, dem);
+      },
       () => exportSavedRoute3mf(id, options, colors, palette, demSource),
       "Nie udało się wygenerować 3MF",
     );
@@ -77,7 +186,27 @@ class StudioExportState {
   ): Promise<boolean> {
     const id = routeState.activeRouteId;
     if (!id) return false;
-    return this.runExport(
+    const crop = buildCropFromInlayOptions(options);
+    const localOptions = attachProjectedPeakMarkers(
+      options,
+      routeState.routeCoords,
+      crop,
+    );
+    const kind: StudioExportKind = part === "base" ? "base-stl" : "insert-stl";
+    const routeName = this.getActiveRouteName();
+
+    return this.runExportWithFallback(
+      kind,
+      routeName,
+      async () => {
+        const dem = await this.resolveExportDem(
+          id,
+          crop,
+          options.size_mm,
+          demSource,
+        );
+        return exportInlayPartStlWasm(part, localOptions, dem);
+      },
       () => exportSavedRouteInlayPart(id, part, options, demSource),
       "Nie udało się wygenerować STL",
     );
@@ -92,7 +221,33 @@ class StudioExportState {
   ): Promise<boolean> {
     const id = routeState.activeRouteId;
     if (!id) return false;
-    return this.runExport(
+    const crop = buildCropFromInlayOptions(options);
+    const localOptions = attachProjectedPeakMarkers(
+      options,
+      routeState.routeCoords,
+      crop,
+    );
+    const routeName = this.getActiveRouteName();
+
+    return this.runExportWithFallback(
+      "bundle-zip",
+      routeName,
+      async () => {
+        const dem = await this.resolveExportDem(
+          id,
+          crop,
+          options.size_mm,
+          demSource,
+        );
+        return exportInlayBundleZipWasm(
+          routeName,
+          multicolor,
+          localOptions,
+          colors,
+          palette,
+          dem,
+        );
+      },
       () =>
         exportSavedRouteBundle(
           id,
@@ -126,8 +281,19 @@ class StudioExportState {
     const placesPromise = fetchRoutePlaces(routeId, crop, 15, signal).catch(
       () => null,
     );
-    const dem = await fetchRouteDem(routeId, crop, 220, signal, demSource);
+    const dem = await fetchRouteDem(
+      routeId,
+      crop,
+      PREVIEW_DEM_MAX_GRID,
+      signal,
+      demSource,
+    );
     if (!signal.aborted) {
+      this.cachedDem = {
+        key: buildDemCacheKey(routeId, crop, demSource),
+        maxGrid: PREVIEW_DEM_MAX_GRID,
+        dem,
+      };
       setWorkerDem(dem);
     }
     const places = await placesPromise;
@@ -137,11 +303,10 @@ class StudioExportState {
   async downloadToleranceTest(options: InlayOptions): Promise<void> {
     try {
       const bytes = await generateToleranceTestStlWasm(options);
-      const copy = new Uint8Array(new ArrayBuffer(bytes.byteLength));
-      copy.set(bytes);
-      const blob = new Blob([copy], { type: "model/stl" });
-      triggerDownload(blob, "ridge-test-pasowania-25x25.stl");
-    } catch {
+      const blob = bytesToBlob(bytes, exportMimeType("tolerance-test"));
+      triggerDownload(blob, buildExportFilename("tolerance-test"));
+    } catch (err) {
+      if (authState.status !== "authenticated") throw err;
       const { blob, filename } = await exportToleranceTestStl(options);
       triggerDownload(blob, filename);
     }

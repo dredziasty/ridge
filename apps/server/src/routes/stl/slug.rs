@@ -31,37 +31,4 @@ pub(super) fn stl_err(error: StlError) -> RouteError {
     }
 }
 
-pub(super) fn sanitize_filename(name: &str) -> String {
-    let mut out = String::new();
-    let mut prev_dash = false;
-
-    for ch in name.chars() {
-        let mapped = match ch {
-            'ą' | 'Ą' => Some('a'),
-            'ć' | 'Ć' => Some('c'),
-            'ę' | 'Ę' => Some('e'),
-            'ł' | 'Ł' => Some('l'),
-            'ń' | 'Ń' => Some('n'),
-            'ó' | 'Ó' => Some('o'),
-            'ś' | 'Ś' => Some('s'),
-            'ź' | 'Ź' | 'ż' | 'Ż' => Some('z'),
-            c if c.is_ascii_alphanumeric() => Some(c.to_ascii_lowercase()),
-            _ => None,
-        };
-
-        if let Some(c) = mapped {
-            out.push(c);
-            prev_dash = false;
-        } else if !prev_dash && !out.is_empty() {
-            out.push('-');
-            prev_dash = true;
-        }
-    }
-
-    let trimmed = out.trim_matches('-');
-    if trimmed.is_empty() {
-        "ridge-route".into()
-    } else {
-        trimmed.chars().take(64).collect()
-    }
-}
+pub(super) use ridge_stl::sanitize_filename;
