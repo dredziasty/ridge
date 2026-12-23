@@ -9,7 +9,10 @@ use crate::{
             RoutePlacesResponse,
         },
         export_limit::ExportConcurrencyLimiter,
-        stl::{self, Exported3mf, ExportedBundle, ExportedInlayPart, InlayPart},
+        stl::{
+            self, EphemeralTerrain, EphemeralTerrainParams, Exported3mf, ExportedBundle,
+            ExportedInlayPart, InlayPart,
+        },
     },
     telemetry::metrics::{ExportMetricGuard, record_export},
 };
@@ -194,6 +197,19 @@ pub async fn export_route_bundle(
     }
     .await;
     record_export_outcome("bundle", started, &result);
+    result
+}
+
+#[tracing::instrument(name = "export.demo_terrain", skip_all, fields(points = route_coords.len()))]
+pub async fn sample_ephemeral_terrain(
+    db: &PgPool,
+    dem: &DemService,
+    route_coords: &[[f32; 2]],
+    params: EphemeralTerrainParams,
+) -> Result<EphemeralTerrain, RouteError> {
+    let started = Instant::now();
+    let result = stl::export_ephemeral_terrain(db, dem, route_coords, params).await;
+    record_export_outcome("demo_terrain", started, &result);
     result
 }
 

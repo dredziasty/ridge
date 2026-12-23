@@ -1,6 +1,7 @@
 mod admin;
 mod auth;
 mod dem;
+mod demo;
 mod error;
 mod health;
 mod jobs;
@@ -58,6 +59,9 @@ async fn main() {
     let auth_config = AuthConfig::from_env().unwrap_or_else(|err| {
         panic!("OIDC auth configuration error: {err}");
     });
+    let demo_config =
+        demo::DemoConfig::from_env(auth_config.cookie_secure, auth_config.trust_proxy)
+            .unwrap_or_else(|err| panic!("Demo configuration error: {err}"));
 
     let db = PgPoolOptions::new()
         .max_connections(10)
@@ -217,12 +221,24 @@ async fn main() {
             auth::require_auth,
         ));
 
-    let app = Router::new()
+    let mut app = Router::new()
         .merge(health::router())
         .merge(telemetry::public_router(web_telemetry))
         .merge(auth::public_router())
         .merge(releases::admin_router(release_config, auth_state))
-        .merge(authenticated_routes)
+        .merge(authenticated_routes);
+
+    if demo_config.enabled {
+        info!(
+            max_routing_distance_km = demo_config.max_routing_distance_km,
+            max_terrain_span_km = demo_config.max_terrain_span_km,
+            max_concurrent = demo_config.max_concurrent,
+            "Stateless demo API enabled on /demo/*"
+        );
+        app = app.merge(demo::router(Arc::new(demo::DemoService::new(demo_config))));
+    }
+
+    let app = app
         .route_layer(middleware::from_fn(
             telemetry::record_matched_route_middleware,
         ))
@@ -241,10 +257,13 @@ async fn main() {
         oidc_issuer = %std::env::var("RIDGE_OIDC_ISSUER_URL").unwrap_or_default(),
         "ridge-server listening with OIDC SSO enabled"
     );
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await
-        .unwrap();
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await
+    .unwrap();
 
     info!("Stopping background job workers...");
     let _ = job_shutdown_tx.send(true);

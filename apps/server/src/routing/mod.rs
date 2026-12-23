@@ -1,7 +1,7 @@
 pub mod dto;
 pub mod error;
 mod handler;
-mod service;
+pub mod service;
 
 use crate::state::AppState;
 use axum::{Router, routing::post};

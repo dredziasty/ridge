@@ -40,6 +40,23 @@ mod facade {
             }
         }
 
+        pub fn from_routing_engine(engine: crate::routing::RoutingEngine) -> Self {
+            let http = reqwest::Client::builder()
+                .user_agent("RidgeMapApp/0.1 (+https://github.com/ridge-map)")
+                .connect_timeout(Duration::from_secs(5))
+                .build()
+                .expect("Failed to build HTTP client");
+
+            let routing = RoutingService::from_engine(engine);
+            let tiles = TileHttpClient::new(http.clone());
+
+            Self {
+                routing,
+                tiles,
+                http,
+            }
+        }
+
         pub async fn find_route(
             &self,
             lon1: f32,
@@ -53,7 +70,10 @@ mod facade {
                 .map_err(|err| match err {
                     RoutingError::StartPointOutOfRange
                     | RoutingError::EndPointOutOfRange
-                    | RoutingError::NoConnection => RidgeError::InvalidInput(err.to_string()),
+                    | RoutingError::NoConnection
+                    | RoutingError::SearchBudgetExceeded { .. } => {
+                        RidgeError::InvalidInput(err.to_string())
+                    }
                     other => RidgeError::Routing(other),
                 })
         }

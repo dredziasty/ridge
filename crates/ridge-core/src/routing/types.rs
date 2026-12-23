@@ -24,6 +24,8 @@ pub enum RoutingError {
     EndPointOutOfRange,
     #[error("No connection between the selected points")]
     NoConnection,
+    #[error("Route search exceeded maximum work budget ({max_expanded_nodes} nodes)")]
+    SearchBudgetExceeded { max_expanded_nodes: usize },
     #[error("Routing task failed: {0}")]
     TaskJoin(String),
 }

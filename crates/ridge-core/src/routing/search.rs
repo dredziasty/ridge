@@ -12,6 +12,10 @@ const DEG_TO_RAD: f32 = std::f32::consts::PI / 180.0;
 const LAT_SAFETY_MARGIN_DEG: f32 = 3.0;
 const FAST_HEURISTIC_MAX_DLON_DEG: f32 = 20.0;
 
+/// Default hard cap on expanded nodes per Bidirectional A* query so adversarial
+/// cross-country or high-detour queries cannot stall worker threads.
+pub const DEFAULT_MAX_EXPANDED_NODES: usize = 500_000;
+
 #[derive(Copy, Clone)]
 struct HeapEntry {
     key: f32,
@@ -207,12 +211,24 @@ struct BestMatch {
     meet_node: Option<u32>,
 }
 
-/// Exact directed Bidirectional A* with consistent average potentials over `TrailGraph`.
+/// Exact directed Bidirectional A* with consistent average potentials over `TrailGraph`,
+/// enforcing the default expanded-node work budget.
 pub(crate) fn bidirectional_astar(
     graph: &TrailGraph,
     reverse: &ReverseOverrides,
     start: u32,
     goal: u32,
+) -> Result<RouteOutput, RoutingError> {
+    bidirectional_astar_with_budget(graph, reverse, start, goal, DEFAULT_MAX_EXPANDED_NODES)
+}
+
+/// Exact directed Bidirectional A* with an explicit expanded-node budget.
+pub(crate) fn bidirectional_astar_with_budget(
+    graph: &TrailGraph,
+    reverse: &ReverseOverrides,
+    start: u32,
+    goal: u32,
+    max_expanded_nodes: usize,
 ) -> Result<RouteOutput, RoutingError> {
     let start_coord = graph.coords[start as usize];
     let goal_coord = graph.coords[goal as usize];
@@ -224,6 +240,7 @@ pub(crate) fn bidirectional_astar(
         cost: f32::INFINITY,
         meet_node: None,
     };
+    let mut expanded_nodes: usize = 0;
 
     loop {
         let (Some(top_f), Some(top_b)) = (fwd.peek_valid_key(), bwd.peek_valid_key()) else {
@@ -234,12 +251,16 @@ pub(crate) fn bidirectional_astar(
         if top_f + top_b >= best.cost {
             break;
         }
+        if expanded_nodes >= max_expanded_nodes {
+            return Err(RoutingError::SearchBudgetExceeded { max_expanded_nodes });
+        }
 
         // Expand the smaller frontier to quickly exhaust dead-ends or one-way traps.
         if fwd.heap.len() <= bwd.heap.len() {
             let Some(entry) = fwd.pop_valid() else {
                 break;
             };
+            expanded_nodes += 1;
             let start_edge = graph.offsets[entry.node as usize] as usize;
             let end_edge = graph.offsets[entry.node as usize + 1] as usize;
             for edge_idx in start_edge..end_edge {
@@ -259,6 +280,7 @@ pub(crate) fn bidirectional_astar(
             let Some(entry) = bwd.pop_valid() else {
                 break;
             };
+            expanded_nodes += 1;
             let start_edge = graph.offsets[entry.node as usize] as usize;
             let end_edge = graph.offsets[entry.node as usize + 1] as usize;
             for edge_idx in start_edge..end_edge {

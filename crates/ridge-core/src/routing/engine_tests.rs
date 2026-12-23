@@ -165,3 +165,100 @@ fn truly_disconnected_regions_return_no_connection() {
     let err = engine.find_route(20.000, 49.250, 20.200, 49.250);
     assert!(matches!(err, Err(RoutingError::NoConnection)));
 }
+
+#[test]
+fn budget_exceeded_terminates_cleanly_on_long_chain() {
+    // 40-node linear chain (~0.001 deg step) requiring ~40 expansions end-to-end.
+    let n: u32 = 40;
+    let coords: Vec<[f32; 2]> = (0..n).map(|i| [20.0 + i as f32 * 0.001, 49.25]).collect();
+    let edges: Vec<(u32, u32, f32, bool)> = (0..n - 1).map(|i| (i, i + 1, 1.0, false)).collect();
+    let graph = build_graph(coords.clone(), &edges);
+    let engine = RoutingEngine::from_graph(graph);
+
+    let start = coords[0];
+    let goal = coords[(n - 1) as usize];
+
+    let err = engine.find_route_with_budget(start[0], start[1], goal[0], goal[1], 5);
+    assert!(matches!(
+        err,
+        Err(RoutingError::SearchBudgetExceeded {
+            max_expanded_nodes: 5
+        })
+    ));
+
+    let ok = engine
+        .find_route_with_budget(start[0], start[1], goal[0], goal[1], 100)
+        .unwrap();
+    assert_eq!(ok.coordinates.len(), n as usize);
+    assert_eq!(ok.coordinates.first(), Some(&start));
+    assert_eq!(ok.coordinates.last(), Some(&goal));
+}
+
+#[test]
+fn budget_zero_fails_for_distinct_nodes_and_succeeds_for_same_node() {
+    let coords = vec![[20.000, 49.250], [20.005, 49.250]];
+    let graph = build_graph(coords, &[(0, 1, 1.0, false)]);
+    let engine = RoutingEngine::from_graph(graph);
+
+    let same = engine
+        .find_route_with_budget(20.000, 49.250, 20.000, 49.250, 0)
+        .unwrap();
+    assert_eq!(same.distance_km, 0.0);
+
+    let err = engine.find_route_with_budget(20.000, 49.250, 20.005, 49.250, 0);
+    assert!(matches!(
+        err,
+        Err(RoutingError::SearchBudgetExceeded {
+            max_expanded_nodes: 0
+        })
+    ));
+}
+
+#[test]
+fn budget_exceeded_on_large_oneway_unreachable_search() {
+    // Two 15-node chains connected only by a reverse one-way bridge (15 -> 0), so both
+    // endpoints share an undirected component (passing component-aware snapping), yet no
+    // directed path exists from 0 to 29. A small budget must terminate cleanly instead of
+    // exhausting the entire graph.
+    let half: u32 = 15;
+    let total = half * 2;
+    let coords: Vec<[f32; 2]> = (0..total)
+        .map(|i| [20.0 + i as f32 * 0.0005, 49.25])
+        .collect();
+    let mut edges = Vec::new();
+    for i in 0..half - 1 {
+        edges.push((i, i + 1, 1.0, false));
+    }
+    for i in half..total - 1 {
+        edges.push((i, i + 1, 1.0, false));
+    }
+    // One-way bridge from second chain back to first (no forward crossing 0 -> 29).
+    edges.push((half, half - 1, 1.0, true));
+
+    let graph = build_graph(coords.clone(), &edges);
+    let engine = RoutingEngine::from_graph(graph);
+
+    let err = engine.find_route_with_budget(
+        coords[0][0],
+        coords[0][1],
+        coords[(total - 1) as usize][0],
+        coords[(total - 1) as usize][1],
+        4,
+    );
+    assert!(matches!(
+        err,
+        Err(RoutingError::SearchBudgetExceeded {
+            max_expanded_nodes: 4
+        })
+    ));
+
+    // With sufficient budget, the same query finishes cleanly with NoConnection.
+    let no_conn = engine.find_route_with_budget(
+        coords[0][0],
+        coords[0][1],
+        coords[(total - 1) as usize][0],
+        coords[(total - 1) as usize][1],
+        100,
+    );
+    assert!(matches!(no_conn, Err(RoutingError::NoConnection)));
+}

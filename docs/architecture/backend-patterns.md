@@ -6,7 +6,7 @@ This document defines the layered structure, domain boundaries, and engineering 
 
 ## 1. Feature-Scoped Structure (Canonical Module Layout)
 
-Each domain context (`routes`, `places`, `presets`, `tiles`, `dem`, `routing`, `auth`, `admin`, `releases`) lives in its own folder under `src/<feature>/`:
+Each domain context (`routes`, `places`, `presets`, `tiles`, `dem`, `routing`, `auth`, `admin`, `releases`, `demo`) lives in its own folder under `src/<feature>/`:
 
 ```text
 src/<feature>/
