@@ -3,7 +3,7 @@
 # Requires `data/trails.pmtiles` in the repository root.
 ARG RUST_IMAGE=rust:1-bookworm
 ARG NODE_IMAGE=node:22-bookworm-slim
-ARG NGINX_IMAGE=nginx:1.27-alpine
+ARG NGINX_IMAGE=nginx:stable-alpine-slim
 ARG WASM_PACK_VERSION=0.15.1
 
 # Stage 1: Compile ridge-stl-wasm into browser ES module + .wasm artifact.
@@ -52,6 +52,9 @@ RUN pnpm --filter @ridge/web build
 
 # Stage 3: Serve SPA assets + reverse-proxy `/api/` to `ridge-server`.
 FROM ${NGINX_IMAGE} AS runtime
+
+# Apply Alpine security patches released after the latest upstream base image rebuild.
+RUN apk upgrade --no-cache
 
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=web-builder /repo/apps/web/dist /usr/share/nginx/html
