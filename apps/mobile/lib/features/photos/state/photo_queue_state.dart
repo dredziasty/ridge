@@ -102,3 +102,45 @@ List<PendingPhotoUploadItem> mapPendingPhotoRows(
       )
       .toList(growable: false);
 }
+
+/// Appends [created] items whose IDs are not already present in [existing].
+List<PendingPhotoUploadItem> appendUniquePendingPhotos(
+  List<PendingPhotoUploadItem> existing,
+  List<PendingPhotoUploadItem> created,
+) {
+  final existingIds = existing.map((item) => item.id).toSet();
+  final toAppend = created
+      .where((item) => !existingIds.contains(item.id))
+      .toList(growable: false);
+  return toAppend.isEmpty ? existing : [...existing, ...toAppend];
+}
+
+/// Returns a copy of [items] with live uploading progress updated for [id].
+List<PendingPhotoUploadItem> updatePendingPhotoProgress(
+  List<PendingPhotoUploadItem> items,
+  String id,
+  double progress,
+) {
+  return [
+    for (final item in items)
+      item.id == id
+          ? PendingPhotoUploadItem(
+              id: item.id,
+              localFilePath: item.localFilePath,
+              originalFilename: item.originalFilename,
+              routeId: item.routeId,
+              localRecordingId: item.localRecordingId,
+              lon: item.lon,
+              lat: item.lat,
+              tzOffsetMinutes: item.tzOffsetMinutes,
+              takenAt: item.takenAt,
+              status: PendingPhotoStatus.uploading,
+              attempts: item.attempts,
+              nextRetryAt: item.nextRetryAt,
+              lastError: item.lastError,
+              createdAt: item.createdAt,
+              uploadProgress: progress,
+            )
+          : item,
+  ];
+}

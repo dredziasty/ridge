@@ -145,10 +145,9 @@ class RoutePhotosController extends Notifier<RoutePhotosState> {
   Future<int> pickFromGallery() async {
     final files = await ref.read(photoPickerAdapterProvider).pickFromGallery();
     if (files.isEmpty || !ref.mounted) return 0;
-    final queue = ref.read(photoUploadQueueProvider.notifier);
-    for (final file in files) {
-      await queue.enqueuePhoto(file: file, routeId: routeId);
-    }
+    await ref
+        .read(photoUploadQueueProvider.notifier)
+        .enqueuePhotos(files: files, routeId: routeId);
     return files.length;
   }
 

@@ -35,6 +35,9 @@ class PhotoUploadQueueController extends Notifier<PhotoQueueState> {
       StreamController<RoutePhoto>.broadcast();
   final Random _random = Random.secure();
   bool _initialized = false;
+  Future<int>? _activeFlush;
+  bool _rescanRequested = false;
+  bool _rescanForce = false;
 
   /// Emits each server [RoutePhoto] accepted via `POST /routes/{id}/photos` (202).
   Stream<RoutePhoto> get uploadedPhotos => _uploadedController.stream;
@@ -121,46 +124,48 @@ class PhotoUploadQueueController extends Notifier<PhotoQueueState> {
     double? lat,
     DateTime? takenAt,
   }) async {
-    final now = (takenAt ?? DateTime.now()).toUtc();
-    final tzOffsetMinutes = DateTime.now().timeZoneOffset.inMinutes;
-    final id = _generateId();
-
-    await ref
-        .read(photosDaoProvider)
-        .enqueuePhoto(
-          id: id,
-          localFilePath: file.localPath,
-          originalFilename: file.filename,
-          routeId: routeId,
-          localRecordingId: localRecordingId,
-          lon: lon,
-          lat: lat,
-          tzOffsetMinutes: tzOffsetMinutes,
-          takenAt: now.toIso8601String(),
-        );
-
-    final item = PendingPhotoUploadItem(
-      id: id,
-      localFilePath: file.localPath,
-      originalFilename: file.filename,
+    final items = await enqueuePhotos(
+      files: <PickedPhotoFile>[file],
       routeId: routeId,
       localRecordingId: localRecordingId,
       lon: lon,
       lat: lat,
-      tzOffsetMinutes: tzOffsetMinutes,
-      takenAt: now.toIso8601String(),
-      status: PendingPhotoStatus.queued,
-      attempts: 0,
-      createdAt: now,
+      takenAt: takenAt,
     );
+    return items.single;
+  }
 
-    if (ref.mounted && !state.items.any((existing) => existing.id == id)) {
-      state = state.copyWith(items: [...state.items, item]);
+  /// Persists a batch of picked photos into SQLite before triggering a single queue flush.
+  Future<List<PendingPhotoUploadItem>> enqueuePhotos({
+    required List<PickedPhotoFile> files,
+    String? routeId,
+    String? localRecordingId,
+    double? lon,
+    double? lat,
+    DateTime? takenAt,
+  }) async {
+    final created = await persistPendingPhotoBatch(
+      files: files,
+      photosDao: ref.read(photosDaoProvider),
+      generateId: _generateId,
+      routeId: routeId,
+      localRecordingId: localRecordingId,
+      lon: lon,
+      lat: lat,
+      takenAt: takenAt,
+    );
+    if (created.isEmpty) return created;
+
+    if (ref.mounted) {
+      final merged = appendUniquePendingPhotos(state.items, created);
+      if (!identical(merged, state.items)) {
+        state = state.copyWith(items: merged);
+      }
     }
     if (routeId != null && routeId.isNotEmpty) {
       unawaited(flushPending());
     }
-    return item;
+    return created;
   }
 
   Future<int> bindRecordingPhotosToRoute({
@@ -204,70 +209,118 @@ class PhotoUploadQueueController extends Notifier<PhotoQueueState> {
   }
 
   /// Flushes eligible queued photos respecting connectivity, Wi-Fi-only preference, and backoff.
-  Future<int> flushPending({bool force = false}) async {
-    if (state.isSyncing) return 0;
-    final auth = ref.read(authControllerProvider);
-    if (auth.status != AuthStatus.authenticated) return 0;
+  /// Acquires a synchronous single-flight guard before any async I/O so concurrent triggers
+  /// coalesce into one drain loop without duplicating uploads.
+  Future<int> flushPending({bool force = false}) {
+    final existing = _activeFlush;
+    if (existing != null) {
+      _rescanRequested = true;
+      if (force) _rescanForce = true;
+      return existing;
+    }
+    final run = _runFlushLoop(initialForce: force);
+    _activeFlush = run;
+    return run;
+  }
 
-    final transport = await ref
-        .read(connectivityAdapterProvider)
-        .currentTransport();
-    if (!ref.mounted) return 0;
-    state = state.copyWith(transport: transport);
-
-    if (transport == NetworkTransport.offline) return 0;
-    if (state.wifiOnly && transport != NetworkTransport.wifi) return 0;
-
-    final dao = ref.read(photosDaoProvider);
-    final rows = await dao.listPendingUploads();
-    if (rows.isEmpty || !ref.mounted) return 0;
-
-    final now = DateTime.now().toUtc();
-    state = state.copyWith(isSyncing: true);
+  Future<int> _runFlushLoop({required bool initialForce}) async {
     var uploadedCount = 0;
+    var nextForce = initialForce;
+    var markedSyncing = false;
 
     try {
-      for (final row in rows) {
+      while (ref.mounted) {
+        final passForce = nextForce || _rescanForce;
+        _rescanRequested = false;
+        _rescanForce = false;
+        nextForce = false;
+
+        final auth = ref.read(authControllerProvider);
+        if (auth.status != AuthStatus.authenticated) break;
+
+        final transport = await ref
+            .read(connectivityAdapterProvider)
+            .currentTransport();
         if (!ref.mounted) break;
-        final routeId = row.routeId;
-        if (routeId == null || routeId.isEmpty) continue;
-        if (!force && row.status == 'failed') continue;
-        if (!force &&
-            row.nextRetryAt != null &&
-            row.nextRetryAt!.isAfter(now)) {
+        state = state.copyWith(transport: transport);
+
+        final blocked =
+            transport == NetworkTransport.offline ||
+            (state.wifiOnly && transport != NetworkTransport.wifi);
+        if (blocked) {
+          if (!_consumePendingRescan()) break;
+          nextForce = _rescanForce;
           continue;
         }
-        final res = await uploadQueuedPhotoRow(
-          row: row,
-          routeId: routeId,
+
+        final dao = ref.read(photosDaoProvider);
+        final effectiveForce = passForce || _rescanForce;
+        _rescanRequested = false;
+        _rescanForce = false;
+
+        final rows = await dao.listPendingUploads();
+        if (!ref.mounted) break;
+
+        final now = DateTime.now().toUtc();
+        final eligible = rows
+            .where(
+              (r) =>
+                  isPendingPhotoRowEligible(r, force: effectiveForce, now: now),
+            )
+            .toList(growable: false);
+
+        if (eligible.isEmpty) {
+          if (!_consumePendingRescan()) break;
+          nextForce = _rescanForce;
+          continue;
+        }
+
+        if (!markedSyncing) {
+          markedSyncing = true;
+          state = state.copyWith(isSyncing: true);
+        }
+
+        final batch = await uploadEligiblePhotoBatch(
+          rows: eligible,
+          isMounted: () => ref.mounted,
           photosDao: dao,
           routesDao: ref.read(routesDaoProvider),
           photosApi: ref.read(photosApiProvider),
           pickerAdapter: ref.read(photoPickerAdapterProvider),
-          onProgress: (p) => _setProgress(row.id, p),
-          onClearProgress: () => _clearProgress(row.id),
+          onProgress: _setProgress,
+          onClearProgress: _clearProgress,
+          onUploaded: _handlePhotoUploaded,
         );
-        if (res.outcome == PhotoUploadStepOutcome.uploaded &&
-            res.uploaded != null) {
-          uploadedCount++;
-          if (ref.mounted) {
-            unawaited(
-              ref
-                  .read(routesListControllerProvider.notifier)
-                  .refresh(silent: true),
-            );
-          }
-          if (!_uploadedController.isClosed) {
-            _uploadedController.add(res.uploaded!);
-          }
-        } else if (res.outcome == PhotoUploadStepOutcome.stopBatch) {
-          break;
-        }
+        uploadedCount += batch.uploadedCount;
+
+        if (!_rescanRequested || (batch.stoppedBatch && !_rescanForce)) break;
+        nextForce = _rescanForce;
       }
     } finally {
-      if (ref.mounted) state = state.copyWith(isSyncing: false);
+      _activeFlush = null;
+      _rescanRequested = false;
+      _rescanForce = false;
+      if (markedSyncing && ref.mounted) {
+        state = state.copyWith(isSyncing: false);
+      }
     }
     return uploadedCount;
+  }
+
+  bool _consumePendingRescan() => _rescanRequested;
+
+  void _handlePhotoUploaded(String localId, RoutePhoto photo) {
+    if (ref.mounted) {
+      state = state.copyWith(
+        items: state.items
+            .where((item) => item.id != localId)
+            .toList(growable: false),
+      );
+      unawaited(
+        ref.read(routesListControllerProvider.notifier).refresh(silent: true),
+      );
+    }
+    if (!_uploadedController.isClosed) _uploadedController.add(photo);
   }
 
   void _setProgress(String id, double progress) {
@@ -276,28 +329,7 @@ class PhotoUploadQueueController extends Notifier<PhotoQueueState> {
       ..[id] = progress;
     state = state.copyWith(
       progressById: nextMap,
-      items: [
-        for (final item in state.items)
-          item.id == id
-              ? PendingPhotoUploadItem(
-                  id: item.id,
-                  localFilePath: item.localFilePath,
-                  originalFilename: item.originalFilename,
-                  routeId: item.routeId,
-                  localRecordingId: item.localRecordingId,
-                  lon: item.lon,
-                  lat: item.lat,
-                  tzOffsetMinutes: item.tzOffsetMinutes,
-                  takenAt: item.takenAt,
-                  status: PendingPhotoStatus.uploading,
-                  attempts: item.attempts,
-                  nextRetryAt: item.nextRetryAt,
-                  lastError: item.lastError,
-                  createdAt: item.createdAt,
-                  uploadProgress: progress,
-                )
-              : item,
-      ],
+      items: updatePendingPhotoProgress(state.items, id, progress),
     );
   }
 

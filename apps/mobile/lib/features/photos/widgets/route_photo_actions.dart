@@ -110,6 +110,14 @@ abstract final class RoutePhotoActions {
   }) {
     final tokens = context.ridgeTokens;
     final textTheme = Theme.of(context).textTheme;
+    var handled = false;
+    void selectAction(BuildContext sheetCtx, VoidCallback action) {
+      if (handled) return;
+      handled = true;
+      Navigator.of(sheetCtx).pop();
+      action();
+    }
+
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -129,10 +137,7 @@ abstract final class RoutePhotoActions {
                 label: 'Zrób zdjęcie aparatem',
                 tokens: tokens,
                 textTheme: textTheme,
-                onTap: () {
-                  Navigator.of(sheetCtx).pop();
-                  onAddCamera();
-                },
+                onTap: () => selectAction(sheetCtx, onAddCamera),
               ),
               const SizedBox(height: 4),
               _AddPickerRow(
@@ -140,10 +145,7 @@ abstract final class RoutePhotoActions {
                 label: 'Wybierz z galerii',
                 tokens: tokens,
                 textTheme: textTheme,
-                onTap: () {
-                  Navigator.of(sheetCtx).pop();
-                  onAddGallery();
-                },
+                onTap: () => selectAction(sheetCtx, onAddGallery),
               ),
             ],
           ),

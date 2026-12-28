@@ -38,6 +38,7 @@ class _TestRoutesListController extends RoutesListController {
 
 class _FakeConnectivityAdapter implements ConnectivityAdapter {
   NetworkTransport transport = NetworkTransport.wifi;
+  Duration transportDelay = Duration.zero;
   final StreamController<NetworkTransport> _ctrl =
       StreamController<NetworkTransport>.broadcast();
 
@@ -47,7 +48,12 @@ class _FakeConnectivityAdapter implements ConnectivityAdapter {
   }
 
   @override
-  Future<NetworkTransport> currentTransport() async => transport;
+  Future<NetworkTransport> currentTransport() async {
+    if (transportDelay > Duration.zero) {
+      await Future<void>.delayed(transportDelay);
+    }
+    return transport;
+  }
 
   @override
   Stream<NetworkTransport> watchTransport() => _ctrl.stream;
@@ -57,12 +63,13 @@ class _FakeConnectivityAdapter implements ConnectivityAdapter {
 
 class _FakePhotoPickerAdapter implements PhotoPickerAdapter {
   final List<String> deletedPaths = <String>[];
+  List<PickedPhotoFile> galleryFiles = const <PickedPhotoFile>[];
 
   @override
   Future<PickedPhotoFile?> captureFromCamera() async => null;
 
   @override
-  Future<List<PickedPhotoFile>> pickFromGallery() async => const [];
+  Future<List<PickedPhotoFile>> pickFromGallery() async => galleryFiles;
 
   @override
   Future<void> deleteLocalFile(String path) async {
@@ -80,6 +87,8 @@ class _FakePhotosApi extends PhotosApi {
       );
 
   ApiError? uploadError;
+  Duration uploadDelay = Duration.zero;
+  Future<void> Function(String filename)? onBeforeUpload;
   final List<({String routeId, String filename, double? lon, double? lat})>
   uploaded = [];
   List<RoutePhoto> fetchedPhotos = const <RoutePhoto>[];
@@ -100,6 +109,12 @@ class _FakePhotosApi extends PhotosApi {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
   }) async {
+    if (onBeforeUpload != null) {
+      await onBeforeUpload!(filename);
+    }
+    if (uploadDelay > Duration.zero) {
+      await Future<void>.delayed(uploadDelay);
+    }
     if (uploadError != null) throw uploadError!;
     uploaded.add((routeId: routeId, filename: filename, lon: lon, lat: lat));
     onSendProgress?.call(100, 100);
@@ -414,6 +429,230 @@ void main() {
       );
       expect(updated[1].isFailed, isTrue);
       expect(updated[1].processingError, 'Uszkodzony plik obrazu');
+    },
+  );
+
+  test(
+    'PhotoUploadQueue deduplicates concurrent flushPending calls without duplicate uploads',
+    () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      final net = _FakeConnectivityAdapter()
+        ..transport = NetworkTransport.offline
+        ..transportDelay = const Duration(milliseconds: 15);
+      final picker = _FakePhotoPickerAdapter();
+      final api = _FakePhotosApi()
+        ..uploadDelay = const Duration(milliseconds: 20);
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          authControllerProvider.overrideWith(_TestAuthController.new),
+          routesListControllerProvider.overrideWith(
+            _TestRoutesListController.new,
+          ),
+          connectivityAdapterProvider.overrideWithValue(net),
+          photoPickerAdapterProvider.overrideWithValue(picker),
+          photosApiProvider.overrideWithValue(api),
+        ],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await net.dispose();
+        await db.close();
+      });
+
+      final queue = container.read(photoUploadQueueProvider.notifier);
+      await queue.enqueuePhoto(
+        file: const PickedPhotoFile(
+          localPath: '/tmp/concurrent_1.jpg',
+          filename: 'concurrent_1.jpg',
+        ),
+        routeId: 'r-42',
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(api.uploaded, isEmpty);
+
+      // Simulate returning online while two flushPending() triggers fire simultaneously.
+      net.transport = NetworkTransport.wifi;
+      await Future.wait([queue.flushPending(), queue.flushPending()]);
+
+      expect(api.uploaded.map((e) => e.filename).toList(), [
+        'concurrent_1.jpg',
+      ]);
+      expect(container.read(photoUploadQueueProvider).pendingCount, 0);
+    },
+  );
+
+  test(
+    'RoutePhotosController.pickFromGallery uploads multi-photo selection exactly once each',
+    () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      final net = _FakeConnectivityAdapter()
+        ..transport = NetworkTransport.wifi
+        ..transportDelay = const Duration(milliseconds: 15);
+      final picker = _FakePhotoPickerAdapter()
+        ..galleryFiles = const [
+          PickedPhotoFile(localPath: '/tmp/gal_1.jpg', filename: 'gal_1.jpg'),
+          PickedPhotoFile(localPath: '/tmp/gal_2.jpg', filename: 'gal_2.jpg'),
+          PickedPhotoFile(localPath: '/tmp/gal_3.jpg', filename: 'gal_3.jpg'),
+        ];
+      final api = _FakePhotosApi()
+        ..uploadDelay = const Duration(milliseconds: 15);
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          authControllerProvider.overrideWith(_TestAuthController.new),
+          routesListControllerProvider.overrideWith(
+            _TestRoutesListController.new,
+          ),
+          connectivityAdapterProvider.overrideWithValue(net),
+          photoPickerAdapterProvider.overrideWithValue(picker),
+          photosApiProvider.overrideWithValue(api),
+        ],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await net.dispose();
+        await db.close();
+      });
+
+      final sub = container.listen(
+        routePhotosControllerProvider('r-batch'),
+        (_, _) {},
+      );
+      addTearDown(sub.close);
+
+      final added = await container
+          .read(routePhotosControllerProvider('r-batch').notifier)
+          .pickFromGallery();
+      expect(added, 3);
+
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+
+      expect(api.uploaded.map((e) => e.filename).toList(), [
+        'gal_1.jpg',
+        'gal_2.jpg',
+        'gal_3.jpg',
+      ]);
+      expect(container.read(photoUploadQueueProvider).pendingCount, 0);
+    },
+  );
+
+  test(
+    'PhotoUploadQueue drains photos enqueued while another upload is already in flight',
+    () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      final net = _FakeConnectivityAdapter()..transport = NetworkTransport.wifi;
+      final picker = _FakePhotoPickerAdapter();
+      final firstStarted = Completer<void>();
+      final releaseFirst = Completer<void>();
+      final api = _FakePhotosApi()
+        ..onBeforeUpload = (filename) async {
+          if (filename == 'first.jpg' && !firstStarted.isCompleted) {
+            firstStarted.complete();
+            await releaseFirst.future;
+          }
+        };
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          authControllerProvider.overrideWith(_TestAuthController.new),
+          routesListControllerProvider.overrideWith(
+            _TestRoutesListController.new,
+          ),
+          connectivityAdapterProvider.overrideWithValue(net),
+          photoPickerAdapterProvider.overrideWithValue(picker),
+          photosApiProvider.overrideWithValue(api),
+        ],
+      );
+      addTearDown(() async {
+        if (!releaseFirst.isCompleted) releaseFirst.complete();
+        container.dispose();
+        await net.dispose();
+        await db.close();
+      });
+
+      final queue = container.read(photoUploadQueueProvider.notifier);
+      await queue.enqueuePhoto(
+        file: const PickedPhotoFile(
+          localPath: '/tmp/first.jpg',
+          filename: 'first.jpg',
+        ),
+        routeId: 'r-mid',
+      );
+      await firstStarted.future;
+
+      // Enqueue a second photo while first.jpg is actively uploading.
+      await queue.enqueuePhoto(
+        file: const PickedPhotoFile(
+          localPath: '/tmp/second.jpg',
+          filename: 'second.jpg',
+        ),
+        routeId: 'r-mid',
+      );
+      releaseFirst.complete();
+
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+
+      expect(api.uploaded.map((e) => e.filename).toList(), [
+        'first.jpg',
+        'second.jpg',
+      ]);
+      expect(container.read(photoUploadQueueProvider).pendingCount, 0);
+    },
+  );
+
+  test(
+    'PhotoUploadQueue skips a queued photo cancelled while an earlier photo is uploading',
+    () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      final net = _FakeConnectivityAdapter()..transport = NetworkTransport.wifi;
+      final picker = _FakePhotoPickerAdapter();
+      final firstStarted = Completer<void>();
+      final releaseFirst = Completer<void>();
+      final api = _FakePhotosApi()
+        ..onBeforeUpload = (filename) async {
+          if (filename == 'keep.jpg' && !firstStarted.isCompleted) {
+            firstStarted.complete();
+            await releaseFirst.future;
+          }
+        };
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          authControllerProvider.overrideWith(_TestAuthController.new),
+          routesListControllerProvider.overrideWith(
+            _TestRoutesListController.new,
+          ),
+          connectivityAdapterProvider.overrideWithValue(net),
+          photoPickerAdapterProvider.overrideWithValue(picker),
+          photosApiProvider.overrideWithValue(api),
+        ],
+      );
+      addTearDown(() async {
+        if (!releaseFirst.isCompleted) releaseFirst.complete();
+        container.dispose();
+        await net.dispose();
+        await db.close();
+      });
+
+      final queue = container.read(photoUploadQueueProvider.notifier);
+      final batch = await queue.enqueuePhotos(
+        files: const [
+          PickedPhotoFile(localPath: '/tmp/keep.jpg', filename: 'keep.jpg'),
+          PickedPhotoFile(localPath: '/tmp/cancel.jpg', filename: 'cancel.jpg'),
+        ],
+        routeId: 'r-cancel',
+      );
+      await firstStarted.future;
+
+      await queue.cancelUpload(batch[1].id);
+      releaseFirst.complete();
+
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      expect(api.uploaded.map((e) => e.filename).toList(), ['keep.jpg']);
+      expect(picker.deletedPaths, contains('/tmp/cancel.jpg'));
+      expect(container.read(photoUploadQueueProvider).pendingCount, 0);
     },
   );
 }

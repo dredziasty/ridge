@@ -11,6 +11,7 @@
   } from "@lucide/svelte";
   import { Button, Pressable } from "@/shared/ui";
   import { routeState } from "@/features/routes/state/routes.svelte";
+  import { resolveJournalDrop } from "../model/photoDrop";
   import {
     formatPhotoDateTime,
     locationSourceLabel,
@@ -35,9 +36,12 @@
   function handleDrop(e: DragEvent) {
     e.preventDefault();
     dropHover = false;
-    if (!routeId || !canEdit) return;
-    const files = e.dataTransfer?.files;
-    if (files && files.length > 0) {
+    const files = resolveJournalDrop(
+      e,
+      e.dataTransfer?.files ?? [],
+      Boolean(routeId && canEdit),
+    );
+    if (routeId && files) {
       photoState.enqueueUploads(routeId, files);
     }
   }
