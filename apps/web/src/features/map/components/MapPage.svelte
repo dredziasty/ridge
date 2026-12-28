@@ -5,6 +5,7 @@
   import { Button, RidgeLogo } from "@/shared/ui";
   import PhotoActivityTray from "@/features/photos/components/PhotoActivityTray.svelte";
   import PhotoLightboxModal from "@/features/photos/components/PhotoLightboxModal.svelte";
+  import { resolveMapDrop } from "@/features/photos/model/photoDrop";
   import { photoState } from "@/features/photos/state/photos.svelte";
   import ElevationProfileBar from "@/features/routes/components/ElevationProfileBar.svelte";
   import MapWorkspacePanel from "@/features/routes/components/MapWorkspacePanel.svelte";
@@ -120,24 +121,17 @@
   async function handleDrop(e: DragEvent) {
     e.preventDefault();
     dragDepth = 0;
-    const files = Array.from(e.dataTransfer?.files ?? []);
-    const gpxFile = files.find((f) => f.name.toLowerCase().endsWith(".gpx"));
-    if (gpxFile) {
-      await handleImportFile(gpxFile);
+    const action = resolveMapDrop(
+      e,
+      e.dataTransfer?.files ?? [],
+      Boolean(routeState.activeRouteId && routeState.canEditActiveRoute),
+    );
+    if (action.kind === "gpx") {
+      await handleImportFile(action.file);
       return;
     }
-    const imageFiles = files.filter((f) =>
-      /\.(jpe?g|png|webp)$/i.test(f.name) ||
-      f.type === "image/jpeg" ||
-      f.type === "image/png" ||
-      f.type === "image/webp",
-    );
-    if (
-      imageFiles.length > 0 &&
-      routeState.activeRouteId &&
-      routeState.canEditActiveRoute
-    ) {
-      photoState.enqueueUploads(routeState.activeRouteId, imageFiles);
+    if (action.kind === "photos" && routeState.activeRouteId) {
+      photoState.enqueueUploads(routeState.activeRouteId, action.files);
       activeTab = "routes";
       panelCollapsed = false;
     }

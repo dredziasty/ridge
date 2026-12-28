@@ -69,7 +69,6 @@ class _RidgeAppState extends ConsumerState<RidgeApp>
                 .flushPendingUploads(),
           );
           unawaited(ref.read(photoUploadQueueProvider.notifier).flushPending());
-          unawaited(ref.read(photoUploadQueueProvider.notifier).flushPending());
         }
       case AppLifecycleState.detached:
         realtime.stop();

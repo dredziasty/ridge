@@ -10,6 +10,116 @@ import 'photo_queue_state.dart';
 /// Outcome of attempting to upload a single queued photo row.
 enum PhotoUploadStepOutcome { uploaded, skipped, stopBatch }
 
+/// Returns whether a persisted queue [row] is eligible to upload on this pass.
+bool isPendingPhotoRowEligible(
+  PendingPhotoUpload row, {
+  required bool force,
+  required DateTime now,
+}) {
+  final routeId = row.routeId;
+  if (routeId == null || routeId.isEmpty) return false;
+  if (!force && row.status == 'failed') return false;
+  if (!force && row.nextRetryAt != null && row.nextRetryAt!.isAfter(now)) {
+    return false;
+  }
+  return true;
+}
+
+/// Persists picked local photos into SQLite and returns their domain queue items.
+Future<List<PendingPhotoUploadItem>> persistPendingPhotoBatch({
+  required List<PickedPhotoFile> files,
+  required PhotosDao photosDao,
+  required String Function() generateId,
+  String? routeId,
+  String? localRecordingId,
+  double? lon,
+  double? lat,
+  DateTime? takenAt,
+}) async {
+  if (files.isEmpty) return const <PendingPhotoUploadItem>[];
+  final tzOffsetMinutes = DateTime.now().timeZoneOffset.inMinutes;
+  final created = <PendingPhotoUploadItem>[];
+
+  for (final file in files) {
+    final now = (takenAt ?? DateTime.now()).toUtc();
+    final id = generateId();
+    await photosDao.enqueuePhoto(
+      id: id,
+      localFilePath: file.localPath,
+      originalFilename: file.filename,
+      routeId: routeId,
+      localRecordingId: localRecordingId,
+      lon: lon,
+      lat: lat,
+      tzOffsetMinutes: tzOffsetMinutes,
+      takenAt: now.toIso8601String(),
+    );
+    created.add(
+      PendingPhotoUploadItem(
+        id: id,
+        localFilePath: file.localPath,
+        originalFilename: file.filename,
+        routeId: routeId,
+        localRecordingId: localRecordingId,
+        lon: lon,
+        lat: lat,
+        tzOffsetMinutes: tzOffsetMinutes,
+        takenAt: now.toIso8601String(),
+        status: PendingPhotoStatus.queued,
+        attempts: 0,
+        createdAt: now,
+      ),
+    );
+  }
+  return created;
+}
+
+/// Uploads a batch of eligible [rows] sequentially, re-verifying each row exists in SQLite
+/// immediately before sending so cancelled or already-deleted rows are never uploaded.
+Future<({int uploadedCount, bool stoppedBatch})> uploadEligiblePhotoBatch({
+  required List<PendingPhotoUpload> rows,
+  required bool Function() isMounted,
+  required PhotosDao photosDao,
+  required RoutesDao routesDao,
+  required PhotosApi photosApi,
+  required PhotoPickerAdapter pickerAdapter,
+  required void Function(String id, double progress) onProgress,
+  required void Function(String id) onClearProgress,
+  required void Function(String localId, RoutePhoto uploaded) onUploaded,
+}) async {
+  var uploadedCount = 0;
+  var stoppedBatch = false;
+
+  for (final row in rows) {
+    if (!isMounted()) break;
+    final current = await photosDao.getPendingById(row.id);
+    if (current == null || !isMounted()) continue;
+    final routeId = current.routeId;
+    if (routeId == null || routeId.isEmpty) continue;
+
+    final res = await uploadQueuedPhotoRow(
+      row: current,
+      routeId: routeId,
+      photosDao: photosDao,
+      routesDao: routesDao,
+      photosApi: photosApi,
+      pickerAdapter: pickerAdapter,
+      onProgress: (p) => onProgress(current.id, p),
+      onClearProgress: () => onClearProgress(current.id),
+    );
+    if (res.outcome == PhotoUploadStepOutcome.uploaded &&
+        res.uploaded != null) {
+      uploadedCount++;
+      onUploaded(current.id, res.uploaded!);
+    } else if (res.outcome == PhotoUploadStepOutcome.stopBatch) {
+      stoppedBatch = true;
+      break;
+    }
+  }
+
+  return (uploadedCount: uploadedCount, stoppedBatch: stoppedBatch);
+}
+
 /// Uploads one queued [PendingPhotoUpload] row, updates Drift cache/retry backoff,
 /// and cleans up the local persisted file on success.
 Future<({PhotoUploadStepOutcome outcome, RoutePhoto? uploaded})>

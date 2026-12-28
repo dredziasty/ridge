@@ -70,7 +70,7 @@ export class PhotoUploadQueueState {
 
   retry(localId: string) {
     this.items = this.items.map((item) =>
-      item.localId === localId
+      item.localId === localId && item.status === "error"
         ? { ...item, status: "queued", error: null }
         : item,
     );
