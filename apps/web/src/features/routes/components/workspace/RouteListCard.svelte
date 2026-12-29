@@ -124,24 +124,24 @@
   </div>
 
   {#if demoStore.isDemoActive}
-    <div class="flex flex-wrap items-center gap-1">
-      {#if isShowcase}
-        <Badge tone="accent">Przykładowa</Badge>
-      {:else}
-        <Badge tone="neutral">Lokalna</Badge>
-      {/if}
-      {#each (item.tags ?? []).slice(0, 3) as tag (tag)}
-        <Chip
-          size="xs"
-          active={routeState.selectedTagFilter === tag}
-          onclick={() =>
-            (routeState.selectedTagFilter =
-              routeState.selectedTagFilter === tag ? null : tag)}
-        >
-          {tag}
-        </Chip>
-      {/each}
-    </div>
+    {#if isShowcase || (item.tags?.length ?? 0) > 0}
+      <div class="flex flex-wrap items-center gap-1">
+        {#if isShowcase}
+          <Badge tone="accent">Przykładowa</Badge>
+        {/if}
+        {#each (item.tags ?? []).slice(0, 3) as tag (tag)}
+          <Chip
+            size="xs"
+            active={routeState.selectedTagFilter === tag}
+            onclick={() =>
+              (routeState.selectedTagFilter =
+                routeState.selectedTagFilter === tag ? null : tag)}
+          >
+            {tag}
+          </Chip>
+        {/each}
+      </div>
+    {/if}
   {:else if item.access_role !== "owner" || item.shared_with_count > 0 || (item.tags?.length ?? 0) > 0 || item.planned_for_print || item.exclude_from_stats || (item.print_count ?? 0) > 0 || photoCount > 0 || item.trip_date}
     <div class="flex flex-wrap items-center gap-1">
       {#if item.trip_date}

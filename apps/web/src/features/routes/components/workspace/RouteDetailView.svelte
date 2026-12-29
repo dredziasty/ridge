@@ -99,24 +99,24 @@
     </div>
 
     {#if demoStore.isDemoActive}
-      <div class="flex flex-wrap items-center gap-1 pt-0.5">
-        {#if isShowcase}
-          <Badge tone="accent">Trasa pokazowa</Badge>
-          {#if showcaseMeta?.region}
-            <Badge tone="neutral">{showcaseMeta.region}</Badge>
+      {#if isShowcase || (item?.tags.length ?? 0) > 0}
+        <div class="flex flex-wrap items-center gap-1 pt-0.5">
+          {#if isShowcase}
+            <Badge tone="accent">Trasa pokazowa</Badge>
+            {#if showcaseMeta?.region}
+              <Badge tone="neutral">{showcaseMeta.region}</Badge>
+            {/if}
           {/if}
-        {:else}
-          <Badge tone="neutral">Zapisana lokalnie w przeglądarce</Badge>
-        {/if}
-        {#each item?.tags ?? [] as tag (tag)}
-          <span
-            class="inline-flex h-5 items-center gap-1 rounded-sm border border-line-subtle bg-surface/65 px-1.5 text-[10px] leading-none text-ink-secondary"
-          >
-            <Tag size={9} class="text-ink-muted" />
-            <span>{tag}</span>
-          </span>
-        {/each}
-      </div>
+          {#each item?.tags ?? [] as tag (tag)}
+            <span
+              class="inline-flex h-5 items-center gap-1 rounded-sm border border-line-subtle bg-surface/65 px-1.5 text-[10px] leading-none text-ink-secondary"
+            >
+              <Tag size={9} class="text-ink-muted" />
+              <span>{tag}</span>
+            </span>
+          {/each}
+        </div>
+      {/if}
     {:else if item && (item.trip_date || item.access_role !== "owner" || item.shared_with_count > 0 || item.print_count > 0 || item.planned_for_print || item.exclude_from_stats || item.tags.length > 0)}
       <div class="flex flex-wrap items-center gap-1 pt-0.5">
         {#if item.trip_date}
@@ -200,14 +200,10 @@
     >
       {#if showcaseMeta}
         <p class="m-0">{showcaseMeta.description}</p>
-        <p class="m-0 text-[11px] text-ink-muted">
-          Otwórz trasę w Studio 3D, aby dostosować kształt, skalę wysokości, kolory i pobrać gotowy model STL/3MF generowany lokalnie w przeglądarce.
-        </p>
-      {:else}
-        <p class="m-0 text-[11px] text-ink-muted">
-          Ta trasa jest zapisana wyłącznie lokalnie w Twojej przeglądarce. Otwórz ją w Studio 3D, aby pobrać teren i wygenerować model 3D.
-        </p>
       {/if}
+      <p class="m-0 text-[11px] text-ink-muted">
+        Otwórz trasę w Studio 3D, aby dostosować kształt, skalę wysokości, kolory i pobrać gotowy model STL/3MF.
+      </p>
     </div>
   {:else}
     <RouteJournalTab />

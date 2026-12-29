@@ -173,7 +173,7 @@
     </Button>
 
     {#if demoMode}
-      <DemoBanner compact class="hidden sm:inline-flex" />
+      <DemoBanner class="hidden sm:inline-flex" />
     {:else}
       <UserMenu />
     {/if}
