@@ -7,6 +7,7 @@ import {
   postLogout,
   type UserProfile,
 } from "../api/authApi";
+import { isAuthEndpointDisabledError } from "../model/authAvailability";
 
 export type AuthStatus = "loading" | "unauthenticated" | "authenticated";
 
@@ -27,6 +28,7 @@ class AuthState {
   status = $state<AuthStatus>("loading");
   user = $state<UserProfile | null>(null);
   authError = $state<string | null>(null);
+  authAvailable = $state(true);
   isBusy = $state(false);
 
   private listeners = new Set<SessionClearedListener>();
@@ -93,6 +95,7 @@ class AuthState {
 
     try {
       const res = await fetchAuthStatus();
+      this.authAvailable = true;
       if (res.authenticated && res.user) {
         this.user = res.user;
         this.status = "authenticated";
@@ -104,10 +107,16 @@ class AuthState {
     } catch (err) {
       this.user = null;
       this.status = "unauthenticated";
-      this.authError =
-        err instanceof Error
-          ? `Nie udało się połączyć z serwerem: ${err.message}`
-          : "Nie udało się zweryfikować sesji.";
+      if (isAuthEndpointDisabledError(err)) {
+        this.authAvailable = false;
+        this.authError = null;
+      } else {
+        this.authAvailable = true;
+        this.authError =
+          err instanceof Error
+            ? `Nie udało się połączyć z serwerem: ${err.message}`
+            : "Nie udało się zweryfikować sesji.";
+      }
     }
   }
 
