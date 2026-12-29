@@ -88,17 +88,6 @@
       void (async () => {
         await demoStore.loadShowcaseManifest();
         await routeState.refreshSavedRoutes();
-        const isMapLanding =
-          typeof window === "undefined" ||
-          !window.location.pathname.toLowerCase().startsWith("/studio/");
-        if (
-          isMapLanding &&
-          !routeState.activeRouteId &&
-          routeState.routeCoords.length === 0 &&
-          demoStore.defaultShowcaseId
-        ) {
-          await routeState.loadSavedRoute(demoStore.defaultShowcaseId);
-        }
       })();
     });
   });
