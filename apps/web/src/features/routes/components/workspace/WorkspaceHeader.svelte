@@ -1,9 +1,10 @@
 <script lang="ts">
   import { ChartColumn, PanelLeftClose, Settings, Smartphone } from "@lucide/svelte";
   import { navigateTo, preloadRoute } from "@/shared/navigation";
-  import { Button, RidgeLogo, SegmentedControl } from "@/shared/ui";
+  import { Badge, Button, RidgeLogo, SegmentedControl } from "@/shared/ui";
   import UserMenu from "@/features/auth/components/UserMenu.svelte";
   import { authState } from "@/features/auth/state/auth.svelte";
+  import { demoStore } from "@/features/demo/state/demoStore.svelte";
 
   export type WorkspaceTab = "routes" | "plan";
 
@@ -27,45 +28,50 @@
   <div class="flex items-center gap-2">
     <RidgeLogo variant="tile" size={28} />
     <span class="text-sm font-semibold tracking-tight text-ink">Ridge</span>
+    {#if demoStore.isDemoActive}
+      <Badge tone="accent">Demo</Badge>
+    {/if}
   </div>
 
   <div class="flex items-center gap-1">
-    <Button
-      size="icon"
-      variant="ghost"
-      onclick={() => navigateTo("/dashboard")}
-      onpointerenter={() => void preloadRoute("/dashboard")}
-      title="Statystyki wycieczek"
-      aria-label="Statystyki wycieczek"
-      class="h-8 w-8"
-    >
-      <ChartColumn size={15} />
-    </Button>
-    <Button
-      size="icon"
-      variant="ghost"
-      onclick={() => navigateTo("/app")}
-      onpointerenter={() => void preloadRoute("/app")}
-      title="Aplikacja na Androida"
-      aria-label="Aplikacja na Androida"
-      class="h-8 w-8"
-    >
-      <Smartphone size={15} />
-    </Button>
-    {#if authState.isAdmin}
+    {#if !demoStore.isDemoActive}
       <Button
         size="icon"
         variant="ghost"
-        onclick={() => navigateTo("/admin")}
-        onpointerenter={() => void preloadRoute("/admin")}
-        title="Panel administratora"
-        aria-label="Panel administratora"
+        onclick={() => navigateTo("/dashboard")}
+        onpointerenter={() => void preloadRoute("/dashboard")}
+        title="Statystyki wycieczek"
+        aria-label="Statystyki wycieczek"
         class="h-8 w-8"
       >
-        <Settings size={15} />
+        <ChartColumn size={15} />
       </Button>
+      <Button
+        size="icon"
+        variant="ghost"
+        onclick={() => navigateTo("/app")}
+        onpointerenter={() => void preloadRoute("/app")}
+        title="Aplikacja na Androida"
+        aria-label="Aplikacja na Androida"
+        class="h-8 w-8"
+      >
+        <Smartphone size={15} />
+      </Button>
+      {#if authState.isAdmin}
+        <Button
+          size="icon"
+          variant="ghost"
+          onclick={() => navigateTo("/admin")}
+          onpointerenter={() => void preloadRoute("/admin")}
+          title="Panel administratora"
+          aria-label="Panel administratora"
+          class="h-8 w-8"
+        >
+          <Settings size={15} />
+        </Button>
+      {/if}
+      <UserMenu />
     {/if}
-    <UserMenu />
     <Button
       size="icon"
       variant="ghost"

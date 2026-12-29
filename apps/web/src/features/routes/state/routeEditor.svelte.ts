@@ -5,6 +5,7 @@ import {
 } from "@/shared/geo/elevation";
 import { findWaypointInsertIndex } from "@/shared/geo/distance";
 import { mapState } from "@/features/map/state/map.svelte";
+import { DemoSessionCancelledError } from "@/features/demo/state/demoSessionGate";
 import type { StudioConfig } from "@/features/studio/model/studioTypes";
 import type { RouteAccessRole } from "../api/routesApi";
 import {
@@ -51,9 +52,11 @@ export class RouteEditorState {
   private segmentCache = new RouteSegmentCache();
   private editBaseline: EditBaseline | null = null;
   private profile: RouteProfileState;
+  private onError?: (msg: string) => void;
 
-  constructor(profile: RouteProfileState) {
+  constructor(profile: RouteProfileState, onError?: (msg: string) => void) {
     this.profile = profile;
+    this.onError = onError;
   }
 
   cumulativeDistancesM = $derived(buildCumulativeDistancesM(this.routeCoords));
@@ -320,7 +323,14 @@ export class RouteEditorState {
         this.routeCoords = [];
         this.distanceKm = 0;
         this.profile.setElevationFromProfile(null);
-        console.error("Błąd wyznaczania trasy:", error);
+        if (!(error instanceof DemoSessionCancelledError)) {
+          console.error("Błąd wyznaczania trasy:", error);
+          this.onError?.(
+            error instanceof Error
+              ? error.message
+              : "Nie udało się wyznaczyć trasy",
+          );
+        }
       }
     } finally {
       if (this.routingRequest === request) {

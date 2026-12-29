@@ -43,7 +43,9 @@ export {
 
 class RouteState {
   readonly profile = new RouteProfileState();
-  readonly editor = new RouteEditorState(this.profile);
+  readonly editor = new RouteEditorState(this.profile, (msg) => {
+    this.actionError = msg;
+  });
   readonly collection = new RouteCollectionState();
   readonly realtime: RouteRealtimeState;
 
@@ -58,14 +60,8 @@ class RouteState {
   dismissSyncNotice() { this.realtime.dismissSyncNotice(); }
   dismissGeometryConflict() { this.realtime.dismissGeometryConflict(); }
   reloadConflictingRoute() { return this.realtime.reloadConflictingRoute(); }
-
-  clearActionError() {
-    this.actionError = null;
-  }
-
-  private setError = (msg: string) => {
-    this.actionError = msg;
-  };
+  clearActionError() { this.actionError = null; }
+  private setError = (msg: string) => { this.actionError = msg; };
 
   private get persistenceDeps() {
     return {

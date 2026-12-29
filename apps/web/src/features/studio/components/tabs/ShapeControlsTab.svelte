@@ -26,6 +26,7 @@
     inlayOptions = $bindable(),
     demSource = $bindable<DemSourceMode>("auto"),
     demSourceUsed = null,
+    demoMode = false,
     routeCoords = [],
     routePlaces = [],
     selectedPeakIds,
@@ -36,6 +37,7 @@
     inlayOptions: InlayOptions;
     demSource: DemSourceMode;
     demSourceUsed?: DemSourceUsed | null;
+    demoMode?: boolean;
     routeCoords?: [number, number][];
     routePlaces?: RoutePlace[];
     selectedPeakIds: Set<string>;
@@ -250,9 +252,11 @@
       <Badge tone="neutral">Terrarium</Badge>
     {/if}
   </div>
-  <SegmentedControl
-    bind:value={demSource}
-    options={demSourceOptions}
-    size="sm"
-  />
+  {#if !demoMode}
+    <SegmentedControl
+      bind:value={demSource}
+      options={demSourceOptions}
+      size="sm"
+    />
+  {/if}
 </section>

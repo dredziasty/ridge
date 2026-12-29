@@ -11,6 +11,7 @@ import type { ActionMenuItem } from "@/shared/ui";
 import type { RouteSummary } from "../api/routesApi";
 
 export interface RouteMenuHandlers {
+  demoMode?: boolean;
   isEditingActive?: boolean;
   copying?: boolean;
   onEdit: () => void;
@@ -27,6 +28,37 @@ export function buildRouteMenuItems(
   handlers: RouteMenuHandlers,
 ): ActionMenuItem[] {
   const items: ActionMenuItem[] = [];
+
+  if (handlers.demoMode) {
+    if (item.access_role !== "viewer") {
+      items.push({
+        id: "edit",
+        label: handlers.isEditingActive
+          ? "Edycja przebiegu (aktywna)"
+          : "Edytuj przebieg",
+        icon: PenLine,
+        tone: handlers.isEditingActive ? "accent" : "default",
+        onclick: handlers.onEdit,
+      });
+    }
+    items.push({
+      id: "gpx",
+      label: "Eksportuj GPX",
+      icon: Download,
+      onclick: handlers.onExportGpx,
+    });
+    if (item.access_role === "owner") {
+      items.push({
+        id: "delete",
+        label: "Usuń trasę",
+        icon: Trash2,
+        tone: "danger",
+        separatorBefore: true,
+        onclick: handlers.onRequestDelete,
+      });
+    }
+    return items;
+  }
 
   if (item.access_role !== "viewer") {
     items.push({

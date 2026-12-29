@@ -1,3 +1,4 @@
+import { demoStore } from "@/features/demo/state/demoStore.svelte";
 import { mapState } from "@/features/map/state/map.svelte";
 import type { DemSourceUsed } from "@/features/studio/model/studioTypes";
 import {
@@ -32,6 +33,26 @@ export async function persistNewRoute(
   editor.isSaving = true;
   try {
     const isGpxTrack = editor.isGpxTrack;
+    if (demoStore.isDemoActive) {
+      const saved = demoStore.saveGuestRoute({
+        name: name.trim() || "Trasa bez nazwy",
+        waypoints,
+        route_coords: routeCoords,
+        distance_km: editor.distanceKm,
+        elevation_profile: profile.elevationProfile,
+        source: isGpxTrack ? "gpx" : "routed",
+        track_timestamps: editor.trackTimestamps,
+      });
+      if (editor.routeCoords === routeCoords && editor.waypoints === waypoints) {
+        editor.activeRouteId = saved.id;
+        editor.activeRouteAccessRole = "owner";
+        editor.activeRouteOwnerName = "Lokalna";
+        editor.pendingTripDate = null;
+        editor.clearEditSession();
+      }
+      await collection.refreshSavedRoutes(setError);
+      return;
+    }
     const saved = await saveRoute({
       name: name.trim() || "Trasa bez nazwy",
       waypoints,
@@ -88,6 +109,21 @@ export async function persistEditedRoute(
   }
   editor.isSaving = true;
   try {
+    if (demoStore.isDemoActive) {
+      const updated = demoStore.updateGuestRoute(id, {
+        waypoints: editor.waypoints,
+        route_coords: editor.routeCoords,
+        distance_km: editor.distanceKm,
+        elevation_profile: profile.elevationProfile,
+        source: editor.isGpxTrack ? "gpx" : "routed",
+        track_timestamps: editor.trackTimestamps,
+      });
+      if (!updated) return false;
+      editor.clearEditSession();
+      mapState.isDrawing = false;
+      await collection.refreshSavedRoutes(setError);
+      return true;
+    }
     const updated = await updateSavedRouteGeometry(id, {
       waypoints: editor.waypoints,
       route_coords: editor.routeCoords,
@@ -139,7 +175,18 @@ export async function loadRouteIntoEditor(
   const keepEditing =
     Boolean(options.preserveEditMode) && editor.editingRouteId === id;
   try {
-    const route = await getSavedRoute(id);
+    let route;
+    let demoProfilePlaces = null;
+    if (demoStore.isDemoActive) {
+      const loaded = await demoStore.loadRouteById(id);
+      if (!loaded) {
+        throw new Error("Nie znaleziono trasy w trybie demo");
+      }
+      route = loaded.route;
+      demoProfilePlaces = loaded.profilePlaces;
+    } else {
+      route = await getSavedRoute(id);
+    }
     if (options.silent && editor.activeRouteId !== id) {
       return false;
     }
@@ -157,6 +204,9 @@ export async function loadRouteIntoEditor(
       route.elevation_profile ?? null,
       route.ascent_m ?? null,
     );
+    if (demoProfilePlaces !== null) {
+      profile.routeProfilePlaces = demoProfilePlaces;
+    }
     editor.activeRouteId = route.id;
     editor.activeRouteAccessRole = route.access_role ?? "owner";
     editor.activeRouteOwnerName =

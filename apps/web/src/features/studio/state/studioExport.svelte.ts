@@ -1,5 +1,7 @@
 import { triggerDownload } from "@/shared/api/download";
 import { authState } from "@/features/auth/state/auth.svelte";
+import { isShowcaseRouteId } from "@/features/demo/model/demoTypes";
+import { demoStore } from "@/features/demo/state/demoStore.svelte";
 import { saveRouteStudioConfig } from "@/features/routes/api/routesApi";
 import { routeState } from "@/features/routes/state/routes.svelte";
 import {
@@ -82,27 +84,25 @@ class StudioExportState {
     sizeMm: number,
     demSource?: DemSourceMode,
   ): Promise<RouteDemData> {
-    const effectiveSource: DemSourceMode = demSource ?? "auto";
-    const key = buildDemCacheKey(routeId, crop, effectiveSource);
-    const requiredMaxGrid = computeExportMaxGrid(sizeMm);
+    const key = buildDemCacheKey(routeId, crop, demSource ?? "auto");
+    const rawGrid = computeExportMaxGrid(sizeMm);
+    const maxGrid =
+      demoStore.isDemoActive && !isShowcaseRouteId(routeId)
+        ? Math.min(rawGrid, demoStore.bounds.maxTerrainGrid)
+        : rawGrid;
 
     if (
-      this.cachedDem &&
-      this.cachedDem.key === key &&
-      this.cachedDem.maxGrid >= requiredMaxGrid &&
-      isDemSufficientForExport(this.cachedDem.dem, requiredMaxGrid)
+      this.cachedDem?.key === key &&
+      this.cachedDem.maxGrid >= maxGrid &&
+      isDemSufficientForExport(this.cachedDem.dem, maxGrid)
     ) {
       return this.cachedDem.dem;
     }
 
-    const dem = await fetchRouteDem(
-      routeId,
-      crop,
-      requiredMaxGrid,
-      undefined,
-      demSource,
-    );
-    this.cachedDem = { key, maxGrid: requiredMaxGrid, dem };
+    const dem = demoStore.isDemoActive
+      ? (await demoStore.loadStudioTerrain(routeId, routeState.routeCoords, crop, maxGrid)).dem
+      : await fetchRouteDem(routeId, crop, maxGrid, undefined, demSource);
+    this.cachedDem = { key, maxGrid, dem };
     return dem;
   }
 
@@ -266,7 +266,11 @@ class StudioExportState {
     config: StudioConfig,
     signal?: AbortSignal,
   ): Promise<void> {
-    await saveRouteStudioConfig(id, config, signal);
+    if (demoStore.isDemoActive) {
+      demoStore.saveLocalStudioConfig(id, config);
+    } else {
+      await saveRouteStudioConfig(id, config, signal);
+    }
     if (routeState.activeRouteId === id) {
       routeState.activeStudioConfig = config;
     }
@@ -278,6 +282,25 @@ class StudioExportState {
     demSource: DemSourceMode,
     signal: AbortSignal,
   ): Promise<StudioTerrainLoadResult> {
+    if (demoStore.isDemoActive) {
+      const { dem, places } = await demoStore.loadStudioTerrain(
+        routeId,
+        routeState.routeCoords,
+        crop,
+        PREVIEW_DEM_MAX_GRID,
+        signal,
+      );
+      if (!signal.aborted) {
+        this.cachedDem = {
+          key: buildDemCacheKey(routeId, crop, demSource),
+          maxGrid: Math.max(dem.cols, dem.rows),
+          dem,
+        };
+        setWorkerDem(dem);
+      }
+      return { dem, places };
+    }
+
     const placesPromise = fetchRoutePlaces(routeId, crop, 15, signal).catch(
       () => null,
     );
