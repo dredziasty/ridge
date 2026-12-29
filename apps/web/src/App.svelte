@@ -8,6 +8,7 @@
     disconnectRealtime,
   } from "@/shared/api/realtimeClient";
   import { navigateTo } from "@/shared/navigation";
+  import { initWebTelemetry } from "@/shared/telemetry";
   import AuthPage from "@/features/auth/components/AuthPage.svelte";
   import { adminState } from "@/features/admin/state/admin.svelte";
   import { adminMobileReleasesState } from "@/features/admin/state/adminMobileReleases.svelte";
@@ -52,6 +53,7 @@
   $effect(() => {
     const user = authState.user;
     if (authState.status === "authenticated" && user) {
+      void initWebTelemetry();
       connectRealtime();
       if (mapState.hydratedForUserId !== user.id) {
         mapState.hydrateFromUserSettings(user.id, user.map_settings);

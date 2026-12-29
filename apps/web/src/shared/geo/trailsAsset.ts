@@ -2,8 +2,9 @@ import type { Map as MapLibreMap, RequestTransformFunction } from "maplibre-gl";
 import trailsPmtilesUrl from "../../../../../data/trails.pmtiles?url";
 import { API_URL } from "@/shared/api/apiClient";
 import { VECTOR_TRAILS_MAX_ZOOM } from "./mapStyles";
+import { buildTileTransformRequest } from "./tileTransform";
 
-export { trailsPmtilesUrl };
+export { buildTileTransformRequest, trailsPmtilesUrl };
 
 export const TRAIL_COLOR_MATCH_EXPRESSION = [
   "match",
@@ -24,18 +25,7 @@ export const TRAIL_COLOR_MATCH_EXPRESSION = [
 export function createTileTransformRequest(
   useServerProxy = true,
 ): RequestTransformFunction {
-  if (!useServerProxy) {
-    return () => undefined;
-  }
-  return (url) => {
-    if (url.startsWith("https://")) {
-      return {
-        url: `${API_URL}/tiles?url=${encodeURIComponent(url)}`,
-        credentials: "include",
-      };
-    }
-    return undefined;
-  };
+  return buildTileTransformRequest(API_URL, useServerProxy);
 }
 
 export function ensureVectorTrailsLayer(

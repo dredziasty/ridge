@@ -2,6 +2,7 @@ const CACHE_NAME = "ridge-tiles-v2";
 const MAX_CACHE_ENTRIES = 2500;
 const PRUNE_TARGET_ENTRIES = 2000;
 const PRUNE_CHECK_EVERY = 50;
+const MAX_TILE_ENTRY_BYTES = 2 * 1024 * 1024;
 const DEFAULT_MAX_AGE_SECS = 7 * 24 * 3600;
 const MIN_REVALIDATE_AGE_SECS = 60;
 
@@ -25,8 +26,15 @@ function getCache() {
   return cachePromise;
 }
 
+/**
+ * Only intercept same-origin authenticated tile proxy requests.
+ * Demo mode fetches public basemap/DEM tiles directly from third-party HTTPS
+ * hosts without routing through `/api/tiles`, letting standard browser HTTP
+ * caching handle them without populating or bloating this SW cache.
+ */
 function isTileProxyRequest(url) {
   return (
+    url.origin === self.location.origin &&
     (url.pathname === "/api/tiles" || url.pathname === "/tiles") &&
     url.searchParams.has("url")
   );
@@ -64,7 +72,7 @@ function parseMaxAgeSecs(cacheControl) {
 
 async function stampAndStore(cache, cacheKey, response) {
   const buf = await response.arrayBuffer();
-  if (buf.byteLength === 0) return;
+  if (buf.byteLength === 0 || buf.byteLength > MAX_TILE_ENTRY_BYTES) return;
 
   const headers = new Headers(response.headers);
   headers.set("x-sw-cached-at", String(Date.now()));

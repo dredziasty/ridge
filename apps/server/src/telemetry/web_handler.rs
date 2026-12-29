@@ -8,7 +8,8 @@ use axum::{
     Json, Router,
     body::Bytes,
     extract::{DefaultBodyLimit, State},
-    http::{HeaderMap, StatusCode, header},
+    http::{HeaderMap, HeaderValue, StatusCode, header},
+    response::IntoResponse,
     routing::{get, post},
 };
 use std::sync::Arc;
@@ -65,8 +66,12 @@ where
     traces.merge(events).with_state(service)
 }
 
-async fn get_config(State(service): State<Arc<WebTelemetryService>>) -> Json<WebTelemetryConfigDto> {
-    Json(service.client_config())
+async fn get_config(State(service): State<Arc<WebTelemetryService>>) -> impl IntoResponse {
+    let config: WebTelemetryConfigDto = service.client_config();
+    (
+        [(header::CACHE_CONTROL, HeaderValue::from_static("no-store"))],
+        Json(config),
+    )
 }
 
 async fn ingest_events(
@@ -91,3 +96,7 @@ async fn relay_traces(
     service.relay_traces(user.id, content_type, body).await?;
     Ok(StatusCode::NO_CONTENT)
 }
+
+#[cfg(test)]
+#[path = "web_handler_tests.rs"]
+mod tests;
