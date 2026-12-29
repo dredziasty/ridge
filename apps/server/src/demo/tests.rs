@@ -849,3 +849,117 @@ async fn demo_routing_returns_429_demo_busy_when_concurrency_semaphore_is_satura
 
     let _ = std::fs::remove_file(&cache_path);
 }
+
+#[tokio::test]
+async fn demo_session_cannot_access_authenticated_tiles_or_telemetry_endpoints() {
+    use crate::{
+        auth::{require_admin, require_auth},
+        telemetry::{self, TelemetryConfig, WebTelemetryService},
+        tiles::{self, TrailTilesService},
+    };
+    use axum::middleware;
+
+    let cfg = test_demo_config("http://127.0.0.1:1".into());
+    let issued = issue_session_token(&cfg.session_secret, Utc::now().timestamp(), 3600).unwrap();
+    let demo_cookie = format!("{DEMO_SESSION_COOKIE_NAME}={}", issued.cookie_value);
+
+    let (state, cache_path) = build_test_app_state(None);
+    let tile_cache = Arc::clone(&state.tile_cache);
+    let auth_state = state.auth_state.clone();
+    let trail_tiles = Arc::new(TrailTilesService::empty());
+    let mut telemetry_env = std::collections::HashMap::new();
+    telemetry_env.insert("RIDGE_WEB_TELEMETRY_ENABLED".to_string(), "true".to_string());
+    let telemetry_cfg = TelemetryConfig::from_lookup(|k| telemetry_env.get(k).cloned());
+    let web_telemetry = Arc::new(WebTelemetryService::from_config(&telemetry_cfg));
+
+    let admin_routes = Router::new()
+        .merge(tiles::admin_router())
+        .layer(middleware::from_fn(require_admin));
+
+    let authenticated_routes = Router::new()
+        .merge(telemetry::authenticated_router(Arc::clone(&web_telemetry)))
+        .merge(tiles::user_router(trail_tiles))
+        .merge(admin_routes)
+        .layer(middleware::from_fn_with_state(auth_state, require_auth));
+
+    let app = Router::new()
+        .merge(telemetry::public_router(web_telemetry))
+        .merge(router(Arc::new(DemoService::new(cfg))))
+        .merge(authenticated_routes)
+        .with_state(state);
+
+    // Public endpoints work without an auth session.
+    let demo_cfg_resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/demo/config")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(demo_cfg_resp.status(), StatusCode::OK);
+
+    let tel_cfg_resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/telemetry/config")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(tel_cfg_resp.status(), StatusCode::OK);
+
+    // Every tiles and telemetry ingestion endpoint must reject anonymous AND demo-session callers.
+    let protected_cases: &[(Method, &str, Option<&str>)] = &[
+        (
+            Method::GET,
+            "/tiles?url=https%3A%2F%2Ftile.openstreetmap.org%2F12%2F2275%2F1400.png",
+            None,
+        ),
+        (Method::GET, "/tiles/providers", None),
+        (Method::GET, "/tiles/trails/12/2275/1400.pbf", None),
+        (Method::GET, "/tiles/cache", None),
+        (Method::DELETE, "/tiles/cache", None),
+        (Method::POST, "/tiles/providers", Some("{}")),
+        (Method::POST, "/telemetry/events", Some(r#"{"events":[]}"#)),
+        (Method::POST, "/telemetry/v1/traces", Some("{}")),
+    ];
+
+    for (method, uri, body) in protected_cases {
+        for cookie in [None, Some(demo_cookie.as_str())] {
+            let mut builder = Request::builder()
+                .method(method.clone())
+                .uri(*uri)
+                .header("origin", "http://localhost:5173")
+                .header("x-requested-with", "ridge");
+            if let Some(c) = cookie {
+                builder = builder.header(header::COOKIE, c);
+            }
+            if body.is_some() {
+                builder = builder.header(header::CONTENT_TYPE, "application/json");
+            }
+            let req = builder
+                .body(Body::from(body.unwrap_or("")))
+                .unwrap();
+            let resp = app.clone().oneshot(req).await.unwrap();
+            assert_eq!(
+                resp.status(),
+                StatusCode::UNAUTHORIZED,
+                "expected 401 for {method} {uri} (demo_cookie={})",
+                cookie.is_some()
+            );
+        }
+    }
+
+    assert_eq!(
+        tile_cache.ram_snapshot().0,
+        0,
+        "anonymous/demo requests must never populate server tile_cache.redb"
+    );
+
+    let _ = std::fs::remove_file(&cache_path);
+}

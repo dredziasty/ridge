@@ -1,5 +1,5 @@
 import type { StyleSpecification } from "maplibre-gl";
-import type { BasemapProvider } from "./mapTypes";
+import type { BasemapProvider, MapConfig } from "./mapTypes";
 
 export const MAX_ZOOM_LIMIT = 22;
 export const DEFAULT_PROVIDER_MAX_ZOOM = 18;
@@ -11,6 +11,19 @@ export const BASEMAP_OVERZOOM = 1;
 export const DEM_MAX_ZOOM = 13;
 export const HIKING_OVERLAY_MAX_ZOOM = 18;
 export const VECTOR_TRAILS_MAX_ZOOM = 14;
+
+export function resolveActiveBasemapId(
+  currentBasemap: string,
+  config: Pick<MapConfig, "basemaps">,
+): string {
+  const currentValid = config.basemaps.some(
+    (b) => b.id === currentBasemap && b.enabled,
+  );
+  if (currentValid) {
+    return currentBasemap;
+  }
+  return config.basemaps.find((b) => b.enabled)?.id ?? currentBasemap;
+}
 
 export function clampBasemapMaxZoom(maxZoom: number): number {
   const n = Number.isFinite(maxZoom) ? Math.round(maxZoom) : DEFAULT_PROVIDER_MAX_ZOOM;

@@ -2,6 +2,7 @@ import {
   subscribeRealtime,
   type RealtimeFrame,
 } from "@/shared/api/realtimeClient";
+import { resolveActiveBasemapId } from "@/shared/geo/mapStyles";
 import type {
   BasemapProvider,
   MapConfig,
@@ -72,18 +73,18 @@ class MapState {
   private mapConfigRefreshTimer: ReturnType<typeof setTimeout> | null = null;
   private recentRefreshTimer: ReturnType<typeof setTimeout> | null = null;
   private userSettingsRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private demoMode = false;
+  private demoMapConfig: MapConfig | null = null;
 
   constructor() {
     subscribeRealtime((frame) => this.handleRealtimeFrame(frame));
   }
 
   private handleRealtimeFrame(frame: RealtimeFrame) {
-    if (!this.hydratedForUserId) return;
+    if (this.demoMode || !this.hydratedForUserId) return;
 
     if (frame.type === "map_config_changed") {
-      if (this.mapConfigRefreshTimer !== null) {
-        clearTimeout(this.mapConfigRefreshTimer);
-      }
+      if (this.mapConfigRefreshTimer !== null) clearTimeout(this.mapConfigRefreshTimer);
       this.mapConfigRefreshTimer = setTimeout(() => {
         this.mapConfigRefreshTimer = null;
         void this.loadMapConfig();
@@ -92,9 +93,7 @@ class MapState {
     }
 
     if (frame.type === "recent_places_changed") {
-      if (this.recentRefreshTimer !== null) {
-        clearTimeout(this.recentRefreshTimer);
-      }
+      if (this.recentRefreshTimer !== null) clearTimeout(this.recentRefreshTimer);
       this.recentRefreshTimer = setTimeout(() => {
         this.recentRefreshTimer = null;
         void this.refreshRecentSearches();
@@ -103,9 +102,7 @@ class MapState {
     }
 
     if (frame.type === "user_map_settings_changed") {
-      if (this.userSettingsRefreshTimer !== null) {
-        clearTimeout(this.userSettingsRefreshTimer);
-      }
+      if (this.userSettingsRefreshTimer !== null) clearTimeout(this.userSettingsRefreshTimer);
       this.userSettingsRefreshTimer = setTimeout(() => {
         this.userSettingsRefreshTimer = null;
         void this.refreshUserMapSettings();
@@ -130,21 +127,23 @@ class MapState {
   flyTo(lon: number, lat: number, zoom = 13) { this.cameraActions?.flyTo(lon, lat, zoom); }
   triggerFitRoute() { this.fitRouteTrigger++; }
 
+  private applyMapConfig(config: MapConfig) {
+    this.mapConfig = config;
+    this.basemap = resolveActiveBasemapId(this.basemap, config);
+  }
+
   hydrateForDemo(config: MapConfig) {
+    this.demoMode = true;
+    this.demoMapConfig = config;
     this.hydratedForUserId = null;
     this.recentLoadedForUserId = null;
     this.recentSearches = [];
-    this.mapConfig = config;
-    const currentValid = config.basemaps.some(
-      (b) => b.id === this.basemap && b.enabled,
-    );
-    if (!currentValid) {
-      const firstEnabled = config.basemaps.find((b) => b.enabled);
-      if (firstEnabled) this.basemap = firstEnabled.id;
-    }
+    this.applyMapConfig(config);
   }
 
   hydrateFromUserSettings(userId: string, settings?: UserMapSettings | null) {
+    this.demoMode = false;
+    this.demoMapConfig = null;
     this.hydratedForUserId = userId;
     if (!settings) return;
     const normalized = normalizeUserMapSettings(settings);
@@ -244,12 +243,13 @@ class MapState {
   }
 
   async loadRecentSearches(userId: string) {
-    if (this.recentLoadedForUserId === userId) return;
+    if (this.demoMode || this.recentLoadedForUserId === userId) return;
     this.recentLoadedForUserId = userId;
     await this.refreshRecentSearches();
   }
 
   async refreshRecentSearches() {
+    if (this.demoMode) return;
     const userId = this.recentLoadedForUserId ?? this.hydratedForUserId;
     if (!userId) return;
     try {
@@ -263,44 +263,37 @@ class MapState {
   }
 
   recordRecentSearch(place: PlaceResult) {
-    const next = [
+    if (this.demoMode) return;
+    this.recentSearches = [
       place,
       ...this.recentSearches.filter((item) => item.id !== place.id),
     ].slice(0, MAX_RECENT_SEARCHES);
-    this.recentSearches = next;
     void recordRecentPlace(place);
   }
 
   removeRecentSearch(placeId: string) {
-    this.recentSearches = this.recentSearches.filter(
-      (item) => item.id !== placeId,
-    );
+    if (this.demoMode) return;
+    this.recentSearches = this.recentSearches.filter((item) => item.id !== placeId);
     void deleteRecentPlace(placeId);
   }
 
   clearRecentSearches() {
-    if (this.recentSearches.length === 0) return;
+    if (this.demoMode || this.recentSearches.length === 0) return;
     this.recentSearches = [];
     void clearRecentPlaces();
   }
 
   reset() {
-    for (const timer of [
-      this.saveTimer,
-      this.mapConfigRefreshTimer,
-      this.recentRefreshTimer,
-      this.userSettingsRefreshTimer,
-    ]) {
+    for (const timer of [this.saveTimer, this.mapConfigRefreshTimer, this.recentRefreshTimer, this.userSettingsRefreshTimer]) {
       if (timer !== null) clearTimeout(timer);
     }
-    this.saveTimer = null;
-    this.mapConfigRefreshTimer = null;
-    this.recentRefreshTimer = null;
-    this.userSettingsRefreshTimer = null;
+    this.saveTimer = this.mapConfigRefreshTimer = this.recentRefreshTimer = this.userSettingsRefreshTimer = null;
     this.saveAbort?.abort();
     this.saveAbort = null;
     this.hydratedForUserId = null;
     this.recentLoadedForUserId = null;
+    this.demoMode = false;
+    this.demoMapConfig = null;
     this.basemap = DEFAULT_BASEMAP;
     this.exaggeration = DEFAULT_EXAGGERATION;
     this.is3D = true;
@@ -324,18 +317,18 @@ class MapState {
     return searchPlaces(query, limit, signal);
   }
 
-  async loadMapConfig() {
+  async loadMapConfig(options?: { demo?: boolean; staticConfig?: MapConfig }) {
+    if (options?.demo || this.demoMode) {
+      const staticConfig = options?.staticConfig ?? this.demoMapConfig;
+      if (staticConfig) {
+        this.hydrateForDemo(staticConfig);
+      }
+      return;
+    }
     try {
-      this.mapConfig = await fetchMapConfig();
-
-      if (this.mapConfig) {
-        const currentValid = this.mapConfig.basemaps.some(
-          (b) => b.id === this.basemap && b.enabled,
-        );
-        if (!currentValid) {
-          const firstEnabled = this.mapConfig.basemaps.find((b) => b.enabled);
-          if (firstEnabled) this.basemap = firstEnabled.id;
-        }
+      const loaded = await fetchMapConfig();
+      if (loaded) {
+        this.applyMapConfig(loaded);
       }
     } catch (err) {
       console.error("Nie udało się pobrać konfiguracji mapy:", err);

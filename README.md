@@ -65,4 +65,4 @@ Run tests for a single crate with `just test <crate>` (e.g., `just test ridge-st
 
 ## Engineering Documentation
 
-Architecture rules, module boundaries, DTO/error patterns, and the Issue/PR workflow are documented in [AGENTS.md](AGENTS.md) and [docs/architecture/](docs/architecture/).
+Architecture rules, module boundaries, DTO/error patterns, and the Issue/PR workflow are documented in [AGENTS.md](AGENTS.md) and [docs/architecture/](docs/architecture/). For public demo deployments and reverse-proxy hardening, see [docs/demo-deployment.md](docs/demo-deployment.md).
