@@ -29,14 +29,16 @@
       <span>Modele 3D generowane lokalnie w przeglądarce (WASM)</span>
     </span>
   {/if}
-  <Button
-    variant="ghost"
-    size="xs"
-    onclick={() => authState.startLogin()}
-    title="Zaloguj się na swoje konto SSO"
-    class="h-6 px-1.5 text-[11px] text-ink-secondary hover:text-ink"
-  >
-    <LogIn size={11} />
-    <span>Zaloguj</span>
-  </Button>
+  {#if authState.authAvailable}
+    <Button
+      variant="ghost"
+      size="xs"
+      onclick={() => authState.startLogin()}
+      title="Zaloguj się na swoje konto SSO"
+      class="h-6 px-1.5 text-[11px] text-ink-secondary hover:text-ink"
+    >
+      <LogIn size={11} />
+      <span>Zaloguj</span>
+    </Button>
+  {/if}
 </div>
